@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
+import Image from "next/image";
 import Footer from "@/components/shared/Footer";
 import { ShoppingBag, MessageSquare } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
@@ -48,7 +49,13 @@ export default function SupportPage() {
                     key={`${item.productId}-${JSON.stringify(item.selectedVariants)}`}
                     className="flex items-center gap-3"
                   >
-                    <div className={`w-10 h-10 rounded-lg ${item.image.color} shrink-0`} />
+                    <div
+                      className={`relative w-10 h-10 rounded-lg overflow-hidden shrink-0 ${item.image.src ? "" : item.image.color}`}
+                    >
+                      {item.image.src && (
+                        <Image src={item.image.src} alt={item.image.alt} fill sizes="40px" className="object-cover" />
+                      )}
+                    </div>
                     <span className="text-sm text-gray-700 line-clamp-1">
                       {item.quantity}&times; {item.name}
                     </span>

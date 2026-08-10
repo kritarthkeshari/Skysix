@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { X } from "lucide-react";
 import { CartItem as CartItemType } from "@/types/cart";
 import { formatPrice } from "@/lib/format";
@@ -16,9 +17,13 @@ export default function CartItem({ item }: { item: CartItemType }) {
     <div className="flex gap-4 items-start py-5 border-b border-gray-100 last:border-0">
       <Link
         href={`/products/${item.slug}`}
-        className={`w-20 h-20 rounded-2xl ${item.image.color} flex-shrink-0`}
+        className={`relative w-20 h-20 rounded-2xl overflow-hidden flex-shrink-0 ${item.image.src ? "" : item.image.color}`}
         aria-label={item.name}
-      />
+      >
+        {item.image.src && (
+          <Image src={item.image.src} alt={item.image.alt} fill sizes="80px" className="object-cover" />
+        )}
+      </Link>
 
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">

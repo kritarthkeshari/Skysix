@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { Headphones, Zap } from "lucide-react";
 import { Product } from "@/types/product";
 import PriceDisplay from "@/components/product/PriceDisplay";
@@ -50,12 +51,22 @@ export default function ProductCard({ product }: { product: Product }) {
               <span className="text-white text-[10px] font-bold tracking-widest uppercase">Sold Out</span>
             </div>
           )}
-          <Icon
-            className="text-black/10 group-hover:scale-110 group-hover:text-black/15 transition-transform duration-500"
-            size={72}
-            strokeWidth={1}
-            aria-hidden="true"
-          />
+          {product.images[0]?.src ? (
+            <Image
+              src={product.images[0].src}
+              alt={product.images[0].alt}
+              fill
+              sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+              className="object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          ) : (
+            <Icon
+              className="text-black/10 group-hover:scale-110 group-hover:text-black/15 transition-transform duration-500"
+              size={72}
+              strokeWidth={1}
+              aria-hidden="true"
+            />
+          )}
         </div>
       </Link>
 

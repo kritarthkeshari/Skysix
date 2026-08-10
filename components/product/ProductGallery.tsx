@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Headphones, Rotate3d, Zap } from "lucide-react";
 import { ProductCategory, ProductImage } from "@/types/product";
 import ProductModelViewer from "@/components/canvas/ProductModelViewer";
@@ -22,21 +23,28 @@ type ActiveView = { type: "image"; index: number } | { type: "3d" };
 
 export default function ProductGallery({ images, category, modelPath, productName }: ProductGalleryProps) {
   const [active, setActive] = useState<ActiveView>(
-    modelPath ? { type: "3d" } : { type: "image", index: 0 }
+    images[0]?.src ? { type: "image", index: 0 } : modelPath ? { type: "3d" } : { type: "image", index: 0 }
   );
   const Icon = CATEGORY_ICON[category];
+  const activeImage = active.type === "image" ? images[active.index] : undefined;
 
   return (
     <div className="flex flex-col gap-4">
       <div className="relative w-full aspect-square rounded-[2rem] overflow-hidden bg-gray-50 shadow-sm">
         {active.type === "3d" && modelPath ? (
           <ProductModelViewer modelPath={modelPath} scale={1.4} position={[0, -0.1, 0]} />
+        ) : activeImage?.src ? (
+          <Image
+            src={activeImage.src}
+            alt={activeImage.alt}
+            fill
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            loading="eager"
+            fetchPriority="high"
+            className="object-cover"
+          />
         ) : (
-          <div
-            className={`w-full h-full flex items-center justify-center ${
-              images[active.type === "image" ? active.index : 0]?.color ?? "bg-gray-100"
-            }`}
-          >
+          <div className={`w-full h-full flex items-center justify-center ${activeImage?.color ?? "bg-gray-100"}`}>
             <Icon className="text-black/10" size={120} strokeWidth={1} aria-hidden="true" />
           </div>
         )}
@@ -64,10 +72,13 @@ export default function ProductGallery({ images, category, modelPath, productNam
             role="tab"
             aria-selected={active.type === "image" && active.index === index}
             onClick={() => setActive({ type: "image", index })}
-            className={`w-16 h-16 rounded-xl flex items-center justify-center border-2 transition-colors ${image.color} ${
-              active.type === "image" && active.index === index ? "border-[#3b82f6]" : "border-transparent"
-            }`}
+            className={`relative w-16 h-16 rounded-xl overflow-hidden flex items-center justify-center border-2 transition-colors ${
+              image.src ? "" : image.color
+            } ${active.type === "image" && active.index === index ? "border-[#3b82f6]" : "border-transparent"}`}
           >
+            {image.src && (
+              <Image src={image.src} alt={image.alt} fill sizes="64px" className="object-cover" />
+            )}
             <span className="sr-only">{image.alt}</span>
           </button>
         ))}

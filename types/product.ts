@@ -20,9 +20,11 @@ export interface ProductSpec {
 }
 
 export interface ProductImage {
-  /** brand color block used as a placeholder in place of real photography */
+  /** brand color block shown behind/in place of a real photo */
   color: string;
   alt: string;
+  /** real product photo path under /public, when available */
+  src?: string;
 }
 
 export interface Product {

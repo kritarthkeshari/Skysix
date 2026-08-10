@@ -24,9 +24,10 @@ const PRODUCTS: Product[] = [
     popularity: 98,
     createdAt: "2026-05-02",
     images: [
-      { color: "bg-[#d5e2f2]", alt: "Skyxis Pulse headphones, front view" },
-      { color: "bg-[#c3d6ee]", alt: "Skyxis Pulse headphones, side profile" },
-      { color: "bg-[#e2d5c4]", alt: "Skyxis Pulse headphones, folded" },
+      { color: "bg-[#d5e2f2]", alt: "Skyxis Pulse headphones, front view", src: "/assets/skyxis-pulse-1.jpg" },
+      { color: "bg-[#3a3632]", alt: "Skyxis Pulse headphones, black/orange colorway", src: "/assets/skyxis-pulse-2.jpg" },
+      { color: "bg-[#c3d6ee]", alt: "Skyxis Pulse headphones, top-down view", src: "/assets/skyxis-pulse-3.jpg" },
+      { color: "bg-[#e2d5c4]", alt: "Skyxis Pulse headphones, multiple angles", src: "/assets/skyxis-pulse-4.jpg" },
     ],
     variants: [
       {
@@ -66,8 +67,9 @@ const PRODUCTS: Product[] = [
     popularity: 72,
     createdAt: "2026-07-18",
     images: [
-      { color: "bg-[#dfe9f7]", alt: "Skyxis Pulse Mini headphones, front view" },
-      { color: "bg-[#f0eadd]", alt: "Skyxis Pulse Mini headphones, folded" },
+      { color: "bg-[#dfe9f7]", alt: "Skyxis Pulse Mini headphones, front view", src: "/assets/skyxis-pulse-mini-1.jpg" },
+      { color: "bg-[#2b2b2b]", alt: "Skyxis Pulse Mini headphones, purple colorway", src: "/assets/skyxis-pulse-mini-2.jpg" },
+      { color: "bg-[#f0eadd]", alt: "Skyxis Pulse Mini headphones, folded", src: "/assets/skyxis-pulse-mini-3.jpg" },
     ],
     variants: [
       {
@@ -106,8 +108,7 @@ const PRODUCTS: Product[] = [
     popularity: 95,
     createdAt: "2026-03-10",
     images: [
-      { color: "bg-[#f0ece1]", alt: "Skyxis Buds earbuds and case" },
-      { color: "bg-[#e6dfd0]", alt: "Skyxis Buds earbuds, in case open" },
+      { color: "bg-[#f0ece1]", alt: "Skyxis Buds earbuds and case", src: "/assets/skyxis-buds-1.jpg" },
     ],
     variants: [
       {
@@ -146,8 +147,9 @@ const PRODUCTS: Product[] = [
     popularity: 84,
     createdAt: "2026-06-20",
     images: [
-      { color: "bg-[#e8ddf5]", alt: "Skyxis Buds Pro earbuds and case" },
-      { color: "bg-[#d9c9ee]", alt: "Skyxis Buds Pro earbuds, side view" },
+      { color: "bg-[#e8ddf5]", alt: "Skyxis Buds Pro earbuds, ear-hook design, case open", src: "/assets/skyxis-buds-pro-1.jpg" },
+      { color: "bg-[#d9c9ee]", alt: "Skyxis Buds Pro case, closed", src: "/assets/skyxis-buds-pro-2.jpg" },
+      { color: "bg-[#efe6d8]", alt: "Skyxis Buds Pro earbud detail", src: "/assets/skyxis-buds-pro-3.jpg" },
     ],
     variants: [
       {
