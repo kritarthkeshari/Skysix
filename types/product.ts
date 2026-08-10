@@ -1,0 +1,48 @@
+export type ProductCategory = "Headphones" | "Earbuds" | "Accessories";
+
+export type ProductBadge = "New" | "Bestseller" | "Limited Edition";
+
+export interface ProductVariantOption {
+  label: string;
+  value: string;
+  /** extra price delta applied when this option is selected, in USD */
+  priceDelta?: number;
+}
+
+export interface ProductVariantGroup {
+  name: string;
+  options: ProductVariantOption[];
+}
+
+export interface ProductSpec {
+  label: string;
+  value: string;
+}
+
+export interface ProductImage {
+  /** brand color block used as a placeholder in place of real photography */
+  color: string;
+  alt: string;
+}
+
+export interface Product {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  shortDescription: string;
+  price: number;
+  originalPrice?: number;
+  category: ProductCategory;
+  stock: number;
+  badge?: ProductBadge;
+  rating: number;
+  reviewCount: number;
+  popularity: number;
+  createdAt: string;
+  images: ProductImage[];
+  variants: ProductVariantGroup[];
+  specs: ProductSpec[];
+  modelPath?: string;
+  deliveryEstimate: string;
+}

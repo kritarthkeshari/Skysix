@@ -1,0 +1,104 @@
+import Scene from "@/components/canvas/Scene";
+import ScrollContainer from "@/components/ScrollContainer";
+import FeatureCard from "@/components/FeatureCard";
+import Footer from "@/components/shared/Footer";
+import EarphoneFeatureModel from "@/components/canvas/EarphoneFeatureModel";
+
+export default function Home() {
+  return (
+    <main className="relative w-full text-white selection:bg-blue-500 selection:text-white pb-32">
+      {/* Fixed Background 3D Canvas */}
+      <Scene />
+
+      {/* Main Scrollable Content */}
+      <div className="relative z-10 w-full">
+        {/* We use a client component to handle the scroll-linked text animations */}
+        <ScrollContainer />
+        
+        {/* Typographic Statement */}
+        <div className="w-full flex items-center justify-center py-16 md:py-32 px-4 relative z-20">
+          <h2 className="text-[#1b5cb8] text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-light text-center max-w-5xl leading-tight">
+            Engineered with the<br />industry’s most advanced<br />Adaptive ANC for<br />uncompromising silence
+          </h2>
+        </div>
+
+        {/* Feature Cards */}
+        <div className="relative z-20 flex flex-col gap-8 pb-16 md:pb-32">
+          <FeatureCard 
+            title={<>One headphone<br/>for everything.</>}
+            description="From iPhones to Samsung and other Android devices. From MacBook Pro to PC laptops. Seamlessly connect to all your devices without pairing anxiety."
+            tags={["ONE FOR ALL", "DUAL CONNECT", "BLUETOOTH 5.3"]}
+            imagePlaceholderColor="bg-[#f0eadd]"
+            imageOverlay={
+              <>
+                <EarphoneFeatureModel />
+                <div className="absolute top-8 right-8 md:top-12 md:right-12 bg-white/80 backdrop-blur-md px-4 py-3 md:px-6 md:py-4 rounded-xl shadow-sm flex flex-col gap-2 pointer-events-none">
+                  <span className="text-gray-500 text-xs md:text-sm font-medium">For all major brands</span>
+                  <div className="flex gap-2 md:gap-4 font-bold text-gray-800 text-base md:text-xl items-center">
+                    <span>Apple</span>
+                    <span>SAMSUNG</span>
+                    <span>Google</span>
+                  </div>
+                </div>
+              </>
+            }
+          />
+
+          <FeatureCard 
+            title={<>Connect to<br/>devices<br/>simultaneously.</>}
+            description="Say goodbye to constantly repairing. With intelligent multipoint Bluetooth, instantly switch between your phone and laptop without missing a beat."
+            tags={["MULTIPOINT", "SEAMLESS SWITCHING", "NO LATENCY"]}
+            imagePlaceholderColor="bg-[#e2d5c4]"
+            imageOverlay={
+              <div className="absolute inset-0 flex flex-col items-end justify-center pr-8 md:pr-12 text-white/50 font-black text-6xl sm:text-7xl md:text-8xl lg:text-[9rem] leading-none select-none">
+                <span className="tracking-tighter mix-blend-overlay">PHONE</span>
+                <span className="tracking-tighter mix-blend-overlay">LAPTOP</span>
+              </div>
+            }
+          />
+
+          <FeatureCard 
+            title={<>Nothing less,<br/>nothing more.</>}
+            description="Adaptive ANC communicates with your environment in real time to cancel exactly what you need to. Nothing less, nothing more."
+            tags={["ADAPTIVE ANC", "TRANSPARENCY", "REAL-TIME SENSING"]}
+            imagePlaceholderColor="bg-[#d5e2f2]"
+            imageOverlay={
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="w-full h-32 bg-gradient-to-r from-transparent via-[#3b82f6]/30 to-transparent blur-xl transform -rotate-12" />
+                <div className="absolute w-full h-8 bg-gradient-to-r from-transparent via-[#8b5cf6]/40 to-transparent blur-md transform rotate-6" />
+              </div>
+            }
+          />
+        </div>
+
+        {/* The Pulse Intelligence */}
+        <div className="w-full flex flex-col items-center justify-center py-16 md:py-32 px-4 relative z-20">
+          <div className="text-center">
+            <h2 className="text-[#3b82f6] text-6xl sm:text-[5rem] md:text-[8rem] lg:text-[12rem] font-light leading-none tracking-tight">
+              The Pulse
+            </h2>
+            <h3 className="text-[#1b5cb8] text-2xl sm:text-3xl md:text-5xl font-light -mt-2 md:-mt-8">
+              Intelligence
+            </h3>
+          </div>
+          {/* Decorative swoosh placeholder */}
+          <div className="w-full max-w-6xl h-32 md:h-64 mt-8 md:mt-16 relative overflow-hidden">
+            <div className="absolute inset-0 flex items-center justify-center">
+                <div className="w-full h-1 bg-gradient-to-r from-transparent via-[#3b82f6]/50 to-transparent rounded-full shadow-[0_0_30px_rgba(59,130,246,0.5)] transform rotate-2" />
+                <div className="absolute w-full h-1 bg-gradient-to-r from-transparent via-[#8b5cf6]/50 to-transparent rounded-full shadow-[0_0_30px_rgba(139,92,246,0.5)] transform -rotate-2" />
+              </div>
+          </div>
+        </div>
+
+        {/* Silence Your World */}
+        <div className="w-full flex items-center justify-center py-24 md:py-48 px-4 relative z-20">
+          <h2 className="text-white text-5xl sm:text-6xl md:text-[8rem] lg:text-[10rem] font-light tracking-tight text-center">
+            Silence your world.
+          </h2>
+        </div>
+
+        <Footer />
+      </div>
+    </main>
+  );
+}
