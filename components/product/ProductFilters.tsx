@@ -3,6 +3,7 @@
 import { Search } from "lucide-react";
 import { ProductCategory } from "@/types/product";
 import Dropdown from "@/components/shared/Dropdown";
+import { formatPrice } from "@/lib/format";
 
 export type SortOption = "newest" | "popularity" | "price-asc" | "price-desc";
 
@@ -90,7 +91,7 @@ export default function ProductFilters({
 
         <label className="flex items-center gap-3 text-sm text-gray-600 min-w-[220px]">
           <span className="whitespace-nowrap font-medium">
-            Up to ${maxPrice}
+            Up to {formatPrice(maxPrice)}
           </span>
           <input
             type="range"

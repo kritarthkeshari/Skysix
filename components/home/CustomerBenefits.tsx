@@ -14,7 +14,7 @@ const BENEFITS = [
   {
     icon: Truck,
     title: "Easy Delivery",
-    description: "Free delivery on orders over $150, with tracking from the moment it ships.",
+    description: "Free delivery on orders over ₹150, with tracking from the moment it ships.",
   },
 ];
 

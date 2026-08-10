@@ -22,7 +22,7 @@ const FAQS = [
   {
     question: "Shipping Times",
     answer:
-      "Headphones and earbuds ship in 2-5 business days depending on your location. Orders over $150 qualify for free delivery, shown automatically at checkout.",
+      "Headphones and earbuds ship in 2-5 business days depending on your location. Orders over ₹150 qualify for free delivery, shown automatically at checkout.",
   },
 ];
 

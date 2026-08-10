@@ -6,6 +6,7 @@ import { PackageCheck, RotateCcw, Truck } from "lucide-react";
 import { Product } from "@/types/product";
 import { useCart } from "@/components/cart/CartProvider";
 import { getEffectivePrice, resolveVariantLabels } from "@/lib/products";
+import { formatPrice } from "@/lib/format";
 import PriceDisplay from "@/components/product/PriceDisplay";
 import QuantitySelector from "@/components/product/QuantitySelector";
 import ProductGallery from "@/components/product/ProductGallery";
@@ -101,7 +102,7 @@ export default function ProductDetailView({ product }: { product: Product }) {
                   }`}
                 >
                   {option.label}
-                  {option.priceDelta ? ` (+$${option.priceDelta})` : ""}
+                  {option.priceDelta ? ` (+${formatPrice(option.priceDelta)})` : ""}
                 </button>
               ))}
             </div>

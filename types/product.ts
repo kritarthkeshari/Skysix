@@ -5,7 +5,7 @@ export type ProductBadge = "New" | "Bestseller" | "Limited Edition";
 export interface ProductVariantOption {
   label: string;
   value: string;
-  /** extra price delta applied when this option is selected, in USD */
+  /** extra price delta applied when this option is selected, in the store's base currency */
   priceDelta?: number;
 }
 

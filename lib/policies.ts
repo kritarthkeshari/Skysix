@@ -10,7 +10,7 @@ const POLICIES: Policy[] = [
     title: "Shipping Policy",
     content: [
       "Headphones and earbuds ship within 1 business day and arrive in 2-5 business days depending on your location.",
-      "Orders over $150 qualify for free standard delivery, applied automatically at checkout. Orders under that threshold ship for a flat $9.99.",
+      "Orders over ₹150 qualify for free standard delivery, applied automatically at checkout. Orders under that threshold ship for a flat ₹9.99.",
       "You'll receive a shipping confirmation by email once your order leaves our warehouse, and can look up its status any time from the Support page using your order ID.",
     ],
   },
