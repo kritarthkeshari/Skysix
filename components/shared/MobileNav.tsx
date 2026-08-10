@@ -2,16 +2,17 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Grid, Users, MessageSquare } from 'lucide-react';
+import { Home, Grid, Users, ShoppingBag } from 'lucide-react';
+import { useCart } from '@/components/cart/CartProvider';
 
 export default function MobileNav() {
   const pathname = usePathname();
+  const { itemCount, openDrawer } = useCart();
 
   const navItems = [
     { name: 'Home', href: '/', icon: Home },
-    { name: 'Products', href: '/products', icon: Grid },
-    { name: 'About Us', href: '/about', icon: Users },
-    { name: 'Blog', href: '/blog', icon: MessageSquare },
+    { name: 'Shop', href: '/products', icon: Grid },
+    { name: 'About', href: '/about', icon: Users },
   ];
 
   return (
@@ -21,9 +22,9 @@ export default function MobileNav() {
           const isActive = pathname === item.href;
           const Icon = item.icon;
           return (
-            <Link 
-              key={item.name} 
-              href={item.href} 
+            <Link
+              key={item.name}
+              href={item.href}
               className={`flex flex-col items-center gap-1 transition-colors ${isActive ? 'text-[#3b82f6]' : 'text-gray-400 hover:text-[#3b82f6]'}`}
             >
               <Icon size={20} strokeWidth={isActive ? 2.5 : 2} />
@@ -31,6 +32,20 @@ export default function MobileNav() {
             </Link>
           );
         })}
+        <button
+          type="button"
+          onClick={openDrawer}
+          aria-label={`Open cart${itemCount > 0 ? `, ${itemCount} item${itemCount === 1 ? "" : "s"}` : ""}`}
+          className="relative flex flex-col items-center gap-1 text-gray-400 hover:text-[#3b82f6] transition-colors"
+        >
+          <ShoppingBag size={20} strokeWidth={2} />
+          {itemCount > 0 && (
+            <span className="absolute -top-1 -right-2 bg-[#3b82f6] text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+              {itemCount > 9 ? "9+" : itemCount}
+            </span>
+          )}
+          <span className="text-[10px] font-medium">Cart</span>
+        </button>
       </div>
     </div>
   );

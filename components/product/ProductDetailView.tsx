@@ -1,0 +1,169 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { PackageCheck, RotateCcw, Truck } from "lucide-react";
+import { Product } from "@/types/product";
+import { useCart } from "@/components/cart/CartProvider";
+import { getEffectivePrice, resolveVariantLabels } from "@/lib/products";
+import PriceDisplay from "@/components/product/PriceDisplay";
+import QuantitySelector from "@/components/product/QuantitySelector";
+import ProductGallery from "@/components/product/ProductGallery";
+
+const BADGE_STYLES: Record<NonNullable<Product["badge"]>, string> = {
+  New: "text-[#3b82f6] bg-blue-50",
+  Bestseller: "text-[#f59e0b] bg-amber-50",
+  "Limited Edition": "text-[#8b5cf6] bg-purple-50",
+};
+
+export default function ProductDetailView({ product }: { product: Product }) {
+  const router = useRouter();
+  const { addItem } = useCart();
+  const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>(() => {
+    const initial: Record<string, string> = {};
+    for (const group of product.variants) {
+      if (group.options[0]) initial[group.name] = group.options[0].value;
+    }
+    return initial;
+  });
+  const [quantity, setQuantity] = useState(1);
+  const [justAdded, setJustAdded] = useState(false);
+
+  const outOfStock = product.stock <= 0;
+
+  const effectivePrice = useMemo(
+    () => getEffectivePrice(product, selectedVariants),
+    [product, selectedVariants]
+  );
+
+  function handleAddToCart() {
+    addItem(product, quantity, resolveVariantLabels(product, selectedVariants), effectivePrice);
+    setJustAdded(true);
+    window.setTimeout(() => setJustAdded(false), 2000);
+  }
+
+  function handleBuyNow() {
+    addItem(product, quantity, resolveVariantLabels(product, selectedVariants), effectivePrice);
+    router.push("/checkout");
+  }
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
+      <ProductGallery
+        images={product.images}
+        category={product.category}
+        modelPath={product.modelPath}
+        productName={product.name}
+      />
+
+      <div className="flex flex-col">
+        {product.badge && (
+          <span
+            className={`self-start ${BADGE_STYLES[product.badge]} text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-full mb-4`}
+          >
+            {product.badge}
+          </span>
+        )}
+
+        <h1 className="text-[#1b5cb8] text-3xl md:text-5xl font-light leading-tight mb-4">{product.name}</h1>
+        <p className="text-gray-500 font-light leading-relaxed mb-6">{product.description}</p>
+
+        <PriceDisplay price={effectivePrice} originalPrice={product.originalPrice} size="lg" />
+
+        <p
+          className={`mt-4 text-sm font-medium ${
+            outOfStock ? "text-red-500" : product.stock <= 10 ? "text-amber-500" : "text-[#10b981]"
+          }`}
+        >
+          {outOfStock
+            ? "Out of stock"
+            : product.stock <= 10
+              ? `Only ${product.stock} left in stock`
+              : "In stock"}
+        </p>
+
+        {product.variants.map((group) => (
+          <div key={group.name} className="mt-6">
+            <span className="block text-sm font-medium text-gray-700 mb-3">{group.name}</span>
+            <div className="flex flex-wrap gap-2" role="group" aria-label={group.name}>
+              {group.options.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={selectedVariants[group.name] === option.value}
+                  onClick={() =>
+                    setSelectedVariants((prev) => ({ ...prev, [group.name]: option.value }))
+                  }
+                  className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+                    selectedVariants[group.name] === option.value
+                      ? "border-[#1b5cb8] bg-[#1b5cb8] text-white"
+                      : "border-gray-200 text-gray-600 hover:border-[#3b82f6]"
+                  }`}
+                >
+                  {option.label}
+                  {option.priceDelta ? ` (+$${option.priceDelta})` : ""}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+
+        <div className="mt-8 flex items-center gap-4">
+          <span className="text-sm font-medium text-gray-700">Quantity</span>
+          <QuantitySelector quantity={quantity} onChange={setQuantity} max={product.stock} />
+        </div>
+
+        <div className="mt-8 flex flex-col sm:flex-row gap-3">
+          <button
+            type="button"
+            disabled={outOfStock}
+            onClick={handleAddToCart}
+            className="flex-1 bg-white border-2 border-[#1b5cb8] text-[#1b5cb8] hover:bg-blue-50 disabled:opacity-40 disabled:cursor-not-allowed font-medium py-3.5 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-[#1b5cb8]"
+          >
+            {justAdded ? "Added to Cart ✓" : "Add to Cart"}
+          </button>
+          <button
+            type="button"
+            disabled={outOfStock}
+            onClick={handleBuyNow}
+            className="flex-1 bg-[#1b5cb8] hover:bg-[#3b82f6] text-white disabled:bg-gray-300 disabled:cursor-not-allowed font-medium py-3.5 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b5cb8]"
+          >
+            Buy Now
+          </button>
+        </div>
+
+        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="flex items-start gap-3 bg-gray-50 rounded-2xl p-4">
+            <Truck size={20} className="text-[#3b82f6] shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
+            <div>
+              <p className="text-sm font-medium text-gray-800">Delivery</p>
+              <p className="text-xs text-gray-500 mt-0.5">{product.deliveryEstimate}</p>
+            </div>
+          </div>
+          <div className="flex items-start gap-3 bg-gray-50 rounded-2xl p-4">
+            <RotateCcw size={20} className="text-[#3b82f6] shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
+            <div>
+              <p className="text-sm font-medium text-gray-800">Returns</p>
+              <p className="text-xs text-gray-500 mt-0.5">30-day free returns &amp; exchanges</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-10">
+          <h2 className="flex items-center gap-2 text-lg font-medium text-gray-800 mb-4">
+            <PackageCheck size={20} className="text-[#3b82f6]" strokeWidth={1.75} aria-hidden="true" />
+            Specifications
+          </h2>
+          <div className="flex flex-col">
+            {product.specs.map((spec) => (
+              <div key={spec.label} className="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
+                <span className="text-gray-500 text-sm">{spec.label}</span>
+                <span className="text-gray-800 text-sm font-medium text-right max-w-[55%]">{spec.value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,109 @@
+"use client";
+
+import { Search } from "lucide-react";
+import { ProductCategory } from "@/types/product";
+import Dropdown from "@/components/shared/Dropdown";
+
+export type SortOption = "newest" | "popularity" | "price-asc" | "price-desc";
+
+const SORT_LABELS: Record<SortOption, string> = {
+  newest: "Newest",
+  popularity: "Most Popular",
+  "price-asc": "Price: Low to High",
+  "price-desc": "Price: High to Low",
+};
+
+interface ProductFiltersProps {
+  search: string;
+  onSearchChange: (value: string) => void;
+  categories: ProductCategory[];
+  selectedCategory: ProductCategory | "All";
+  onCategoryChange: (category: ProductCategory | "All") => void;
+  maxPrice: number;
+  priceCeiling: number;
+  onMaxPriceChange: (value: number) => void;
+  sortBy: SortOption;
+  onSortChange: (value: SortOption) => void;
+}
+
+export default function ProductFilters({
+  search,
+  onSearchChange,
+  categories,
+  selectedCategory,
+  onCategoryChange,
+  maxPrice,
+  priceCeiling,
+  onMaxPriceChange,
+  sortBy,
+  onSortChange,
+}: ProductFiltersProps) {
+  return (
+    <div className="relative z-30 w-full bg-white/80 backdrop-blur-xl rounded-[2rem] p-4 md:p-6 shadow-sm flex flex-col gap-5 mb-10">
+      <div className="flex flex-col md:flex-row gap-4 md:items-center md:justify-between">
+        <label className="relative flex-1 max-w-md">
+          <span className="sr-only">Search products</span>
+          <Search
+            size={18}
+            strokeWidth={1.75}
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Search products..."
+            className="w-full bg-gray-50 border border-gray-100 rounded-full pl-11 pr-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30"
+          />
+        </label>
+
+        <div className="flex items-center gap-3 text-sm text-gray-600">
+          <span className="whitespace-nowrap font-medium">Sort by</span>
+          <Dropdown
+            label="Sort by"
+            value={sortBy}
+            onChange={(value) => onSortChange(value as SortOption)}
+            options={Object.entries(SORT_LABELS).map(([value, label]) => ({ value, label }))}
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-col md:flex-row gap-4 md:items-center md:justify-between">
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+          {(["All", ...categories] as const).map((category) => (
+            <button
+              key={category}
+              type="button"
+              onClick={() => onCategoryChange(category)}
+              aria-pressed={selectedCategory === category}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                selectedCategory === category
+                  ? "bg-[#1b5cb8] text-white"
+                  : "bg-gray-50 text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+
+        <label className="flex items-center gap-3 text-sm text-gray-600 min-w-[220px]">
+          <span className="whitespace-nowrap font-medium">
+            Up to ${maxPrice}
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={priceCeiling}
+            step={10}
+            value={maxPrice}
+            onChange={(e) => onMaxPriceChange(Number(e.target.value))}
+            className="flex-1 accent-[#3b82f6]"
+            aria-label="Maximum price"
+          />
+        </label>
+      </div>
+    </div>
+  );
+}

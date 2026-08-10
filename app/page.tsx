@@ -1,10 +1,28 @@
+import Link from "next/link";
 import Scene from "@/components/canvas/Scene";
 import ScrollContainer from "@/components/ScrollContainer";
 import FeatureCard from "@/components/FeatureCard";
 import Footer from "@/components/shared/Footer";
 import EarphoneFeatureModel from "@/components/canvas/EarphoneFeatureModel";
+import CustomerBenefits from "@/components/home/CustomerBenefits";
+import CategoryShowcase from "@/components/home/CategoryShowcase";
+import ProductShowcaseSection from "@/components/home/ProductShowcaseSection";
+import PromotionalBanner from "@/components/home/PromotionalBanner";
+import BrandStory from "@/components/home/BrandStory";
+import Newsletter from "@/components/home/Newsletter";
+import {
+  getBestSellers,
+  getCategories,
+  getFeaturedProducts,
+  getNewArrivals,
+} from "@/lib/products";
 
 export default function Home() {
+  const featured = getFeaturedProducts();
+  const newArrivals = getNewArrivals();
+  const bestSellers = getBestSellers();
+  const categories = getCategories();
+
   return (
     <main className="relative w-full text-white selection:bg-blue-500 selection:text-white pb-32">
       {/* Fixed Background 3D Canvas */}
@@ -14,7 +32,25 @@ export default function Home() {
       <div className="relative z-10 w-full">
         {/* We use a client component to handle the scroll-linked text animations */}
         <ScrollContainer />
-        
+
+        {/* Hero CTA */}
+        <div className="w-full flex flex-col items-center justify-center text-center px-4 py-16 md:py-24 relative z-20">
+          <h1 className="text-white text-4xl sm:text-5xl md:text-6xl font-light leading-tight max-w-3xl">
+            Silence, engineered. <br className="hidden sm:block" />
+            Sound, perfected.
+          </h1>
+          <p className="text-gray-200 font-light text-base md:text-lg mt-6 max-w-xl">
+            Skyxis builds premium headphones, earbuds, and accessories designed around one
+            standard: uncompromising audio, invisible technology.
+          </p>
+          <Link
+            href="/products"
+            className="mt-8 bg-[#3b82f6] hover:bg-[#1b5cb8] text-white font-medium px-8 py-3.5 rounded-full transition-colors"
+          >
+            Shop Now
+          </Link>
+        </div>
+
         {/* Typographic Statement */}
         <div className="w-full flex items-center justify-center py-16 md:py-32 px-4 relative z-20">
           <h2 className="text-[#1b5cb8] text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-light text-center max-w-5xl leading-tight">
@@ -24,7 +60,7 @@ export default function Home() {
 
         {/* Feature Cards */}
         <div className="relative z-20 flex flex-col gap-8 pb-16 md:pb-32">
-          <FeatureCard 
+          <FeatureCard
             title={<>One headphone<br/>for everything.</>}
             description="From iPhones to Samsung and other Android devices. From MacBook Pro to PC laptops. Seamlessly connect to all your devices without pairing anxiety."
             tags={["ONE FOR ALL", "DUAL CONNECT", "BLUETOOTH 5.3"]}
@@ -44,7 +80,7 @@ export default function Home() {
             }
           />
 
-          <FeatureCard 
+          <FeatureCard
             title={<>Connect to<br/>devices<br/>simultaneously.</>}
             description="Say goodbye to constantly repairing. With intelligent multipoint Bluetooth, instantly switch between your phone and laptop without missing a beat."
             tags={["MULTIPOINT", "SEAMLESS SWITCHING", "NO LATENCY"]}
@@ -57,7 +93,7 @@ export default function Home() {
             }
           />
 
-          <FeatureCard 
+          <FeatureCard
             title={<>Nothing less,<br/>nothing more.</>}
             description="Adaptive ANC communicates with your environment in real time to cancel exactly what you need to. Nothing less, nothing more."
             tags={["ADAPTIVE ANC", "TRANSPARENCY", "REAL-TIME SENSING"]}
@@ -71,24 +107,25 @@ export default function Home() {
           />
         </div>
 
-        {/* The Pulse Intelligence */}
-        <div className="w-full flex flex-col items-center justify-center py-16 md:py-32 px-4 relative z-20">
-          <div className="text-center">
-            <h2 className="text-[#3b82f6] text-6xl sm:text-[5rem] md:text-[8rem] lg:text-[12rem] font-light leading-none tracking-tight">
-              The Pulse
-            </h2>
-            <h3 className="text-[#1b5cb8] text-2xl sm:text-3xl md:text-5xl font-light -mt-2 md:-mt-8">
-              Intelligence
-            </h3>
-          </div>
-          {/* Decorative swoosh placeholder */}
-          <div className="w-full max-w-6xl h-32 md:h-64 mt-8 md:mt-16 relative overflow-hidden">
-            <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-full h-1 bg-gradient-to-r from-transparent via-[#3b82f6]/50 to-transparent rounded-full shadow-[0_0_30px_rgba(59,130,246,0.5)] transform rotate-2" />
-                <div className="absolute w-full h-1 bg-gradient-to-r from-transparent via-[#8b5cf6]/50 to-transparent rounded-full shadow-[0_0_30px_rgba(139,92,246,0.5)] transform -rotate-2" />
-              </div>
-          </div>
-        </div>
+        <CustomerBenefits />
+
+        <CategoryShowcase categories={categories} />
+
+        <ProductShowcaseSection
+          eyebrow="Featured"
+          title="Fan favorites, front and center"
+          description="The pieces our listeners reach for most."
+          products={featured}
+        />
+
+        <PromotionalBanner />
+
+        <ProductShowcaseSection
+          eyebrow="New Arrivals"
+          title="Just landed"
+          description="The latest additions to the Skyxis lineup."
+          products={newArrivals}
+        />
 
         {/* Silence Your World */}
         <div className="w-full flex items-center justify-center py-24 md:py-48 px-4 relative z-20">
@@ -96,6 +133,17 @@ export default function Home() {
             Silence your world.
           </h2>
         </div>
+
+        <ProductShowcaseSection
+          eyebrow="Best Sellers"
+          title="Loved by thousands"
+          description="What everyone keeps coming back for."
+          products={bestSellers}
+        />
+
+        <BrandStory />
+
+        <Newsletter />
 
         <Footer />
       </div>

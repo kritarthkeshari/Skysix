@@ -1,11 +1,20 @@
+"use client";
+
+import { Suspense } from "react";
 import Footer from "@/components/shared/Footer";
-import React from "react";
-import { ShoppingBag, MessageSquare, Headphones, ArrowRight } from "lucide-react";
+import { ShoppingBag, MessageSquare } from "lucide-react";
+import { useCart } from "@/components/cart/CartProvider";
+import { formatPrice } from "@/lib/format";
+import OrderTracker from "@/components/support/OrderTracker";
+import ContactForm from "@/components/support/ContactForm";
+import FaqAccordion from "@/components/support/FaqAccordion";
 
 export default function SupportPage() {
+  const { items, itemCount, totals, openDrawer } = useCart();
+
   return (
     <main className="relative w-full text-white pt-48 pb-16 min-h-screen">
-      
+
       {/* Hero Section */}
       <div className="w-full flex flex-col items-center justify-center px-4 mb-24 relative z-20">
         <h1 className="text-[#1b5cb8] text-5xl md:text-7xl lg:text-[8rem] font-light leading-tight tracking-tight text-center">
@@ -17,24 +26,48 @@ export default function SupportPage() {
       </div>
 
       <div className="w-full max-w-7xl mx-auto px-4 md:px-12 grid grid-cols-1 lg:grid-cols-2 gap-8 relative z-20 mb-32">
-        
+
         {/* Cart & Orders Section */}
         <div className="bg-white rounded-[2rem] p-8 md:p-12 shadow-sm flex flex-col">
           <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center mb-6">
             <ShoppingBag size={24} strokeWidth={1.5} />
           </div>
           <h2 className="text-3xl font-light text-[#1b5cb8] mb-2">Your Cart</h2>
-          <p className="text-gray-500 font-light mb-8">
-            Your cart is currently empty.
-          </p>
-          
-          <div className="mt-auto p-6 bg-gray-50 rounded-2xl border border-gray-100 flex items-center justify-between group cursor-pointer hover:bg-gray-100 transition-colors">
-            <div>
-              <h3 className="text-gray-800 font-medium mb-1">Track an Order</h3>
-              <p className="text-gray-500 text-sm font-light">Enter your order ID to see its status</p>
+
+          {itemCount === 0 ? (
+            <p className="text-gray-500 font-light mb-8">Your cart is currently empty.</p>
+          ) : (
+            <div className="mb-8">
+              <p className="text-gray-500 font-light mb-4">
+                {itemCount} item{itemCount === 1 ? "" : "s"} waiting for checkout, totalling{" "}
+                <span className="text-gray-800 font-medium">{formatPrice(totals.total)}</span>.
+              </p>
+              <div className="flex flex-col gap-2">
+                {items.slice(0, 3).map((item) => (
+                  <div
+                    key={`${item.productId}-${JSON.stringify(item.selectedVariants)}`}
+                    className="flex items-center gap-3"
+                  >
+                    <div className={`w-10 h-10 rounded-lg ${item.image.color} shrink-0`} />
+                    <span className="text-sm text-gray-700 line-clamp-1">
+                      {item.quantity}&times; {item.name}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={openDrawer}
+                className="inline-block mt-4 text-[#1b5cb8] hover:text-[#3b82f6] text-sm font-medium underline underline-offset-4"
+              >
+                View Cart
+              </button>
             </div>
-            <ArrowRight className="text-gray-400 group-hover:text-blue-500 transition-colors" />
-          </div>
+          )}
+
+          <Suspense fallback={<div className="mt-auto h-14" />}>
+            <OrderTracker />
+          </Suspense>
         </div>
 
         {/* Contact Us Section */}
@@ -46,29 +79,8 @@ export default function SupportPage() {
           <p className="text-gray-500 font-light mb-8">
             Have a question about a product or need technical support? Send us a message.
           </p>
-          
-          <form className="flex flex-col gap-4 mt-auto">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <input 
-                type="text" 
-                placeholder="Name" 
-                className="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-              />
-              <input 
-                type="email" 
-                placeholder="Email Address" 
-                className="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-              />
-            </div>
-            <textarea 
-              placeholder="How can we help?" 
-              rows={4}
-              className="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 resize-none"
-            />
-            <button type="button" className="bg-[#1b5cb8] hover:bg-[#3b82f6] text-white font-medium py-3 rounded-xl transition-colors w-full mt-2">
-              Send Message
-            </button>
-          </form>
+
+          <ContactForm />
         </div>
 
       </div>
@@ -76,13 +88,7 @@ export default function SupportPage() {
       {/* FAQ Quick Links */}
       <div className="w-full max-w-4xl mx-auto px-4 md:px-12 mb-32 relative z-20 text-center">
         <h3 className="text-gray-800 text-2xl font-light mb-8">Common Questions</h3>
-        <div className="flex flex-wrap justify-center gap-4">
-          {["Pairing Instructions", "Return Policy", "Warranty Info", "Shipping Times"].map((faq) => (
-            <div key={faq} className="bg-white/50 backdrop-blur-md px-6 py-3 rounded-full border border-white text-gray-700 text-sm hover:bg-white transition-colors cursor-pointer shadow-sm">
-              {faq}
-            </div>
-          ))}
-        </div>
+        <FaqAccordion />
       </div>
 
       <Footer />
