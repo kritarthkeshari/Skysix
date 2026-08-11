@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import Footer from "@/components/shared/Footer";
@@ -35,7 +36,17 @@ export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
         </Link>
 
         <div className="bg-white rounded-[2rem] p-6 md:p-12 shadow-sm">
-          <div className={`w-full aspect-[16/9] rounded-[1.5rem] ${post.color} mb-10`} />
+          <div className={`relative w-full aspect-[16/9] rounded-[1.5rem] ${post.color} mb-10 overflow-hidden`}>
+            <Image
+              src={post.image}
+              alt={post.title}
+              fill
+              sizes="(min-width: 768px) 900px, 100vw"
+              loading="eager"
+              fetchPriority="high"
+              className="object-cover"
+            />
+          </div>
 
           <div className="flex items-center gap-4 mb-4">
             <span className="text-[#3b82f6] text-[10px] font-bold tracking-widest uppercase">{post.category}</span>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import Footer from "@/components/shared/Footer";
 import ProductDetailView from "@/components/product/ProductDetailView";
+import ReviewsSection from "@/components/product/ReviewsSection";
 import RelatedProducts from "@/components/product/RelatedProducts";
 import { getAllProducts, getProductBySlug, getRelatedProducts } from "@/lib/products";
 
@@ -43,6 +44,14 @@ export default async function ProductDetailPage(props: PageProps<"/products/[slu
 
         <div className="bg-white rounded-[2rem] p-6 md:p-12 shadow-sm">
           <ProductDetailView product={product} />
+        </div>
+
+        <div className="bg-white rounded-[2rem] p-6 md:p-12 shadow-sm mt-8">
+          <ReviewsSection
+            productId={product.id}
+            catalogRating={product.rating}
+            catalogReviewCount={product.reviewCount}
+          />
         </div>
 
         <RelatedProducts products={related} />

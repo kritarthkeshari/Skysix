@@ -36,7 +36,7 @@ export default function MobileNav() {
           type="button"
           onClick={openDrawer}
           aria-label={`Open cart${itemCount > 0 ? `, ${itemCount} item${itemCount === 1 ? "" : "s"}` : ""}`}
-          className="relative flex flex-col items-center gap-1 text-gray-400 hover:text-[#3b82f6] transition-colors"
+          className="relative flex flex-col items-center gap-1 text-gray-400 hover:text-[#3b82f6] transition-colors focus-visible:outline-2 focus-visible:outline-[#3b82f6] rounded-lg"
         >
           <ShoppingBag size={20} strokeWidth={2} />
           {itemCount > 0 && (

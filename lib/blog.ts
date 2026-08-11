@@ -7,6 +7,7 @@ export interface BlogPost {
   date: string;
   category: string;
   color: string;
+  image: string;
 }
 
 /** Temporary blog content. No CMS/backend exists yet — same reasoning as lib/products.ts. */
@@ -25,6 +26,7 @@ const POSTS: BlogPost[] = [
     date: "2026-07-24",
     category: "Technology",
     color: "bg-[#d5e2f2]",
+    image: "/assets/skyxis-pulse-1.jpg",
   },
   {
     id: 2,
@@ -40,6 +42,7 @@ const POSTS: BlogPost[] = [
     date: "2026-07-12",
     category: "Design",
     color: "bg-[#f0ece1]",
+    image: "/assets/skyxis-pulse-4.jpg",
   },
   {
     id: 3,
@@ -55,6 +58,7 @@ const POSTS: BlogPost[] = [
     date: "2026-06-28",
     category: "Updates",
     color: "bg-[#e2d5c4]",
+    image: "/assets/skyxis-buds-1.jpg",
   },
 ];
 

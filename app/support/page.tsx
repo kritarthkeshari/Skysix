@@ -65,7 +65,7 @@ export default function SupportPage() {
               <button
                 type="button"
                 onClick={openDrawer}
-                className="inline-block mt-4 text-[#1b5cb8] hover:text-[#3b82f6] text-sm font-medium underline underline-offset-4"
+                className="inline-block mt-4 text-[#1b5cb8] hover:text-[#3b82f6] text-sm font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
               >
                 View Cart
               </button>

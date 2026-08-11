@@ -42,7 +42,7 @@ export default function FaqAccordion() {
               type="button"
               onClick={() => setOpenIndex(isOpen ? null : index)}
               aria-expanded={isOpen}
-              className="w-full flex items-center justify-between gap-4 px-6 py-4 text-gray-700 hover:bg-white/60 transition-colors"
+              className="w-full flex items-center justify-between gap-4 px-6 py-4 text-gray-700 hover:bg-white/60 transition-colors focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
             >
               <span className="font-medium text-sm">{faq.question}</span>
               <ChevronDown

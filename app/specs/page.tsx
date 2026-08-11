@@ -7,6 +7,11 @@ import ProductModelViewer from "@/components/canvas/ProductModelViewer";
 
 type ProductType = "headphone" | "earphone";
 
+const HOVER_TEXT_CLASS: Record<ProductType, string> = {
+  headphone: "hover:text-[#3b82f6]",
+  earphone: "hover:text-[#8b5cf6]",
+};
+
 const productData = {
   headphone: {
     name: "Skyxis Pulse",
@@ -64,16 +69,17 @@ export default function SpecsPage() {
         <div className="bg-white/50 backdrop-blur-md p-1.5 rounded-full flex items-center shadow-sm self-start md:self-auto border border-white/40">
           {(Object.keys(productData) as ProductType[]).map((type) => {
             const btnColor = productData[type].color;
-            const btnHoverText = `hover:${productData[type].textColor}`;
-            
+
             return (
               <button
                 key={type}
+                type="button"
                 onClick={() => setSelectedProduct(type)}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
-                  selectedProduct === type 
-                    ? `${btnColor} text-white shadow-md` 
-                    : `text-gray-600 ${btnHoverText} hover:bg-white/50`
+                aria-pressed={selectedProduct === type}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all focus-visible:outline-2 focus-visible:outline-[#3b82f6] ${
+                  selectedProduct === type
+                    ? `${btnColor} text-white shadow-md`
+                    : `text-gray-600 ${HOVER_TEXT_CLASS[type]} hover:bg-white/50`
                 }`}
               >
                 {type.charAt(0).toUpperCase() + type.slice(1)}

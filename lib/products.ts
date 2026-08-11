@@ -188,8 +188,8 @@ const PRODUCTS: Product[] = [
     popularity: 55,
     createdAt: "2026-07-30",
     images: [
-      { color: "bg-[#dff0e6]", alt: "Skyxis Buds Air earbuds and case" },
-      { color: "bg-[#cbe6d6]", alt: "Skyxis Buds Air earbuds, in case" },
+      { color: "bg-[#dff0e6]", alt: "Skyxis Buds Air earbuds and case", src: "/assets/skyxis-buds-pro-3.jpg" },
+      { color: "bg-[#cbe6d6]", alt: "Skyxis Buds Air earbuds, in case", src: "/assets/skyxis-buds-1.jpg" },
     ],
     variants: [
       {
@@ -226,8 +226,8 @@ const PRODUCTS: Product[] = [
     popularity: 61,
     createdAt: "2026-04-14",
     images: [
-      { color: "bg-[#e2d5c4]", alt: "Skyxis Power 70W GaN charger" },
-      { color: "bg-[#d6c7b3]", alt: "Skyxis Power 70W charger, ports view" },
+      { color: "bg-[#e2d5c4]", alt: "Skyxis Power 70W GaN charger", src: "/assets/skyxis-pulse-mini-2.jpg" },
+      { color: "bg-[#d6c7b3]", alt: "Skyxis Power 70W charger, ports view", src: "/assets/skyxis-pulse-2.jpg" },
     ],
     variants: [
       {
@@ -262,7 +262,7 @@ const PRODUCTS: Product[] = [
     reviewCount: 63,
     popularity: 40,
     createdAt: "2026-05-28",
-    images: [{ color: "bg-[#ece6f5]", alt: "Skyxis molded carry case" }],
+    images: [{ color: "bg-[#ece6f5]", alt: "Skyxis molded carry case", src: "/assets/skyxis-pulse-mini-3.jpg" }],
     variants: [
       {
         name: "Color",
@@ -295,7 +295,7 @@ const PRODUCTS: Product[] = [
     reviewCount: 19,
     popularity: 33,
     createdAt: "2026-07-05",
-    images: [{ color: "bg-[#f5e9d7]", alt: "Skyxis braided USB-C cable kit" }],
+    images: [{ color: "bg-[#f5e9d7]", alt: "Skyxis braided USB-C cable kit", src: "/assets/skyxis-buds-pro-2.jpg" }],
     variants: [],
     specs: [
       { label: "Lengths", value: "0.3m, 1m, 2m" },
@@ -356,4 +356,20 @@ export function getRelatedProducts(product: Product, limit = 4): Product[] {
   return PRODUCTS.filter((p) => p.id !== product.id && p.category === product.category)
     .sort((a, b) => b.popularity - a.popularity)
     .slice(0, limit);
+}
+
+export const LOW_STOCK_THRESHOLD = 10;
+
+export interface StockStatus {
+  label: string;
+  colorClass: string;
+  inStock: boolean;
+}
+
+export function getStockStatus(stock: number): StockStatus {
+  if (stock <= 0) return { label: "Out of Stock", colorClass: "text-red-500", inStock: false };
+  if (stock <= LOW_STOCK_THRESHOLD) {
+    return { label: `Only ${stock} left`, colorClass: "text-amber-500", inStock: true };
+  }
+  return { label: "In Stock", colorClass: "text-[#10b981]", inStock: true };
 }

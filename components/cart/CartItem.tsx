@@ -37,7 +37,7 @@ export default function CartItem({ item }: { item: CartItemType }) {
             type="button"
             onClick={() => removeItem(item.productId, item.selectedVariants)}
             aria-label={`Remove ${item.name} from cart`}
-            className="text-gray-400 hover:text-red-500 transition-colors p-1 -m-1"
+            className="text-gray-400 hover:text-red-500 transition-colors p-1 -m-1 rounded focus-visible:outline-2 focus-visible:outline-red-500"
           >
             <X size={16} strokeWidth={2} />
           </button>

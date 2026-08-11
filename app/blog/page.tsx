@@ -1,4 +1,5 @@
 import Footer from "@/components/shared/Footer";
+import Image from "next/image";
 import Link from "next/link";
 import { getAllPosts } from "@/lib/blog";
 
@@ -23,9 +24,15 @@ export default function BlogPage() {
         {posts.map((post) => (
           <Link href={`/blog/${post.slug}`} key={post.id} className="bg-white rounded-[2rem] p-6 shadow-sm hover:shadow-xl transition-shadow duration-300 flex flex-col group cursor-pointer">
 
-            {/* Image Placeholder */}
-            <div className={`w-full aspect-[4/3] rounded-[1.5rem] ${post.color} mb-8 flex items-center justify-center overflow-hidden`}>
-               <span className="text-black/10 font-bold text-3xl transform -rotate-6 select-none group-hover:scale-110 transition-transform duration-500">COVER IMAGE</span>
+            {/* Cover Image */}
+            <div className={`relative w-full aspect-[4/3] rounded-[1.5rem] ${post.color} mb-8 overflow-hidden`}>
+              <Image
+                src={post.image}
+                alt={post.title}
+                fill
+                sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                className="object-cover group-hover:scale-105 transition-transform duration-500"
+              />
             </div>
 
             {/* Content */}

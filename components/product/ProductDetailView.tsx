@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation";
 import { PackageCheck, RotateCcw, Truck } from "lucide-react";
 import { Product } from "@/types/product";
 import { useCart } from "@/components/cart/CartProvider";
-import { getEffectivePrice, resolveVariantLabels } from "@/lib/products";
+import { getEffectivePrice, getStockStatus, resolveVariantLabels } from "@/lib/products";
 import { formatPrice } from "@/lib/format";
 import PriceDisplay from "@/components/product/PriceDisplay";
 import QuantitySelector from "@/components/product/QuantitySelector";
 import ProductGallery from "@/components/product/ProductGallery";
+import RatingStars from "@/components/shared/RatingStars";
+import WishlistButton from "@/components/product/WishlistButton";
 
 const BADGE_STYLES: Record<NonNullable<Product["badge"]>, string> = {
   New: "text-[#3b82f6] bg-blue-50",
@@ -30,7 +32,8 @@ export default function ProductDetailView({ product }: { product: Product }) {
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
 
-  const outOfStock = product.stock <= 0;
+  const stockStatus = getStockStatus(product.stock);
+  const outOfStock = !stockStatus.inStock;
 
   const effectivePrice = useMemo(
     () => getEffectivePrice(product, selectedVariants),
@@ -58,30 +61,35 @@ export default function ProductDetailView({ product }: { product: Product }) {
       />
 
       <div className="flex flex-col">
-        {product.badge && (
-          <span
-            className={`self-start ${BADGE_STYLES[product.badge]} text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-full mb-4`}
-          >
-            {product.badge}
-          </span>
-        )}
+        <div className="flex items-start justify-between gap-4">
+          {product.badge ? (
+            <span
+              className={`self-start ${BADGE_STYLES[product.badge]} text-[10px] font-bold tracking-widest uppercase px-3 py-1 rounded-full mb-4`}
+            >
+              {product.badge}
+            </span>
+          ) : (
+            <span />
+          )}
+          <WishlistButton
+            productId={product.id}
+            productName={product.name}
+            size={20}
+            className="w-11 h-11 shrink-0"
+          />
+        </div>
 
         <h1 className="text-[#1b5cb8] text-3xl md:text-5xl font-light leading-tight mb-4">{product.name}</h1>
+
+        <a href="#reviews" className="self-start mb-4 hover:underline underline-offset-4 rounded focus-visible:outline-2 focus-visible:outline-[#3b82f6]">
+          <RatingStars rating={product.rating} reviewCount={product.reviewCount} size={16} />
+        </a>
+
         <p className="text-gray-500 font-light leading-relaxed mb-6">{product.description}</p>
 
         <PriceDisplay price={effectivePrice} originalPrice={product.originalPrice} size="lg" />
 
-        <p
-          className={`mt-4 text-sm font-medium ${
-            outOfStock ? "text-red-500" : product.stock <= 10 ? "text-amber-500" : "text-[#10b981]"
-          }`}
-        >
-          {outOfStock
-            ? "Out of stock"
-            : product.stock <= 10
-              ? `Only ${product.stock} left in stock`
-              : "In stock"}
-        </p>
+        <p className={`mt-4 text-sm font-medium ${stockStatus.colorClass}`}>{stockStatus.label}</p>
 
         {product.variants.map((group) => (
           <div key={group.name} className="mt-6">

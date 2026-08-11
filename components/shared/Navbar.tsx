@@ -1,11 +1,13 @@
 "use client";
 
 import Link from 'next/link';
-import { ShoppingBag } from 'lucide-react';
+import { Heart, ShoppingBag } from 'lucide-react';
 import { useCart } from '@/components/cart/CartProvider';
+import { useWishlist } from '@/components/wishlist/WishlistProvider';
 
 export default function Navbar() {
   const { itemCount, openDrawer } = useCart();
+  const { productIds } = useWishlist();
 
   return (
     <div className="fixed top-6 left-1/2 -translate-x-1/2 w-[90%] max-w-5xl z-50">
@@ -28,6 +30,18 @@ export default function Navbar() {
 
         {/* Actions */}
         <div className="flex items-center gap-2 md:gap-4">
+          <Link
+            href="/wishlist"
+            aria-label={`Wishlist${productIds.length > 0 ? `, ${productIds.length} item${productIds.length === 1 ? "" : "s"}` : ""}`}
+            className="relative text-gray-500 hover:text-gray-800 transition-colors p-1 focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
+          >
+            <Heart size={20} strokeWidth={1.5} />
+            {productIds.length > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 bg-[#3b82f6] text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">
+                {productIds.length > 9 ? "9+" : productIds.length}
+              </span>
+            )}
+          </Link>
           <button
             type="button"
             onClick={openDrawer}

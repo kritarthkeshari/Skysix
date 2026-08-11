@@ -57,7 +57,7 @@ export default function ProductGallery({ images, category, modelPath, productNam
             role="tab"
             aria-selected={active.type === "3d"}
             onClick={() => setActive({ type: "3d" })}
-            className={`w-16 h-16 rounded-xl flex items-center justify-center border-2 transition-colors ${
+            className={`w-16 h-16 rounded-xl flex items-center justify-center border-2 transition-colors focus-visible:outline-2 focus-visible:outline-[#3b82f6] ${
               active.type === "3d" ? "border-[#3b82f6] bg-blue-50" : "border-transparent bg-gray-50 hover:bg-gray-100"
             }`}
           >
@@ -72,7 +72,7 @@ export default function ProductGallery({ images, category, modelPath, productNam
             role="tab"
             aria-selected={active.type === "image" && active.index === index}
             onClick={() => setActive({ type: "image", index })}
-            className={`relative w-16 h-16 rounded-xl overflow-hidden flex items-center justify-center border-2 transition-colors ${
+            className={`relative w-16 h-16 rounded-xl overflow-hidden flex items-center justify-center border-2 transition-colors focus-visible:outline-2 focus-visible:outline-[#3b82f6] ${
               image.src ? "" : image.color
             } ${active.type === "image" && active.index === index ? "border-[#3b82f6]" : "border-transparent"}`}
           >

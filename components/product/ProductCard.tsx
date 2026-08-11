@@ -5,8 +5,10 @@ import Image from "next/image";
 import { Headphones, Zap } from "lucide-react";
 import { Product } from "@/types/product";
 import PriceDisplay from "@/components/product/PriceDisplay";
+import RatingStars from "@/components/shared/RatingStars";
+import WishlistButton from "@/components/product/WishlistButton";
 import { useCart } from "@/components/cart/CartProvider";
-import { resolveVariantLabels } from "@/lib/products";
+import { getStockStatus, resolveVariantLabels } from "@/lib/products";
 
 const CATEGORY_ICON = {
   Headphones: Headphones,
@@ -31,26 +33,34 @@ function defaultVariants(product: Product): Record<string, string> {
 export default function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
   const Icon = CATEGORY_ICON[product.category];
-  const outOfStock = product.stock <= 0;
+  const stockStatus = getStockStatus(product.stock);
+  const outOfStock = !stockStatus.inStock;
 
   return (
-    <div className="bg-white rounded-[2rem] p-6 md:p-8 shadow-sm hover:shadow-xl transition-shadow duration-300 flex flex-col group">
+    <div className="h-full bg-white rounded-[2rem] p-6 md:p-8 shadow-sm hover:shadow-xl transition-shadow duration-300 flex flex-col group">
       <Link href={`/products/${product.slug}`} className="block">
         <div
           className={`w-full aspect-square rounded-[1.5rem] ${product.images[0]?.color ?? "bg-gray-100"} mb-6 flex items-center justify-center relative overflow-hidden`}
         >
-          {product.badge && (
-            <div className="absolute top-4 left-4 bg-white/80 backdrop-blur-md px-3 py-1 rounded-full z-10">
-              <span className={`${BADGE_STYLES[product.badge]} text-[10px] font-bold tracking-widest uppercase`}>
-                {product.badge}
-              </span>
-            </div>
-          )}
-          {outOfStock && (
-            <div className="absolute top-4 right-4 bg-gray-900/80 backdrop-blur-md px-3 py-1 rounded-full z-10">
+          {outOfStock ? (
+            <div className="absolute top-4 left-4 bg-gray-900/80 backdrop-blur-md px-3 py-1 rounded-full z-10">
               <span className="text-white text-[10px] font-bold tracking-widest uppercase">Sold Out</span>
             </div>
+          ) : (
+            product.badge && (
+              <div className="absolute top-4 left-4 bg-white/80 backdrop-blur-md px-3 py-1 rounded-full z-10">
+                <span className={`${BADGE_STYLES[product.badge]} text-[10px] font-bold tracking-widest uppercase`}>
+                  {product.badge}
+                </span>
+              </div>
+            )
           )}
+          <WishlistButton
+            productId={product.id}
+            productName={product.name}
+            size={16}
+            className="absolute top-4 right-4 z-10 w-9 h-9"
+          />
           {product.images[0]?.src ? (
             <Image
               src={product.images[0].src}
@@ -77,12 +87,18 @@ export default function ProductCard({ product }: { product: Product }) {
               {product.name}
             </h3>
           </Link>
-          <p className="text-gray-500 text-sm font-light leading-relaxed mb-6 line-clamp-2">
+          <p className="text-gray-500 text-sm font-light leading-relaxed mb-3 line-clamp-2">
             {product.shortDescription}
           </p>
+          <RatingStars rating={product.rating} reviewCount={product.reviewCount} />
         </div>
-        <div className="flex items-center justify-between gap-3 mt-auto flex-wrap">
-          <PriceDisplay price={product.price} originalPrice={product.originalPrice} size="sm" />
+        <div className="flex flex-col gap-3 mt-4">
+          <div className="flex items-center justify-between gap-2">
+            <PriceDisplay price={product.price} originalPrice={product.originalPrice} size="sm" />
+            <span className={`text-xs font-medium whitespace-nowrap ${stockStatus.colorClass}`}>
+              {stockStatus.label}
+            </span>
+          </div>
           <div className="flex items-center gap-2">
             <Link
               href={`/products/${product.slug}`}

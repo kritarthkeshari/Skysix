@@ -3,6 +3,7 @@ import Scene from "@/components/canvas/Scene";
 import ScrollContainer from "@/components/ScrollContainer";
 import FeatureCard from "@/components/FeatureCard";
 import Footer from "@/components/shared/Footer";
+import BottomBar from "@/components/shared/BottomBar";
 import EarphoneFeatureModel from "@/components/canvas/EarphoneFeatureModel";
 import CustomerBenefits from "@/components/home/CustomerBenefits";
 import CategoryShowcase from "@/components/home/CategoryShowcase";
@@ -147,6 +148,7 @@ export default function Home() {
 
         <Footer />
       </div>
+      <BottomBar />
     </main>
   );
 }
