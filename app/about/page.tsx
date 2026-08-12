@@ -6,6 +6,10 @@ const FALLBACK_TITLE = "Designing the sound of silence.";
 const FALLBACK_INTRO =
   "Founded in 2026, Skyxis emerged from a simple realization: the world is too loud, and the technology designed to quiet it was too complex. We set out to build audio tools that feel invisible.";
 
+// Rendered on-demand rather than pre-generated: this is a CMS page and Vercel's build
+// environment shouldn't need live Mongo access to produce a deployable build.
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata() {
   const page = await getPageBySlug("about");
   return {

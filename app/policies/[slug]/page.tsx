@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import Footer from "@/components/shared/Footer";
-import { getAllPages, getPageBySlug } from "@/lib/server/pages";
+import { getPageBySlug } from "@/lib/server/pages";
 
 const POLICY_SLUGS = [
   "shipping",
@@ -13,10 +13,9 @@ const POLICY_SLUGS = [
   "warranty-information",
 ];
 
-export async function generateStaticParams() {
-  const pages = await getAllPages();
-  return pages.filter((p) => POLICY_SLUGS.includes(p.slug)).map((p) => ({ slug: p.slug }));
-}
+// Rendered on-demand rather than pre-generated: CMS pages are admin-editable and
+// Vercel's build environment shouldn't need live Mongo access to produce a deployable build.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(props: PageProps<"/policies/[slug]">) {
   const { slug } = await props.params;

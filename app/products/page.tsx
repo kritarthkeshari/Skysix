@@ -9,6 +9,10 @@ export const metadata = {
   alternates: { canonical: "/products" },
 };
 
+// Rendered on-demand rather than pre-generated: the catalogue is admin-editable and
+// Vercel's build environment shouldn't need live Mongo access to produce a deployable build.
+export const dynamic = "force-dynamic";
+
 export default async function ProductsPage() {
   const [products, categories] = await Promise.all([getAllProducts(), getCategories()]);
 

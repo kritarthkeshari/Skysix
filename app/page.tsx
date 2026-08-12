@@ -23,6 +23,10 @@ import { getActiveBanners } from "@/lib/server/banners";
 import { getTopTestimonials } from "@/lib/server/testimonials";
 import { getHomepageContent } from "@/lib/server/models/HomepageContent";
 
+// Rendered on-demand rather than pre-generated: homepage content is admin-editable and
+// Vercel's build environment shouldn't need live Mongo access to produce a deployable build.
+export const dynamic = "force-dynamic";
+
 export default async function Home() {
   const [featured, newArrivals, bestSellers, deals, categories, banners, testimonials, content] = await Promise.all([
     getFeaturedProducts(),

@@ -4,6 +4,10 @@ import { getAllProducts } from "@/lib/server/products";
 import { getAllPages } from "@/lib/server/pages";
 import { getAllPosts } from "@/lib/blog";
 
+// Rendered on-demand rather than at build time: same reasoning as the DB-backed pages —
+// Vercel's build environment shouldn't need live Mongo access to produce a deployable build.
+export const dynamic = "force-dynamic";
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, pages] = await Promise.all([getAllProducts(), getAllPages()]);
   const posts = getAllPosts();

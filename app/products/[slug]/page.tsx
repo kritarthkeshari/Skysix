@@ -6,18 +6,12 @@ import ProductDetailView from "@/components/product/ProductDetailView";
 import ReviewsSection from "@/components/product/ReviewsSection";
 import RelatedProducts from "@/components/product/RelatedProducts";
 import FrequentlyBoughtTogether from "@/components/product/FrequentlyBoughtTogether";
-import {
-  getAllProducts,
-  getProductBySlug,
-  getRelatedProducts,
-  getFrequentlyBoughtTogether,
-} from "@/lib/server/products";
+import { getProductBySlug, getRelatedProducts, getFrequentlyBoughtTogether } from "@/lib/server/products";
 import { SITE_URL } from "@/lib/site";
 
-export async function generateStaticParams() {
-  const products = await getAllProducts();
-  return products.map((product) => ({ slug: product.slug }));
-}
+// Rendered on-demand rather than pre-generated: the catalogue is admin-editable and
+// Vercel's build environment shouldn't need live Mongo access to produce a deployable build.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(props: PageProps<"/products/[slug]">) {
   const { slug } = await props.params;
