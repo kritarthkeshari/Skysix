@@ -63,8 +63,7 @@ export default function CheckoutForm({ addresses, onSubmit, onAddressesChange, s
 
   const hasSelection = Boolean(newAddress) || Boolean(selectedId);
 
-  function handlePlaceOrder(e: React.FormEvent) {
-    e.preventDefault();
+  function handlePlaceOrder() {
     if (!hasSelection) {
       setError("Please add or select a shipping address.");
       return;
@@ -74,11 +73,9 @@ export default function CheckoutForm({ addresses, onSubmit, onAddressesChange, s
   }
 
   return (
-    <form
-      onSubmit={handlePlaceOrder}
-      className="bg-white rounded-[2rem] p-6 md:p-8 shadow-sm flex flex-col gap-6"
-      noValidate
-    >
+    // A plain div, not <form> — AddressForm below renders its own <form>, and nested
+    // <form> elements are invalid HTML (the browser collapses them, breaking submission).
+    <div className="bg-white rounded-[2rem] p-6 md:p-8 shadow-sm flex flex-col gap-6">
       <div>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-medium text-gray-800">Shipping Address</h2>
@@ -219,7 +216,8 @@ export default function CheckoutForm({ addresses, onSubmit, onAddressesChange, s
           )}
 
           <button
-            type="submit"
+            type="button"
+            onClick={handlePlaceOrder}
             disabled={submitting}
             className="w-full bg-[#1b5cb8] hover:bg-[#3b82f6] disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-medium py-4 rounded-full transition-colors"
           >
@@ -227,6 +225,6 @@ export default function CheckoutForm({ addresses, onSubmit, onAddressesChange, s
           </button>
         </>
       )}
-    </form>
+    </div>
   );
 }
