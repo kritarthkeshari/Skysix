@@ -3,14 +3,14 @@ import { Coupon } from "@/lib/server/models/Coupon";
 import { requireAdmin } from "@/lib/server/auth";
 import { ApiError, jsonOk, parseBody, withApiHandler } from "@/lib/server/api-helpers";
 import { serializeCoupon } from "@/lib/server/serialize";
-import { couponSchema } from "@/lib/server/schemas";
+import { couponUpdateSchema } from "@/lib/server/schemas";
 
 type Params = Promise<{ id: string }>;
 
 export const PUT = withApiHandler(async (request: Request, { params }: { params: Params }) => {
   await requireAdmin();
   const { id } = await params;
-  const data = await parseBody(request, couponSchema.partial());
+  const data = await parseBody(request, couponUpdateSchema);
   await connectDB();
 
   const update: Record<string, unknown> = { ...data };

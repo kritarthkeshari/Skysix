@@ -11,3 +11,4 @@ export { Settings, type SettingsDoc, getSettings } from "./Settings";
 export { StockHistory, type StockHistoryDoc } from "./StockHistory";
 export { Page, type PageDoc } from "./Page";
 export { FaqItem, type FaqItemDoc } from "./FaqItem";
+export { Subscriber, type SubscriberDoc } from "./Subscriber";

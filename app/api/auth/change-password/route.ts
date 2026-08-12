@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { comparePassword, hashPassword, requireUser } from "@/lib/server/auth";
 import { ApiError, jsonOk, parseBody, withApiHandler } from "@/lib/server/api-helpers";
+import { rateLimit } from "@/lib/server/rate-limit";
 
 const changePasswordSchema = z.object({
   currentPassword: z.string().min(1),
@@ -8,6 +9,7 @@ const changePasswordSchema = z.object({
 });
 
 export const POST = withApiHandler(async (request: Request) => {
+  rateLimit(request, "change-password", 10, 60_000);
   const user = await requireUser();
   const { currentPassword, newPassword } = await parseBody(request, changePasswordSchema);
 

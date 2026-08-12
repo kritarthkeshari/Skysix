@@ -3,8 +3,10 @@ import { Contact } from "@/lib/server/models/Contact";
 import { requireAdmin } from "@/lib/server/auth";
 import { jsonOk, parseBody, withApiHandler } from "@/lib/server/api-helpers";
 import { contactSchema } from "@/lib/server/schemas";
+import { rateLimit } from "@/lib/server/rate-limit";
 
 export const POST = withApiHandler(async (request: Request) => {
+  rateLimit(request, "contact", 5, 60_000);
   const data = await parseBody(request, contactSchema);
   await connectDB();
   await Contact.create(data);

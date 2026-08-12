@@ -18,12 +18,13 @@ export async function generateMetadata(props: PageProps<"/products/[slug]">) {
   const product = await getProductBySlug(slug);
   if (!product) return { title: "Product not found | Skyxis" };
   return {
-    title: `${product.name} | Skyxis`,
-    description: product.shortDescription,
+    title: product.seoTitle || `${product.name} | Skyxis`,
+    description: product.seoDescription || product.shortDescription,
+    keywords: product.seoKeywords || undefined,
     alternates: { canonical: `/products/${slug}` },
     openGraph: {
-      title: product.name,
-      description: product.shortDescription,
+      title: product.seoTitle || product.name,
+      description: product.seoDescription || product.shortDescription,
       images: product.images[0]?.src ? [{ url: product.images[0].src }] : undefined,
     },
   };

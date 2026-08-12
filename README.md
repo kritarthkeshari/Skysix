@@ -95,12 +95,25 @@ Beyond the core storefront/checkout/admin loop:
   five PRD sort orders (including Highest Rated).
 - **Product page**: Buy Now, Share (native share sheet with clipboard fallback), and Quick View
   from the product grid.
-- **Order lifecycle**: customer-facing cancel, replacement request (admin approve/reject), and a
-  printable invoice (`/orders/[orderNumber]/invoice`, browser print-to-PDF — no PDF dependency).
-- **SEO**: `sitemap.xml`, `robots.txt`, canonical URLs, Open Graph tags, and JSON-LD Product
-  structured data on every product page.
+- **Order lifecycle**: customer-facing cancel, separate return and replacement requests (admin
+  approve/reject — an approved return also flips the order to `returned`), and a printable
+  invoice (`/orders/[orderNumber]/invoice`, browser print-to-PDF — no PDF dependency).
+- **SEO**: `sitemap.xml`, `robots.txt`, canonical URLs, Open Graph tags, meta keywords, and
+  JSON-LD Product structured data on every product page — all admin-editable per product.
 - **Homepage banners**: admin-managed banners (Admin > Banners) render on the homepage promo
   section automatically when active ones exist, falling back to a default promo otherwise.
+- **Payments ledger** (Admin > Payments): every order's payment attempt — ID, method, amount,
+  status, date — searchable and filterable, independent of the Orders table.
+- **Category hierarchy**: categories can nest under a parent (Admin > Categories), matching the
+  Electronics > Mobile / Laptop example in the PRD.
+- **Scoped coupons**: percentage/fixed discounts can target the whole order, a single category, or
+  a single product — the discount is computed only against matching line items.
+- **Account > My Reviews / Coupons**: customers see their own submitted reviews (with moderation
+  status) and every coupon they're currently eligible to use, with one-tap copy.
+- **Newsletter**: subscriptions are stored (Admin > Enquiries shows the subscriber list), not just
+  a UI success message.
+- **Rate limiting**: login, register, change-password, and the contact form are throttled per-IP
+  (in-memory, single-instance — see `lib/server/rate-limit.ts` for the multi-instance note).
 
 ## Scope Notes
 

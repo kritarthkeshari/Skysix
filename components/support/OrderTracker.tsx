@@ -4,7 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Circle, PackageSearch, XCircle, FileText } from "lucide-react";
-import { Order, getOrderByNumber, getOrderStages, cancelOrder, requestReplacement, invoiceUrl } from "@/lib/orders";
+import {
+  Order,
+  getOrderByNumber,
+  getOrderStages,
+  cancelOrder,
+  requestReturnOrReplacement,
+  invoiceUrl,
+} from "@/lib/orders";
 import { ApiRequestError } from "@/lib/api/client";
 import { formatPrice } from "@/lib/format";
 
@@ -18,9 +25,9 @@ export default function OrderTracker() {
   const [loading, setLoading] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
-  const [replacementOpen, setReplacementOpen] = useState(false);
-  const [replacementReason, setReplacementReason] = useState("");
-  const [submittingReplacement, setSubmittingReplacement] = useState(false);
+  const [requestType, setRequestType] = useState<"return" | "replacement" | null>(null);
+  const [requestReason, setRequestReason] = useState("");
+  const [submittingRequest, setSubmittingRequest] = useState(false);
 
   async function runSearch(orderNumber: string) {
     if (!orderNumber.trim()) return;
@@ -50,25 +57,26 @@ export default function OrderTracker() {
     }
   }
 
-  async function handleReplacementSubmit(e: React.FormEvent) {
+  async function handleRequestSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!result) return;
-    setSubmittingReplacement(true);
+    if (!result || !requestType) return;
+    setSubmittingRequest(true);
     setActionError(null);
     try {
-      setResult(await requestReplacement(result.orderNumber, replacementReason));
-      setReplacementOpen(false);
-      setReplacementReason("");
+      setResult(await requestReturnOrReplacement(result.orderNumber, requestType, requestReason));
+      setRequestType(null);
+      setRequestReason("");
     } catch (err) {
       setActionError(err instanceof ApiRequestError ? err.message : "Couldn't submit that request.");
     } finally {
-      setSubmittingReplacement(false);
+      setSubmittingRequest(false);
     }
   }
 
   const isCancelled = result?.status === "cancelled" || result?.status === "returned";
   const canCancel = result && CANCELLABLE_STATUSES.includes(result.status);
-  const canRequestReplacement = result && result.status === "delivered" && result.replacementStatus === "none";
+  const canRequestReturnOrReplacement =
+    result && result.status === "delivered" && result.postDeliveryRequestStatus === "none";
 
   return (
     <div className="mt-auto">
@@ -136,9 +144,9 @@ export default function OrderTracker() {
             </div>
           )}
 
-          {result.replacementStatus !== "none" && (
+          {result.postDeliveryRequestStatus !== "none" && (
             <p className="mt-4 text-xs font-medium text-amber-600 bg-amber-50 rounded-lg px-3 py-2 capitalize">
-              Replacement {result.replacementStatus}
+              {result.postDeliveryRequestType} {result.postDeliveryRequestStatus}
             </p>
           )}
 
@@ -163,23 +171,33 @@ export default function OrderTracker() {
                 {cancelling ? "Cancelling..." : "Cancel Order"}
               </button>
             )}
-            {canRequestReplacement && !replacementOpen && (
-              <button
-                type="button"
-                onClick={() => setReplacementOpen(true)}
-                className="text-sm font-medium text-[#1b5cb8] hover:text-[#3b82f6]"
-              >
-                Request Replacement
-              </button>
+            {canRequestReturnOrReplacement && !requestType && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setRequestType("return")}
+                  className="text-sm font-medium text-[#1b5cb8] hover:text-[#3b82f6]"
+                >
+                  Request Return
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRequestType("replacement")}
+                  className="text-sm font-medium text-[#1b5cb8] hover:text-[#3b82f6]"
+                >
+                  Request Replacement
+                </button>
+              </>
             )}
           </div>
 
-          {replacementOpen && (
-            <form onSubmit={handleReplacementSubmit} className="mt-4 flex flex-col gap-2">
+          {requestType && (
+            <form onSubmit={handleRequestSubmit} className="mt-4 flex flex-col gap-2">
+              <p className="text-xs font-medium text-gray-500 capitalize">{requestType} request</p>
               <textarea
                 required
-                value={replacementReason}
-                onChange={(e) => setReplacementReason(e.target.value)}
+                value={requestReason}
+                onChange={(e) => setRequestReason(e.target.value)}
                 placeholder="What's wrong with the item?"
                 rows={2}
                 className="bg-white border border-gray-100 rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 resize-none"
@@ -187,12 +205,12 @@ export default function OrderTracker() {
               <div className="flex items-center gap-3">
                 <button
                   type="submit"
-                  disabled={submittingReplacement}
+                  disabled={submittingRequest}
                   className="bg-[#1b5cb8] hover:bg-[#3b82f6] disabled:opacity-60 text-white text-sm font-medium px-5 py-2 rounded-full transition-colors"
                 >
-                  {submittingReplacement ? "Submitting..." : "Submit Request"}
+                  {submittingRequest ? "Submitting..." : "Submit Request"}
                 </button>
-                <button type="button" onClick={() => setReplacementOpen(false)} className="text-sm text-gray-500">
+                <button type="button" onClick={() => setRequestType(null)} className="text-sm text-gray-500">
                   Cancel
                 </button>
               </div>

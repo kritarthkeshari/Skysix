@@ -33,9 +33,9 @@ export default function OrderDetailClient({ order: initialOrder }: { order: Orde
     setSaving(false);
   }
 
-  async function decideReplacement(decision: "approved" | "rejected") {
+  async function decideRequest(decision: "approved" | "rejected") {
     setSaving(true);
-    const data = await apiFetch<{ order: Order }>(`/api/orders/${order.orderNumber}/replacement`, {
+    const data = await apiFetch<{ order: Order }>(`/api/orders/${order.orderNumber}/return-replacement`, {
       method: "PATCH",
       body: JSON.stringify({ decision }),
     });
@@ -148,16 +148,18 @@ export default function OrderDetailClient({ order: initialOrder }: { order: Orde
             </select>
           </div>
 
-          {order.replacementStatus !== "none" && (
+          {order.postDeliveryRequestStatus !== "none" && (
             <div className="bg-white rounded-2xl shadow-sm p-6">
-              <h2 className="text-lg font-medium text-gray-800 mb-3">Replacement Request</h2>
-              <p className="text-sm text-gray-600 mb-3">{order.replacementReason}</p>
-              {order.replacementStatus === "requested" ? (
+              <h2 className="text-lg font-medium text-gray-800 mb-3 capitalize">
+                {order.postDeliveryRequestType} Request
+              </h2>
+              <p className="text-sm text-gray-600 mb-3">{order.postDeliveryRequestReason}</p>
+              {order.postDeliveryRequestStatus === "requested" ? (
                 <div className="flex gap-2">
                   <button
                     type="button"
                     disabled={saving}
-                    onClick={() => decideReplacement("approved")}
+                    onClick={() => decideRequest("approved")}
                     className="text-xs font-medium bg-green-50 text-[#10b981] px-3 py-1.5 rounded-full"
                   >
                     Approve
@@ -165,7 +167,7 @@ export default function OrderDetailClient({ order: initialOrder }: { order: Orde
                   <button
                     type="button"
                     disabled={saving}
-                    onClick={() => decideReplacement("rejected")}
+                    onClick={() => decideRequest("rejected")}
                     className="text-xs font-medium bg-red-50 text-red-500 px-3 py-1.5 rounded-full"
                   >
                     Reject
@@ -173,9 +175,9 @@ export default function OrderDetailClient({ order: initialOrder }: { order: Orde
                 </div>
               ) : (
                 <span
-                  className={`text-xs font-medium px-2.5 py-1 rounded-full capitalize ${order.replacementStatus === "approved" ? "text-[#10b981] bg-green-50" : "text-red-500 bg-red-50"}`}
+                  className={`text-xs font-medium px-2.5 py-1 rounded-full capitalize ${order.postDeliveryRequestStatus === "approved" ? "text-[#10b981] bg-green-50" : "text-red-500 bg-red-50"}`}
                 >
-                  {order.replacementStatus}
+                  {order.postDeliveryRequestStatus}
                 </span>
               )}
             </div>

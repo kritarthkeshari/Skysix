@@ -7,23 +7,30 @@ import { serializeOrder } from "@/lib/server/serialize";
 
 type Params = Promise<{ orderNumber: string }>;
 
-const requestSchema = z.object({ reason: z.string().min(1, "Tell us what's wrong with the item.") });
+const requestSchema = z.object({
+  type: z.enum(["return", "replacement"]),
+  reason: z.string().min(1, "Tell us what's wrong with the item."),
+});
 
 export const POST = withApiHandler(async (request: Request, { params }: { params: Params }) => {
   const user = await requireUser();
   const { orderNumber } = await params;
-  const { reason } = await parseBody(request, requestSchema);
+  const { type, reason } = await parseBody(request, requestSchema);
   await connectDB();
 
   const order = await Order.findOne({ orderNumber: orderNumber.toUpperCase() });
   if (!order) throw new ApiError(404, "Order not found.");
   if (order.user.toString() !== user._id.toString()) throw new ApiError(403, "You don't have access to this order.");
-  if (order.status !== "delivered") throw new ApiError(400, "Replacements can only be requested for delivered orders.");
-  if (order.replacementStatus === "requested")
-    throw new ApiError(409, "A replacement request is already pending for this order.");
+  if (order.status !== "delivered") {
+    throw new ApiError(400, "Returns and replacements can only be requested for delivered orders.");
+  }
+  if (order.postDeliveryRequestStatus === "requested") {
+    throw new ApiError(409, "A return/replacement request is already pending for this order.");
+  }
 
-  order.replacementStatus = "requested";
-  order.replacementReason = reason;
+  order.postDeliveryRequestType = type;
+  order.postDeliveryRequestStatus = "requested";
+  order.postDeliveryRequestReason = reason;
   await order.save();
 
   return jsonOk({ order: serializeOrder(order) });
@@ -39,9 +46,15 @@ export const PATCH = withApiHandler(async (request: Request, { params }: { param
 
   const order = await Order.findOne({ orderNumber: orderNumber.toUpperCase() });
   if (!order) throw new ApiError(404, "Order not found.");
-  if (order.replacementStatus !== "requested") throw new ApiError(400, "No pending replacement request on this order.");
+  if (order.postDeliveryRequestStatus !== "requested") {
+    throw new ApiError(400, "No pending return/replacement request on this order.");
+  }
 
-  order.replacementStatus = decision;
+  order.postDeliveryRequestStatus = decision;
+  if (decision === "approved" && order.postDeliveryRequestType === "return") {
+    order.status = "returned";
+    order.statusHistory.push({ status: "returned", at: new Date() });
+  }
   await order.save();
 
   return jsonOk({ order: serializeOrder(order) });

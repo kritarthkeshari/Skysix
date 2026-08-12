@@ -8,6 +8,7 @@ interface Category {
   id: string;
   name: string;
   slug: string;
+  parent: string | null;
   image?: string;
   status: string;
 }
@@ -15,7 +16,27 @@ interface Category {
 const inputClass =
   "mt-1.5 w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30";
 
-const EMPTY = { name: "", slug: "", image: "", status: "active" as const };
+const EMPTY = { name: "", slug: "", parent: "", image: "", status: "active" as const };
+
+/** Flattens the category tree into a display order — top-level categories followed
+ * immediately by their children, indented, matching the Electronics > Mobile / Laptop
+ * example in the PRD. */
+function sortTree(categories: Category[]): (Category & { depth: number })[] {
+  const byParent = new Map<string, Category[]>();
+  for (const c of categories) {
+    const key = c.parent ?? "root";
+    byParent.set(key, [...(byParent.get(key) ?? []), c]);
+  }
+  const result: (Category & { depth: number })[] = [];
+  function walk(parentKey: string, depth: number) {
+    for (const c of byParent.get(parentKey) ?? []) {
+      result.push({ ...c, depth });
+      walk(c.id, depth + 1);
+    }
+  }
+  walk("root", 0);
+  return result;
+}
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -36,7 +57,13 @@ export default function AdminCategoriesPage() {
 
   function startEdit(cat: Category) {
     setEditingId(cat.id);
-    setForm({ name: cat.name, slug: cat.slug, image: cat.image ?? "", status: cat.status as "active" });
+    setForm({
+      name: cat.name,
+      slug: cat.slug,
+      parent: cat.parent ?? "",
+      image: cat.image ?? "",
+      status: cat.status as "active",
+    });
     setShowForm(true);
   }
 
@@ -44,10 +71,11 @@ export default function AdminCategoriesPage() {
     e.preventDefault();
     setError(null);
     try {
+      const payload = { ...form, parent: form.parent || null };
       if (editingId) {
-        await apiFetch(`/api/categories/${editingId}`, { method: "PUT", body: JSON.stringify(form) });
+        await apiFetch(`/api/categories/${editingId}`, { method: "PUT", body: JSON.stringify(payload) });
       } else {
-        await apiFetch("/api/categories", { method: "POST", body: JSON.stringify(form) });
+        await apiFetch("/api/categories", { method: "POST", body: JSON.stringify(payload) });
       }
       setForm(EMPTY);
       setEditingId(null);
@@ -59,10 +87,13 @@ export default function AdminCategoriesPage() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Delete this category?")) return;
+    if (!confirm("Delete this category? Sub-categories under it will need reassigning.")) return;
     await apiFetch(`/api/categories/${id}`, { method: "DELETE" });
     load();
   }
+
+  const tree = sortTree(categories);
+  const parentOptions = categories.filter((c) => c.id !== editingId);
 
   return (
     <div>
@@ -85,7 +116,7 @@ export default function AdminCategoriesPage() {
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="bg-white rounded-2xl p-6 shadow-sm mb-6 grid grid-cols-1 md:grid-cols-4 gap-4 items-end"
+          className="bg-white rounded-2xl p-6 shadow-sm mb-6 grid grid-cols-1 md:grid-cols-5 gap-4 items-end"
         >
           <label className="flex flex-col text-sm font-medium text-gray-700">
             Name
@@ -106,6 +137,21 @@ export default function AdminCategoriesPage() {
             />
           </label>
           <label className="flex flex-col text-sm font-medium text-gray-700">
+            Parent Category
+            <select
+              value={form.parent}
+              onChange={(e) => setForm({ ...form, parent: e.target.value })}
+              className={inputClass}
+            >
+              <option value="">None (top-level)</option>
+              {parentOptions.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col text-sm font-medium text-gray-700">
             Image URL
             <input
               value={form.image}
@@ -119,7 +165,7 @@ export default function AdminCategoriesPage() {
           >
             {editingId ? "Update" : "Create"}
           </button>
-          {error && <p className="text-red-500 text-sm md:col-span-4">{error}</p>}
+          {error && <p className="text-red-500 text-sm md:col-span-5">{error}</p>}
         </form>
       )}
 
@@ -134,9 +180,15 @@ export default function AdminCategoriesPage() {
             </tr>
           </thead>
           <tbody>
-            {categories.map((cat) => (
+            {tree.map((cat) => (
               <tr key={cat.id} className="border-t border-gray-50 hover:bg-gray-50">
-                <td className="px-6 py-3 font-medium text-gray-800">{cat.name}</td>
+                <td
+                  className="px-6 py-3 font-medium text-gray-800"
+                  style={{ paddingLeft: `${1.5 + cat.depth * 1.5}rem` }}
+                >
+                  {cat.depth > 0 && <span className="text-gray-300 mr-1">└</span>}
+                  {cat.name}
+                </td>
                 <td className="px-6 py-3 text-gray-500">{cat.slug}</td>
                 <td className="px-6 py-3">
                   <span

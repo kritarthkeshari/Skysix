@@ -65,14 +65,36 @@ export const categorySchema = z.object({
   status: z.enum(["active", "inactive"]).optional(),
 });
 
-export const couponSchema = z.object({
-  code: z.string().min(1),
-  discountType: z.enum(["percentage", "fixed"]),
-  discountValue: z.number().positive(),
+export const couponSchema = z
+  .object({
+    code: z.string().min(1),
+    discountType: z.enum(["percentage", "fixed"]),
+    discountValue: z.number().positive(),
+    scopeType: z.enum(["all", "category", "product"]).optional(),
+    scopeValue: z.string().optional(),
+    minOrderAmount: z.number().min(0).optional(),
+    maxDiscount: z.number().positive().optional(),
+    startDate: z.string(),
+    expiryDate: z.string(),
+    usageLimit: z.number().positive().optional(),
+    customerUsageLimit: z.number().positive().optional(),
+    status: z.enum(["active", "inactive"]).optional(),
+  })
+  .refine((data) => data.scopeType === "all" || !data.scopeType || Boolean(data.scopeValue?.trim()), {
+    message: "Pick a category or product for a scoped coupon.",
+    path: ["scopeValue"],
+  });
+
+export const couponUpdateSchema = z.object({
+  code: z.string().min(1).optional(),
+  discountType: z.enum(["percentage", "fixed"]).optional(),
+  discountValue: z.number().positive().optional(),
+  scopeType: z.enum(["all", "category", "product"]).optional(),
+  scopeValue: z.string().optional(),
   minOrderAmount: z.number().min(0).optional(),
   maxDiscount: z.number().positive().optional(),
-  startDate: z.string(),
-  expiryDate: z.string(),
+  startDate: z.string().optional(),
+  expiryDate: z.string().optional(),
   usageLimit: z.number().positive().optional(),
   customerUsageLimit: z.number().positive().optional(),
   status: z.enum(["active", "inactive"]).optional(),

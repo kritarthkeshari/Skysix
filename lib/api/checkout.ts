@@ -44,6 +44,10 @@ export async function verifyRazorpayPayment(payload: {
   return apiFetch("/api/payments/razorpay/verify", { method: "POST", body: JSON.stringify(payload) });
 }
 
-export async function applyCoupon(code: string, subtotal: number): Promise<{ code: string; discount: number }> {
-  return apiFetch("/api/coupons/apply", { method: "POST", body: JSON.stringify({ code, subtotal }) });
+export async function applyCoupon(
+  code: string,
+  subtotal: number,
+  items: { slug: string; subtotal: number }[]
+): Promise<{ code: string; discount: number }> {
+  return apiFetch("/api/coupons/apply", { method: "POST", body: JSON.stringify({ code, subtotal, items }) });
 }

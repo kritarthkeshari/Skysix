@@ -1,16 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { User, Package, MapPin, Settings, LogOut, Plus, Pencil, Trash2, Heart } from "lucide-react";
+import {
+  User,
+  Package,
+  MapPin,
+  Settings,
+  LogOut,
+  Plus,
+  Pencil,
+  Trash2,
+  Heart,
+  Star,
+  Ticket,
+  Copy,
+  Check,
+} from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Order } from "@/lib/orders";
 import { Address, AddressInput, createAddress, updateAddress, deleteAddress } from "@/lib/api/addresses";
 import { updateProfile, changePassword } from "@/lib/api/account";
-import { ApiRequestError } from "@/lib/api/client";
+import { apiFetch, ApiRequestError } from "@/lib/api/client";
 import { formatPrice } from "@/lib/format";
 import AddressForm from "@/components/checkout/AddressForm";
+import RatingStars from "@/components/shared/RatingStars";
 import Footer from "@/components/shared/Footer";
 import SectionHeading from "@/components/shared/SectionHeading";
 import EmptyState from "@/components/shared/EmptyState";
@@ -39,6 +54,8 @@ const STATUS_COLORS: Record<string, string> = {
 const TABS = [
   { key: "orders", label: "My Orders", icon: Package },
   { key: "addresses", label: "Addresses", icon: MapPin },
+  { key: "reviews", label: "My Reviews", icon: Star },
+  { key: "coupons", label: "Coupons", icon: Ticket },
   { key: "profile", label: "Profile", icon: User },
   { key: "settings", label: "Settings", icon: Settings },
 ] as const;
@@ -89,6 +106,8 @@ export default function AccountClient({
           <div className="lg:col-span-3 bg-white rounded-[2rem] p-6 md:p-8 shadow-sm">
             {tab === "orders" && <OrdersTab orders={initialOrders} />}
             {tab === "addresses" && <AddressesTab initialAddresses={initialAddresses} />}
+            {tab === "reviews" && <ReviewsTab />}
+            {tab === "coupons" && <CouponsTab />}
             {tab === "profile" && <ProfileTab user={user} />}
             {tab === "settings" && <SettingsTab />}
           </div>
@@ -280,6 +299,143 @@ function AddressesTab({ initialAddresses }: { initialAddresses: Address[] }) {
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+interface MyReview {
+  id: string;
+  productSlug: string;
+  productName: string;
+  rating: number;
+  title: string;
+  body: string;
+  status: string;
+  date: string;
+}
+
+const REVIEW_STATUS_LABELS: Record<string, string> = {
+  pending: "Pending Approval",
+  approved: "Published",
+  rejected: "Not Approved",
+};
+const REVIEW_STATUS_COLORS: Record<string, string> = {
+  pending: "text-amber-600 bg-amber-50",
+  approved: "text-[#10b981] bg-green-50",
+  rejected: "text-red-500 bg-red-50",
+};
+
+function ReviewsTab() {
+  const [reviews, setReviews] = useState<MyReview[] | null>(null);
+
+  useEffect(() => {
+    apiFetch<{ reviews: MyReview[] }>("/api/reviews/mine")
+      .then((data) => setReviews(data.reviews))
+      .catch(() => setReviews([]));
+  }, []);
+
+  if (reviews === null) return <p className="text-gray-400 text-sm">Loading...</p>;
+
+  if (reviews.length === 0) {
+    return (
+      <EmptyState
+        icon={Star}
+        title="No reviews yet"
+        description="Reviews you submit on products you've purchased will show up here."
+      />
+    );
+  }
+
+  return (
+    <div className="flex flex-col divide-y divide-gray-50">
+      {reviews.map((r) => (
+        <div key={r.id} className="py-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <Link href={`/products/${r.productSlug}`} className="text-sm font-medium text-[#1b5cb8] hover:underline">
+                {r.productName}
+              </Link>
+              <div className="mt-1">
+                <RatingStars rating={r.rating} showCount={false} size={13} />
+              </div>
+            </div>
+            <span className={`text-xs font-medium px-2.5 py-1 rounded-full shrink-0 ${REVIEW_STATUS_COLORS[r.status]}`}>
+              {REVIEW_STATUS_LABELS[r.status]}
+            </span>
+          </div>
+          <h4 className="text-sm font-medium text-gray-800 mt-2">{r.title}</h4>
+          <p className="text-sm text-gray-500 mt-0.5">{r.body}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+interface MyCoupon {
+  code: string;
+  discountType: "percentage" | "fixed";
+  discountValue: number;
+  scopeType: "all" | "category" | "product";
+  scopeValue?: string;
+  minOrderAmount: number;
+  expiryDate: string;
+}
+
+function CouponsTab() {
+  const [coupons, setCoupons] = useState<MyCoupon[] | null>(null);
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    apiFetch<{ coupons: MyCoupon[] }>("/api/coupons/active")
+      .then((data) => setCoupons(data.coupons))
+      .catch(() => setCoupons([]));
+  }, []);
+
+  async function copyCode(code: string) {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCode(code);
+      window.setTimeout(() => setCopiedCode(null), 1500);
+    } catch {
+      // clipboard unavailable: the code is still visible to copy manually
+    }
+  }
+
+  if (coupons === null) return <p className="text-gray-400 text-sm">Loading...</p>;
+
+  if (coupons.length === 0) {
+    return <EmptyState icon={Ticket} title="No coupons available" description="Check back later for offers." />;
+  }
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {coupons.map((c) => (
+        <div
+          key={c.code}
+          className="rounded-2xl border-2 border-dashed border-blue-200 bg-blue-50/50 p-5 flex flex-col gap-2"
+        >
+          <div className="flex items-center justify-between">
+            <span className="font-mono font-bold text-[#1b5cb8] text-lg">{c.code}</span>
+            <button
+              type="button"
+              onClick={() => copyCode(c.code)}
+              aria-label={`Copy code ${c.code}`}
+              className="text-gray-400 hover:text-[#1b5cb8]"
+            >
+              {copiedCode === c.code ? <Check size={16} className="text-[#10b981]" /> : <Copy size={16} />}
+            </button>
+          </div>
+          <p className="text-sm text-gray-700 font-medium">
+            {c.discountType === "percentage" ? `${c.discountValue}% off` : `${formatPrice(c.discountValue)} off`}
+            {c.scopeType !== "all" && ` — ${c.scopeType}: ${c.scopeValue}`}
+          </p>
+          {c.minOrderAmount > 0 && <p className="text-xs text-gray-400">Min. order {formatPrice(c.minOrderAmount)}</p>}
+          <p className="text-xs text-gray-400">
+            Valid until{" "}
+            {new Date(c.expiryDate).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}
+          </p>
+        </div>
+      ))}
     </div>
   );
 }

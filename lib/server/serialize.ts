@@ -37,6 +37,9 @@ export function serializeProduct(doc: ProductDoc): Product {
     specs: (doc.specs ?? []).map((s) => ({ label: s.label, value: s.value })),
     modelPath: doc.modelPath ?? undefined,
     deliveryEstimate: doc.deliveryEstimate ?? "3-5 business days",
+    seoTitle: doc.seoTitle ?? undefined,
+    seoDescription: doc.seoDescription ?? undefined,
+    seoKeywords: doc.seoKeywords ?? undefined,
   };
 }
 
@@ -99,8 +102,9 @@ export function serializeOrder(doc: OrderDoc) {
       at: (s.at as unknown as Date).toISOString(),
     })),
     placedAt: (doc.createdAt as unknown as Date).toISOString(),
-    replacementStatus: doc.replacementStatus ?? "none",
-    replacementReason: doc.replacementReason ?? undefined,
+    postDeliveryRequestType: doc.postDeliveryRequestType ?? undefined,
+    postDeliveryRequestStatus: doc.postDeliveryRequestStatus ?? "none",
+    postDeliveryRequestReason: doc.postDeliveryRequestReason ?? undefined,
   };
 }
 
@@ -126,6 +130,8 @@ export function serializeCoupon(doc: CouponDoc) {
     code: doc.code,
     discountType: doc.discountType,
     discountValue: doc.discountValue,
+    scopeType: doc.scopeType ?? "all",
+    scopeValue: doc.scopeValue ?? undefined,
     minOrderAmount: doc.minOrderAmount ?? 0,
     maxDiscount: doc.maxDiscount ?? undefined,
     startDate: (doc.startDate as unknown as Date).toISOString(),

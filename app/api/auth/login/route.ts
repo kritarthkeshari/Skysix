@@ -3,8 +3,10 @@ import { User } from "@/lib/server/models/User";
 import { comparePassword, setSessionCookie, toPublicUser } from "@/lib/server/auth";
 import { ApiError, jsonOk, parseBody, withApiHandler } from "@/lib/server/api-helpers";
 import { loginSchema } from "@/lib/server/schemas";
+import { rateLimit } from "@/lib/server/rate-limit";
 
 export const POST = withApiHandler(async (request: Request) => {
+  rateLimit(request, "login", 10, 60_000);
   const data = await parseBody(request, loginSchema);
   await connectDB();
 

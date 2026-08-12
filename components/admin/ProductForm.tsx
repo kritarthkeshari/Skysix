@@ -16,6 +16,7 @@ export interface AdminProductFormValues {
   slug: string;
   sku: string;
   category: ProductCategory;
+  subCategory: string;
   brand: string;
   shortDescription: string;
   description: string;
@@ -25,14 +26,27 @@ export interface AdminProductFormValues {
   status: "active" | "inactive";
   images: { color: string; alt: string; src?: string }[];
   specs: { label: string; value: string }[];
+  seoTitle: string;
+  seoDescription: string;
+  seoKeywords: string;
 }
 
-function toFormValues(p?: Product & { sku?: string; brand?: string; status?: string }): AdminProductFormValues {
+type AdminProduct = Product & {
+  sku?: string;
+  brand?: string;
+  status?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  seoKeywords?: string;
+};
+
+function toFormValues(p?: AdminProduct): AdminProductFormValues {
   return {
     name: p?.name ?? "",
     slug: p?.slug ?? "",
     sku: p?.sku ?? "",
     category: p?.category ?? "Headphones",
+    subCategory: p?.subCategory ?? "",
     brand: p?.brand ?? "Skyxis",
     shortDescription: p?.shortDescription ?? "",
     description: p?.description ?? "",
@@ -42,16 +56,13 @@ function toFormValues(p?: Product & { sku?: string; brand?: string; status?: str
     status: (p?.status as "active" | "inactive") ?? "active",
     images: p?.images?.map((i) => ({ color: i.color, alt: i.alt, src: i.src })) ?? [{ color: "bg-gray-100", alt: "" }],
     specs: p?.specs ?? [],
+    seoTitle: p?.seoTitle ?? "",
+    seoDescription: p?.seoDescription ?? "",
+    seoKeywords: p?.seoKeywords ?? "",
   };
 }
 
-export default function ProductForm({
-  initial,
-  mode,
-}: {
-  initial?: Product & { sku?: string; brand?: string; status?: string };
-  mode: "create" | "edit";
-}) {
+export default function ProductForm({ initial, mode }: { initial?: AdminProduct; mode: "create" | "edit" }) {
   const router = useRouter();
   const [form, setForm] = useState<AdminProductFormValues>(toFormValues(initial));
   const [error, setError] = useState<string | null>(null);
@@ -123,6 +134,15 @@ export default function ProductForm({
               </option>
             ))}
           </select>
+        </label>
+        <label className="flex flex-col text-sm font-medium text-gray-700">
+          Sub-category
+          <input
+            value={form.subCategory}
+            onChange={(e) => update("subCategory", e.target.value)}
+            placeholder="e.g. On-Ear, In-Ear, Chargers"
+            className={inputClass}
+          />
         </label>
         <label className="flex flex-col text-sm font-medium text-gray-700">
           Status
@@ -294,6 +314,30 @@ export default function ProductForm({
               </button>
             </div>
           ))}
+        </div>
+      </div>
+
+      <div>
+        <span className="block text-sm font-medium text-gray-700 mb-2">SEO</span>
+        <div className="flex flex-col gap-3">
+          <input
+            placeholder="SEO title (defaults to product name)"
+            value={form.seoTitle}
+            onChange={(e) => update("seoTitle", e.target.value)}
+            className={`${inputClass} mt-0`}
+          />
+          <input
+            placeholder="SEO description (defaults to short description)"
+            value={form.seoDescription}
+            onChange={(e) => update("seoDescription", e.target.value)}
+            className={`${inputClass} mt-0`}
+          />
+          <input
+            placeholder="SEO keywords, comma separated"
+            value={form.seoKeywords}
+            onChange={(e) => update("seoKeywords", e.target.value)}
+            className={`${inputClass} mt-0`}
+          />
         </div>
       </div>
 

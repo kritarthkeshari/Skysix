@@ -63,12 +63,15 @@ const OrderSchema = new Schema(
       type: [{ status: String, at: { type: Date, default: Date.now } }],
       default: [{ status: "placed" }],
     },
-    replacementStatus: {
+    // A post-delivery request the customer can raise once — either a return or a replacement,
+    // distinguished by postDeliveryRequestType. Same admin approve/reject workflow either way.
+    postDeliveryRequestType: { type: String, enum: ["return", "replacement"] },
+    postDeliveryRequestStatus: {
       type: String,
       enum: ["none", "requested", "approved", "rejected"],
       default: "none",
     },
-    replacementReason: { type: String },
+    postDeliveryRequestReason: { type: String },
   },
   { timestamps: true }
 );

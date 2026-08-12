@@ -2,20 +2,30 @@
 
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
+import { apiFetch, ApiRequestError } from "@/lib/api/client";
 
 export default function Newsletter() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setError("Enter a valid email address.");
       return;
     }
+    setSubmitting(true);
     setError(null);
-    setSubscribed(true);
+    try {
+      await apiFetch("/api/newsletter", { method: "POST", body: JSON.stringify({ email: email.trim() }) });
+      setSubscribed(true);
+    } catch (err) {
+      setError(err instanceof ApiRequestError ? err.message : "Couldn't subscribe you. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -44,9 +54,10 @@ export default function Newsletter() {
           </label>
           <button
             type="submit"
-            className="bg-[#1b5cb8] hover:bg-[#3b82f6] text-white font-medium px-8 py-3 rounded-full transition-colors whitespace-nowrap"
+            disabled={submitting}
+            className="bg-[#1b5cb8] hover:bg-[#3b82f6] disabled:opacity-60 text-white font-medium px-8 py-3 rounded-full transition-colors whitespace-nowrap"
           >
-            Subscribe
+            {submitting ? "Subscribing..." : "Subscribe"}
           </button>
         </form>
       )}

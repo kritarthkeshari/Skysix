@@ -51,8 +51,9 @@ export interface Order {
   status: OrderStatus;
   statusHistory: { status: string; at: string }[];
   placedAt: string;
-  replacementStatus: "none" | "requested" | "approved" | "rejected";
-  replacementReason?: string;
+  postDeliveryRequestType?: "return" | "replacement";
+  postDeliveryRequestStatus: "none" | "requested" | "approved" | "rejected";
+  postDeliveryRequestReason?: string;
 }
 
 export async function getMyOrders(): Promise<Order[]> {
@@ -76,10 +77,14 @@ export async function cancelOrder(orderNumber: string): Promise<Order> {
   return data.order;
 }
 
-export async function requestReplacement(orderNumber: string, reason: string): Promise<Order> {
-  const data = await apiFetch<{ order: Order }>(`/api/orders/${encodeURIComponent(orderNumber)}/replacement`, {
+export async function requestReturnOrReplacement(
+  orderNumber: string,
+  type: "return" | "replacement",
+  reason: string
+): Promise<Order> {
+  const data = await apiFetch<{ order: Order }>(`/api/orders/${encodeURIComponent(orderNumber)}/return-replacement`, {
     method: "POST",
-    body: JSON.stringify({ reason }),
+    body: JSON.stringify({ type, reason }),
   });
   return data.order;
 }

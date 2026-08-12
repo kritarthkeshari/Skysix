@@ -49,4 +49,7 @@ export interface Product {
   specs: ProductSpec[];
   modelPath?: string;
   deliveryEstimate: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  seoKeywords?: string;
 }

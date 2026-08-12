@@ -7,7 +7,7 @@ import { requireAdmin, requireUser } from "@/lib/server/auth";
 import { ApiError, jsonOk, paginationFromSearchParams, parseBody, withApiHandler } from "@/lib/server/api-helpers";
 import { serializeOrder, serializeProduct } from "@/lib/server/serialize";
 import { orderCreateSchema } from "@/lib/server/schemas";
-import { validateCouponForOrder } from "@/lib/server/coupon-validate";
+import { validateCouponForOrder, CouponLineItem } from "@/lib/server/coupon-validate";
 import { generateOrderNumber } from "@/lib/server/order-number";
 import { getRazorpayClient } from "@/lib/server/razorpay";
 import { getEffectivePrice, resolveVariantLabels } from "@/lib/products";
@@ -65,6 +65,7 @@ export const POST = withApiHandler(async (request: Request) => {
     selectedVariants: Record<string, string>;
     subtotal: number;
   }[] = [];
+  const couponLineItems: CouponLineItem[] = [];
 
   for (const item of data.items) {
     const productDoc = await Product.findOne({ slug: item.slug, status: "active" });
@@ -74,6 +75,7 @@ export const POST = withApiHandler(async (request: Request) => {
     }
     const product = serializeProduct(productDoc);
     const price = getEffectivePrice(product, item.selectedVariants);
+    const lineSubtotal = price * item.quantity;
     orderItems.push({
       productSlug: product.slug,
       name: product.name,
@@ -81,8 +83,9 @@ export const POST = withApiHandler(async (request: Request) => {
       price,
       quantity: item.quantity,
       selectedVariants: resolveVariantLabels(product, item.selectedVariants),
-      subtotal: price * item.quantity,
+      subtotal: lineSubtotal,
     });
+    couponLineItems.push({ slug: product.slug, category: product.category, subtotal: lineSubtotal });
   }
 
   const subtotal = orderItems.reduce((sum, i) => sum + i.subtotal, 0);
@@ -91,7 +94,7 @@ export const POST = withApiHandler(async (request: Request) => {
   let couponCode: string | undefined;
   if (data.couponCode) {
     const coupon = await Coupon.findOne({ code: data.couponCode.toUpperCase() });
-    discount = validateCouponForOrder(coupon, subtotal, user._id.toString());
+    discount = validateCouponForOrder(coupon, subtotal, user._id.toString(), couponLineItems);
     couponCode = coupon!.code;
   }
 

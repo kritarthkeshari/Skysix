@@ -71,18 +71,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ items }));
   }, [items, hydrated]);
 
-  // Coupons are re-validated against the current subtotal server-side whenever the cart changes.
+  // Coupons are re-validated against the current cart server-side whenever it changes —
+  // per-item subtotals let a category/product-scoped coupon be priced correctly.
   const subtotalForPromo = useMemo(() => items.reduce((sum, i) => sum + i.price * i.quantity, 0), [items]);
+  const itemsForPromo = useMemo(() => items.map((i) => ({ slug: i.slug, subtotal: i.price * i.quantity })), [items]);
   useEffect(() => {
     if (!promoCode) return;
-    applyCoupon(promoCode, subtotalForPromo)
+    applyCoupon(promoCode, subtotalForPromo, itemsForPromo)
       .then((res) => setDiscountAmount(res.discount))
       .catch(() => {
         setPromoCode(null);
         setDiscountAmount(0);
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [subtotalForPromo]);
+  }, [subtotalForPromo, itemsForPromo]);
 
   const addItem = useCallback(
     (product: Product, quantity: number, selectedVariants: Record<string, string>, unitPrice?: number) => {
@@ -132,7 +134,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setPromoLoading(true);
       setPromoError(null);
       try {
-        const res = await applyCoupon(trimmed, subtotalForPromo);
+        const res = await applyCoupon(trimmed, subtotalForPromo, itemsForPromo);
         setPromoCode(res.code);
         setDiscountAmount(res.discount);
       } catch (err) {
@@ -141,7 +143,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         setPromoLoading(false);
       }
     },
-    [subtotalForPromo]
+    [subtotalForPromo, itemsForPromo]
   );
 
   const clearPromoCode = useCallback(() => {

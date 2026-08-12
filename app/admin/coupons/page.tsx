@@ -10,6 +10,8 @@ interface Coupon {
   code: string;
   discountType: "percentage" | "fixed";
   discountValue: number;
+  scopeType: "all" | "category" | "product";
+  scopeValue?: string;
   minOrderAmount: number;
   startDate: string;
   expiryDate: string;
@@ -18,6 +20,8 @@ interface Coupon {
   status: string;
 }
 
+const CATEGORIES = ["Headphones", "Earbuds", "Accessories"];
+
 const inputClass =
   "mt-1.5 w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30";
 
@@ -25,6 +29,8 @@ const EMPTY = {
   code: "",
   discountType: "percentage" as "percentage" | "fixed",
   discountValue: 10,
+  scopeType: "all" as "all" | "category" | "product",
+  scopeValue: "",
   minOrderAmount: 0,
   maxDiscount: undefined as number | undefined,
   startDate: new Date().toISOString().slice(0, 10),
@@ -35,6 +41,7 @@ const EMPTY = {
 
 export default function AdminCouponsPage() {
   const [coupons, setCoupons] = useState<Coupon[]>([]);
+  const [products, setProducts] = useState<{ slug: string; name: string }[]>([]);
   const [form, setForm] = useState(EMPTY);
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -47,13 +54,17 @@ export default function AdminCouponsPage() {
   useEffect(() => {
     /* eslint-disable-next-line react-hooks/set-state-in-effect -- initial data fetch on mount */
     load();
+    apiFetch<{ products: { slug: string; name: string }[] }>("/api/products?admin=true&pageSize=200").then((data) =>
+      setProducts(data.products.map((p) => ({ slug: p.slug, name: p.name })))
+    );
   }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     try {
-      await apiFetch("/api/coupons", { method: "POST", body: JSON.stringify(form) });
+      const payload = { ...form, scopeValue: form.scopeType === "all" ? undefined : form.scopeValue };
+      await apiFetch("/api/coupons", { method: "POST", body: JSON.stringify(payload) });
       setForm(EMPTY);
       setShowForm(false);
       load();
@@ -126,6 +137,58 @@ export default function AdminCouponsPage() {
               className={inputClass}
             />
           </label>
+          <label className="flex flex-col text-sm font-medium text-gray-700">
+            Applies To
+            <select
+              value={form.scopeType}
+              onChange={(e) =>
+                setForm({ ...form, scopeType: e.target.value as "all" | "category" | "product", scopeValue: "" })
+              }
+              className={inputClass}
+            >
+              <option value="all">Whole Order</option>
+              <option value="category">Specific Category</option>
+              <option value="product">Specific Product</option>
+            </select>
+          </label>
+
+          {form.scopeType === "category" && (
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Category
+              <select
+                required
+                value={form.scopeValue}
+                onChange={(e) => setForm({ ...form, scopeValue: e.target.value })}
+                className={inputClass}
+              >
+                <option value="">Select a category</option>
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {form.scopeType === "product" && (
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Product
+              <select
+                required
+                value={form.scopeValue}
+                onChange={(e) => setForm({ ...form, scopeValue: e.target.value })}
+                className={inputClass}
+              >
+                <option value="">Select a product</option>
+                {products.map((p) => (
+                  <option key={p.slug} value={p.slug}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
           <label className="flex flex-col text-sm font-medium text-gray-700">
             Min Order Amount
             <input
@@ -204,6 +267,7 @@ export default function AdminCouponsPage() {
             <tr className="text-left text-gray-400 text-xs">
               <th className="px-6 py-3 font-medium">Code</th>
               <th className="px-6 py-3 font-medium">Discount</th>
+              <th className="px-6 py-3 font-medium">Applies To</th>
               <th className="px-6 py-3 font-medium">Min Order</th>
               <th className="px-6 py-3 font-medium">Valid</th>
               <th className="px-6 py-3 font-medium">Used</th>
@@ -217,6 +281,9 @@ export default function AdminCouponsPage() {
                 <td className="px-6 py-3 font-mono font-medium text-gray-800">{c.code}</td>
                 <td className="px-6 py-3 text-gray-600">
                   {c.discountType === "percentage" ? `${c.discountValue}%` : formatPrice(c.discountValue)}
+                </td>
+                <td className="px-6 py-3 text-gray-600 text-xs">
+                  {c.scopeType === "all" ? "Whole order" : `${c.scopeType}: ${c.scopeValue}`}
                 </td>
                 <td className="px-6 py-3 text-gray-600">{formatPrice(c.minOrderAmount)}</td>
                 <td className="px-6 py-3 text-gray-500 text-xs">
@@ -250,7 +317,7 @@ export default function AdminCouponsPage() {
             ))}
             {coupons.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-6 py-8 text-center text-gray-400">
+                <td colSpan={8} className="px-6 py-8 text-center text-gray-400">
                   No coupons yet.
                 </td>
               </tr>
