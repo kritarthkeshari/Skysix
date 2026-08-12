@@ -1,0 +1,406 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { User, Package, MapPin, Settings, LogOut, Plus, Pencil, Trash2, Heart } from "lucide-react";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { Order } from "@/lib/orders";
+import { Address, AddressInput, createAddress, updateAddress, deleteAddress } from "@/lib/api/addresses";
+import { updateProfile, changePassword } from "@/lib/api/account";
+import { ApiRequestError } from "@/lib/api/client";
+import { formatPrice } from "@/lib/format";
+import AddressForm from "@/components/checkout/AddressForm";
+import Footer from "@/components/shared/Footer";
+import SectionHeading from "@/components/shared/SectionHeading";
+import EmptyState from "@/components/shared/EmptyState";
+
+const inputClass =
+  "mt-1.5 w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30";
+
+const STATUS_LABELS: Record<string, string> = {
+  placed: "Order Placed",
+  confirmed: "Confirmed",
+  processing: "Processing",
+  packed: "Packed",
+  shipped: "Shipped",
+  out_for_delivery: "Out for Delivery",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+  returned: "Returned",
+};
+
+const STATUS_COLORS: Record<string, string> = {
+  delivered: "text-[#10b981] bg-green-50",
+  cancelled: "text-red-500 bg-red-50",
+  returned: "text-red-500 bg-red-50",
+};
+
+const TABS = [
+  { key: "orders", label: "My Orders", icon: Package },
+  { key: "addresses", label: "Addresses", icon: MapPin },
+  { key: "profile", label: "Profile", icon: User },
+  { key: "settings", label: "Settings", icon: Settings },
+] as const;
+
+type TabKey = (typeof TABS)[number]["key"];
+
+export default function AccountClient({
+  user,
+  initialAddresses,
+  initialOrders,
+}: {
+  user: { name: string; email: string; phone: string };
+  initialAddresses: Address[];
+  initialOrders: Order[];
+}) {
+  const [tab, setTab] = useState<TabKey>("orders");
+
+  return (
+    <main className="relative w-full text-white pt-48 pb-16 min-h-screen">
+      <SectionHeading title="My Account" description={`Welcome back, ${user.name}.`} />
+
+      <div className="w-full max-w-6xl mx-auto px-4 md:px-12 relative z-20">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+          <nav className="bg-white rounded-[2rem] p-4 shadow-sm flex lg:flex-col gap-1 overflow-x-auto">
+            {TABS.map(({ key, label, icon: Icon }) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setTab(key)}
+                className={`flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium whitespace-nowrap transition-colors ${
+                  tab === key ? "bg-blue-50 text-[#1b5cb8]" : "text-gray-500 hover:bg-gray-50"
+                }`}
+              >
+                <Icon size={18} strokeWidth={1.75} />
+                {label}
+              </button>
+            ))}
+            <Link
+              href="/wishlist"
+              className="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium whitespace-nowrap text-gray-500 hover:bg-gray-50 transition-colors"
+            >
+              <Heart size={18} strokeWidth={1.75} />
+              Wishlist
+            </Link>
+            <LogoutButton />
+          </nav>
+
+          <div className="lg:col-span-3 bg-white rounded-[2rem] p-6 md:p-8 shadow-sm">
+            {tab === "orders" && <OrdersTab orders={initialOrders} />}
+            {tab === "addresses" && <AddressesTab initialAddresses={initialAddresses} />}
+            {tab === "profile" && <ProfileTab user={user} />}
+            {tab === "settings" && <SettingsTab />}
+          </div>
+        </div>
+      </div>
+
+      <Footer />
+    </main>
+  );
+}
+
+function LogoutButton() {
+  const { logout } = useAuth();
+  const router = useRouter();
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        await logout();
+        router.push("/");
+        router.refresh();
+      }}
+      className="flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium whitespace-nowrap text-red-500 hover:bg-red-50 transition-colors mt-auto"
+    >
+      <LogOut size={18} strokeWidth={1.75} />
+      Log Out
+    </button>
+  );
+}
+
+function OrdersTab({ orders }: { orders: Order[] }) {
+  if (orders.length === 0) {
+    return (
+      <EmptyState
+        icon={Package}
+        title="No orders yet"
+        description="Your order history will show up here once you place your first order."
+        action={
+          <Link
+            href="/products"
+            className="bg-[#1b5cb8] hover:bg-[#3b82f6] text-white text-sm font-medium px-6 py-2.5 rounded-full transition-colors"
+          >
+            Shop Now
+          </Link>
+        }
+      />
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      {orders.map((order) => (
+        <Link
+          key={order.id}
+          href={`/support?order=${encodeURIComponent(order.orderNumber)}`}
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gray-50 hover:bg-gray-100 rounded-2xl px-5 py-4 transition-colors"
+        >
+          <div>
+            <p className="text-sm font-mono font-medium text-gray-800">{order.orderNumber}</p>
+            <p className="text-xs text-gray-400 mt-1">
+              {new Date(order.placedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}{" "}
+              · {order.items.length} item{order.items.length === 1 ? "" : "s"}
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <span
+              className={`text-xs font-medium px-3 py-1 rounded-full ${STATUS_COLORS[order.status] ?? "text-[#1b5cb8] bg-blue-50"}`}
+            >
+              {STATUS_LABELS[order.status]}
+            </span>
+            <span className="text-sm font-medium text-gray-800">{formatPrice(order.total)}</span>
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function AddressesTab({ initialAddresses }: { initialAddresses: Address[] }) {
+  const [addresses, setAddresses] = useState(initialAddresses);
+  const [adding, setAdding] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleCreate(data: AddressInput) {
+    try {
+      setAddresses(await createAddress(data));
+      setAdding(false);
+    } catch (err) {
+      setError(err instanceof ApiRequestError ? err.message : "Couldn't save that address.");
+    }
+  }
+
+  async function handleUpdate(id: string, data: AddressInput) {
+    try {
+      setAddresses(await updateAddress(id, data));
+      setEditingId(null);
+    } catch (err) {
+      setError(err instanceof ApiRequestError ? err.message : "Couldn't save that address.");
+    }
+  }
+
+  async function handleDelete(id: string) {
+    try {
+      setAddresses(await deleteAddress(id));
+    } catch (err) {
+      setError(err instanceof ApiRequestError ? err.message : "Couldn't delete that address.");
+    }
+  }
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-xl font-medium text-gray-800">Saved Addresses</h2>
+        {!adding && (
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1b5cb8] hover:text-[#3b82f6]"
+          >
+            <Plus size={16} strokeWidth={2} />
+            Add Address
+          </button>
+        )}
+      </div>
+
+      {error && (
+        <p className="text-red-500 text-sm mb-4" role="alert">
+          {error}
+        </p>
+      )}
+
+      {adding && (
+        <div className="bg-gray-50 rounded-2xl p-5 mb-6">
+          <AddressForm onSubmit={handleCreate} onCancel={() => setAdding(false)} submitLabel="Save Address" />
+        </div>
+      )}
+
+      {addresses.length === 0 && !adding ? (
+        <EmptyState icon={MapPin} title="No saved addresses" description="Add an address to speed up checkout." />
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {addresses.map((addr) =>
+            editingId === addr._id ? (
+              <div key={addr._id} className="bg-gray-50 rounded-2xl p-5 sm:col-span-2">
+                <AddressForm
+                  initial={addr}
+                  onSubmit={(data) => handleUpdate(addr._id, data)}
+                  onCancel={() => setEditingId(null)}
+                  submitLabel="Update Address"
+                />
+              </div>
+            ) : (
+              <div key={addr._id} className="rounded-2xl border-2 border-gray-100 px-4 py-4 flex flex-col gap-2">
+                <div className="flex items-start justify-between">
+                  <p className="text-sm font-medium text-gray-800">
+                    {addr.name}
+                    {addr.isDefault && (
+                      <span className="ml-2 text-[10px] font-medium text-[#1b5cb8] bg-blue-50 px-2 py-0.5 rounded-full align-middle">
+                        Default
+                      </span>
+                    )}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setEditingId(addr._id)}
+                      aria-label="Edit address"
+                      className="text-gray-400 hover:text-[#1b5cb8]"
+                    >
+                      <Pencil size={15} strokeWidth={1.75} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(addr._id)}
+                      aria-label="Delete address"
+                      className="text-gray-400 hover:text-red-500"
+                    >
+                      <Trash2 size={15} strokeWidth={1.75} />
+                    </button>
+                  </div>
+                </div>
+                <p className="text-xs text-gray-500">
+                  {addr.house}, {addr.street}, {addr.city}, {addr.state} {addr.pinCode}, {addr.country}
+                </p>
+                <p className="text-xs text-gray-400">{addr.mobile}</p>
+              </div>
+            )
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ProfileTab({ user }: { user: { name: string; email: string; phone: string } }) {
+  const { refresh } = useAuth();
+  const [name, setName] = useState(user.name);
+  const [phone, setPhone] = useState(user.phone);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSubmitting(true);
+    setSaved(false);
+    setError(null);
+    try {
+      await updateProfile({ name, phone });
+      await refresh();
+      setSaved(true);
+    } catch (err) {
+      setError(err instanceof ApiRequestError ? err.message : "Couldn't save your profile.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div>
+      <h2 className="text-xl font-medium text-gray-800 mb-6">Profile</h2>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-md">
+        <label className="flex flex-col text-sm font-medium text-gray-700">
+          Full Name
+          <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+        </label>
+        <label className="flex flex-col text-sm font-medium text-gray-700">
+          Email
+          <input value={user.email} disabled className={`${inputClass} opacity-60 cursor-not-allowed`} />
+        </label>
+        <label className="flex flex-col text-sm font-medium text-gray-700">
+          Mobile Number
+          <input value={phone} onChange={(e) => setPhone(e.target.value)} className={inputClass} />
+        </label>
+
+        {error && <p className="text-red-500 text-sm">{error}</p>}
+        {saved && <p className="text-[#10b981] text-sm">Profile updated.</p>}
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="mt-2 self-start bg-[#1b5cb8] hover:bg-[#3b82f6] disabled:opacity-60 text-white font-medium px-6 py-2.5 rounded-full transition-colors"
+        >
+          {submitting ? "Saving..." : "Save Changes"}
+        </button>
+      </form>
+    </div>
+  );
+}
+
+function SettingsTab() {
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSubmitting(true);
+    setSaved(false);
+    setError(null);
+    try {
+      await changePassword({ currentPassword, newPassword });
+      setSaved(true);
+      setCurrentPassword("");
+      setNewPassword("");
+    } catch (err) {
+      setError(err instanceof ApiRequestError ? err.message : "Couldn't change your password.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div>
+      <h2 className="text-xl font-medium text-gray-800 mb-6">Change Password</h2>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-md">
+        <label className="flex flex-col text-sm font-medium text-gray-700">
+          Current Password
+          <input
+            type="password"
+            required
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            className={inputClass}
+          />
+        </label>
+        <label className="flex flex-col text-sm font-medium text-gray-700">
+          New Password
+          <input
+            type="password"
+            required
+            minLength={8}
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            className={inputClass}
+          />
+        </label>
+
+        {error && <p className="text-red-500 text-sm">{error}</p>}
+        {saved && <p className="text-[#10b981] text-sm">Password changed.</p>}
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="mt-2 self-start bg-[#1b5cb8] hover:bg-[#3b82f6] disabled:opacity-60 text-white font-medium px-6 py-2.5 rounded-full transition-colors"
+        >
+          {submitting ? "Saving..." : "Update Password"}
+        </button>
+      </form>
+    </div>
+  );
+}

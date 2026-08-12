@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Skyxis — Single-Vendor E-Commerce Platform
 
-## Getting Started
+Full-stack Next.js 16 (App Router) storefront + admin panel, backed by MongoDB. Built end to end
+from the [Product Requirements Document](#) covering customer shopping, checkout, order tracking,
+and a complete admin panel for products/orders/coupons/reviews/etc.
 
-First, run the development server:
+## Stack
+
+- **Frontend**: Next.js 16 (App Router, React 19), Tailwind CSS 4, TypeScript
+- **Backend**: Next.js Route Handlers (`app/api/**`), Mongoose / MongoDB
+- **Auth**: JWT in an httpOnly cookie, bcrypt password hashing, role-based (`customer` / `admin`)
+- **Payments**: Razorpay (test-mode ready — Cash on Delivery works with zero config)
+- **Tooling**: Husky + lint-staged (pre-commit lint/format), commitlint (conventional commits), Prettier
+- **Deployment**: Docker multi-stage build (`output: standalone`) + docker-compose (app + MongoDB)
+
+## Getting Started (local, no Docker)
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Start a local MongoDB (or point `MONGODB_URI` at any Mongo instance — Atlas works too).
+3. Copy the env template and fill in `MONGODB_URI` and `JWT_SECRET` at minimum:
+   ```bash
+   cp .env.example .env.local
+   ```
+4. Seed the catalogue + create the default admin user:
+   ```bash
+   npm run seed
+   ```
+   Prints the admin login (`admin@skyxis.com` / `Admin@12345` by default — **change the password
+   after first login**, or set `SEED_ADMIN_EMAIL`/`SEED_ADMIN_PASSWORD` before seeding).
+5. Run the dev server:
+   ```bash
+   npm run dev
+   ```
+   Storefront at [http://localhost:3000](http://localhost:3000), admin panel at
+   [http://localhost:3000/admin](http://localhost:3000/admin).
+
+## Getting Started (Docker)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env         # docker-compose reads JWT_SECRET etc. from .env
+docker compose up --build
+docker compose --profile seed run --rm seed   # one-time: seed catalogue + admin user
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+App on [http://localhost:3000](http://localhost:3000), MongoDB persisted in the `mongo-data` volume.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Payments
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Cash on Delivery works out of the box. To enable online payments, add test-mode keys from the
+[Razorpay dashboard](https://dashboard.razorpay.com/app/keys) as `RAZORPAY_KEY_ID` /
+`RAZORPAY_KEY_SECRET`. Without them, the storefront simply hides nothing and returns a clear
+"temporarily unavailable, use COD" error if a customer picks online payment — no live keys are
+ever required to run the app.
 
-## Learn More
+## Project Layout
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/                    Pages (customer storefront + /admin panel) and API routes (app/api/**)
+components/              UI components, grouped by feature (product, cart, checkout, admin, auth...)
+lib/                     Client-safe helpers + fetch wrappers (lib/api/**)
+lib/server/              Server-only: DB connection, Mongoose models, auth, validation schemas
+scripts/seed.ts          Seeds MongoDB with the product catalogue + an admin user
+proxy.ts                 Early auth redirect for /account, /checkout, /admin (Next 16's
+                         middleware-successor; real enforcement is requireUser()/requireAdmin()
+                         in every protected page and API route)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Quality Tooling
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `npm run lint` — ESLint
+- `npm run typecheck` — `tsc --noEmit`
+- `npm run format` — Prettier, writes in place
+- Pre-commit: `lint-staged` runs ESLint + Prettier on staged files
+- Commit messages: enforced [Conventional Commits](https://www.conventionalcommits.org/) via commitlint
 
-## Deploy on Vercel
+## Scope Notes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+A few PRD items were deliberately trimmed to ship a working, coherent slice rather than a wide
+shallow one — flagged here rather than left silent:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Tax** is wired through the data model (`Order.tax`) but computed as 0; the storefront UI has
+  no tax line today. Add a rate and it flows straight through.
+- **Notifications** (email/SMS/WhatsApp) are not sent; there's no provider configured. The DB
+  models and business events (order placed, shipped, etc.) are all in place to wire one in.
+- **Guest cart** persists in `localStorage` (unauthenticated shoppers can browse/add-to-cart
+  freely); checkout, wishlist, and order history require an account, matching how most stores
+  handle guest vs. authenticated state.
+- **Homepage banners**: the admin CRUD and public API (`/api/banners`) are fully built; the
+  homepage promotional section is still the original static component, not yet reading from it.

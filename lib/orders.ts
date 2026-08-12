@@ -1,57 +1,103 @@
-import { CartItem } from "@/types/cart";
+import { apiFetch } from "@/lib/api/client";
 
-const STORAGE_KEY = "skyxis-orders-v1";
+export interface OrderItem {
+  productSlug: string;
+  name: string;
+  image?: string;
+  price: number;
+  quantity: number;
+  selectedVariants: Record<string, string>;
+  subtotal: number;
+}
+
+export interface OrderAddress {
+  name: string;
+  mobile: string;
+  house: string;
+  street: string;
+  city: string;
+  state: string;
+  country: string;
+  pinCode: string;
+}
+
+export type OrderStatus =
+  | "placed"
+  | "confirmed"
+  | "processing"
+  | "packed"
+  | "shipped"
+  | "out_for_delivery"
+  | "delivered"
+  | "cancelled"
+  | "returned";
+
+export type PaymentStatus = "pending" | "successful" | "failed" | "refunded" | "partially_refunded";
 
 export interface Order {
-  orderId: string;
+  id: string;
+  orderNumber: string;
   email: string;
-  items: CartItem[];
+  items: OrderItem[];
+  address: OrderAddress;
+  subtotal: number;
+  discount: number;
+  couponCode?: string;
+  deliveryFee: number;
+  tax: number;
   total: number;
+  paymentMethod: "razorpay" | "cod";
+  paymentStatus: PaymentStatus;
+  status: OrderStatus;
+  statusHistory: { status: string; at: string }[];
   placedAt: string;
 }
 
+export async function getMyOrders(): Promise<Order[]> {
+  const data = await apiFetch<{ orders: Order[] }>("/api/orders");
+  return data.orders;
+}
+
+export async function getOrderByNumber(orderNumber: string): Promise<Order | null> {
+  try {
+    const data = await apiFetch<{ order: Order }>(`/api/orders/${encodeURIComponent(orderNumber)}`);
+    return data.order;
+  } catch {
+    return null;
+  }
+}
+
+export async function cancelOrder(orderNumber: string): Promise<Order> {
+  const data = await apiFetch<{ order: Order }>(`/api/orders/${encodeURIComponent(orderNumber)}/cancel`, {
+    method: "POST",
+  });
+  return data.order;
+}
+
+/** The forward-progress order flow shown to customers; cancelled/returned are shown separately. */
+export const ORDER_STAGE_FLOW: { key: OrderStatus; label: string }[] = [
+  { key: "placed", label: "Order Placed" },
+  { key: "confirmed", label: "Confirmed" },
+  { key: "processing", label: "Processing" },
+  { key: "packed", label: "Packed" },
+  { key: "shipped", label: "Shipped" },
+  { key: "out_for_delivery", label: "Out for Delivery" },
+  { key: "delivered", label: "Delivered" },
+];
+
 export interface OrderStage {
   label: string;
-  at: string;
+  at: string | null;
   completed: boolean;
 }
 
-/** Hours after placement each tracking stage is reached, in a demo shipping timeline. */
-const STAGE_OFFSETS_HOURS: { label: string; hours: number }[] = [
-  { label: "Order Placed", hours: 0 },
-  { label: "Processing", hours: 2 },
-  { label: "Shipped", hours: 24 },
-  { label: "Out for Delivery", hours: 72 },
-  { label: "Delivered", hours: 120 },
-];
+export function getOrderStages(order: Order): OrderStage[] {
+  const reachedIndex = ORDER_STAGE_FLOW.findIndex((s) => s.key === order.status);
+  const historyByStatus = new Map(order.statusHistory.map((h) => [h.status, h.at]));
 
-export function saveOrder(order: Order): void {
-  try {
-    const all = getAllOrders();
-    all.unshift(order);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(all.slice(0, 50)));
-  } catch {
-    // storage unavailable: order confirmation still succeeded, tracking just won't persist
-  }
-}
-
-export function getAllOrders(): Order[] {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-}
-
-export function getOrder(orderId: string): Order | undefined {
-  return getAllOrders().find((o) => o.orderId.toLowerCase() === orderId.trim().toLowerCase());
-}
-
-export function getOrderStages(order: Order, now: number): OrderStage[] {
-  const placedAt = new Date(order.placedAt).getTime();
-  return STAGE_OFFSETS_HOURS.map(({ label, hours }) => {
-    const at = new Date(placedAt + hours * 60 * 60 * 1000).toISOString();
-    return { label, at, completed: now >= placedAt + hours * 60 * 60 * 1000 };
-  });
+  return ORDER_STAGE_FLOW.map((stage, i) => ({
+    label: stage.label,
+    at: historyByStatus.get(stage.key) ?? null,
+    completed: reachedIndex === -1 ? false : i <= reachedIndex,
+  }));
 }

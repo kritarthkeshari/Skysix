@@ -5,15 +5,16 @@ import Footer from "@/components/shared/Footer";
 import ProductDetailView from "@/components/product/ProductDetailView";
 import ReviewsSection from "@/components/product/ReviewsSection";
 import RelatedProducts from "@/components/product/RelatedProducts";
-import { getAllProducts, getProductBySlug, getRelatedProducts } from "@/lib/products";
+import { getAllProducts, getProductBySlug, getRelatedProducts } from "@/lib/server/products";
 
-export function generateStaticParams() {
-  return getAllProducts().map((product) => ({ slug: product.slug }));
+export async function generateStaticParams() {
+  const products = await getAllProducts();
+  return products.map((product) => ({ slug: product.slug }));
 }
 
 export async function generateMetadata(props: PageProps<"/products/[slug]">) {
   const { slug } = await props.params;
-  const product = getProductBySlug(slug);
+  const product = await getProductBySlug(slug);
   if (!product) return { title: "Product not found | Skyxis" };
   return {
     title: `${product.name} | Skyxis`,
@@ -23,11 +24,11 @@ export async function generateMetadata(props: PageProps<"/products/[slug]">) {
 
 export default async function ProductDetailPage(props: PageProps<"/products/[slug]">) {
   const { slug } = await props.params;
-  const product = getProductBySlug(slug);
+  const product = await getProductBySlug(slug);
 
   if (!product) notFound();
 
-  const related = getRelatedProducts(product);
+  const related = await getRelatedProducts(product);
 
   return (
     <main className="relative w-full text-white pt-40 pb-16 min-h-screen">

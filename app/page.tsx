@@ -11,18 +11,15 @@ import ProductShowcaseSection from "@/components/home/ProductShowcaseSection";
 import PromotionalBanner from "@/components/home/PromotionalBanner";
 import BrandStory from "@/components/home/BrandStory";
 import Newsletter from "@/components/home/Newsletter";
-import {
-  getBestSellers,
-  getCategories,
-  getFeaturedProducts,
-  getNewArrivals,
-} from "@/lib/products";
+import { getBestSellers, getCategories, getFeaturedProducts, getNewArrivals } from "@/lib/server/products";
 
-export default function Home() {
-  const featured = getFeaturedProducts();
-  const newArrivals = getNewArrivals();
-  const bestSellers = getBestSellers();
-  const categories = getCategories();
+export default async function Home() {
+  const [featured, newArrivals, bestSellers, categories] = await Promise.all([
+    getFeaturedProducts(),
+    getNewArrivals(),
+    getBestSellers(),
+    getCategories(),
+  ]);
 
   return (
     <main className="relative w-full text-white selection:bg-blue-500 selection:text-white pb-32">
@@ -41,8 +38,8 @@ export default function Home() {
             Sound, perfected.
           </h1>
           <p className="text-gray-200 font-light text-base md:text-lg mt-6 max-w-xl">
-            Skyxis builds premium headphones, earbuds, and accessories designed around one
-            standard: uncompromising audio, invisible technology.
+            Skyxis builds premium headphones, earbuds, and accessories designed around one standard: uncompromising
+            audio, invisible technology.
           </p>
           <Link
             href="/products"
@@ -55,14 +52,26 @@ export default function Home() {
         {/* Typographic Statement */}
         <div className="w-full flex items-center justify-center py-16 md:py-32 px-4 relative z-20">
           <h2 className="text-[#1b5cb8] text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-light text-center max-w-5xl leading-tight">
-            Engineered with the<br />industry’s most advanced<br />Adaptive ANC for<br />uncompromising silence
+            Engineered with the
+            <br />
+            industry’s most advanced
+            <br />
+            Adaptive ANC for
+            <br />
+            uncompromising silence
           </h2>
         </div>
 
         {/* Feature Cards */}
         <div className="relative z-20 flex flex-col gap-8 pb-16 md:pb-32">
           <FeatureCard
-            title={<>One headphone<br/>for everything.</>}
+            title={
+              <>
+                One headphone
+                <br />
+                for everything.
+              </>
+            }
             description="From iPhones to Samsung and other Android devices. From MacBook Pro to PC laptops. Seamlessly connect to all your devices without pairing anxiety."
             tags={["ONE FOR ALL", "DUAL CONNECT", "BLUETOOTH 5.3"]}
             imagePlaceholderColor="bg-[#f0eadd]"
@@ -82,7 +91,15 @@ export default function Home() {
           />
 
           <FeatureCard
-            title={<>Connect to<br/>devices<br/>simultaneously.</>}
+            title={
+              <>
+                Connect to
+                <br />
+                devices
+                <br />
+                simultaneously.
+              </>
+            }
             description="Say goodbye to constantly repairing. With intelligent multipoint Bluetooth, instantly switch between your phone and laptop without missing a beat."
             tags={["MULTIPOINT", "SEAMLESS SWITCHING", "NO LATENCY"]}
             imagePlaceholderColor="bg-[#e2d5c4]"
@@ -95,7 +112,13 @@ export default function Home() {
           />
 
           <FeatureCard
-            title={<>Nothing less,<br/>nothing more.</>}
+            title={
+              <>
+                Nothing less,
+                <br />
+                nothing more.
+              </>
+            }
             description="Adaptive ANC communicates with your environment in real time to cancel exactly what you need to. Nothing less, nothing more."
             tags={["ADAPTIVE ANC", "TRANSPARENCY", "REAL-TIME SENSING"]}
             imagePlaceholderColor="bg-[#d5e2f2]"

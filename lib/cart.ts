@@ -1,12 +1,7 @@
 import { CartItem } from "@/types/cart";
 
-export const FREE_DELIVERY_THRESHOLD = 150;
-export const STANDARD_DELIVERY_FEE = 9.99;
-
-export const PROMO_CODES: Record<string, number> = {
-  SKYXIS10: 0.1,
-  WELCOME15: 0.15,
-};
+export const FREE_DELIVERY_THRESHOLD = 1500;
+export const STANDARD_DELIVERY_FEE = 99;
 
 export function cartItemKey(productId: string, selectedVariants: Record<string, string>): string {
   const variantKey = Object.entries(selectedVariants)
@@ -29,24 +24,18 @@ export function getDeliveryFee(subtotal: number): number {
   return STANDARD_DELIVERY_FEE;
 }
 
-export function getDiscountRate(promoCode: string | null): number {
-  if (!promoCode) return 0;
-  return PROMO_CODES[promoCode.toUpperCase()] ?? 0;
-}
-
 export interface CartTotals {
   subtotal: number;
-  discountRate: number;
   discountAmount: number;
   deliveryFee: number;
   total: number;
 }
 
-export function getCartTotals(items: CartItem[], promoCode: string | null): CartTotals {
+/** discountAmount comes from the server (/api/coupons/apply) — never trust a client-computed discount. */
+export function getCartTotals(items: CartItem[], discountAmount = 0): CartTotals {
   const subtotal = getCartSubtotal(items);
-  const discountRate = getDiscountRate(promoCode);
-  const discountAmount = subtotal * discountRate;
-  const deliveryFee = getDeliveryFee(subtotal - discountAmount);
-  const total = subtotal - discountAmount + deliveryFee;
-  return { subtotal, discountRate, discountAmount, deliveryFee, total };
+  const cappedDiscount = Math.min(discountAmount, subtotal);
+  const deliveryFee = getDeliveryFee(subtotal - cappedDiscount);
+  const total = subtotal - cappedDiscount + deliveryFee;
+  return { subtotal, discountAmount: cappedDiscount, deliveryFee, total };
 }

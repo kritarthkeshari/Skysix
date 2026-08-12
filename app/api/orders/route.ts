@@ -1,0 +1,155 @@
+import { connectDB } from "@/lib/server/db";
+import { Product } from "@/lib/server/models/Product";
+import { Order } from "@/lib/server/models/Order";
+import { Coupon } from "@/lib/server/models/Coupon";
+import { requireAdmin, requireUser } from "@/lib/server/auth";
+import { ApiError, jsonOk, paginationFromSearchParams, parseBody, withApiHandler } from "@/lib/server/api-helpers";
+import { serializeOrder, serializeProduct } from "@/lib/server/serialize";
+import { orderCreateSchema } from "@/lib/server/schemas";
+import { validateCouponForOrder } from "@/lib/server/coupon-validate";
+import { generateOrderNumber } from "@/lib/server/order-number";
+import { getRazorpayClient } from "@/lib/server/razorpay";
+import { getEffectivePrice, resolveVariantLabels } from "@/lib/products";
+import { getDeliveryFee } from "@/lib/cart";
+
+export const GET = withApiHandler(async (request: Request) => {
+  const { searchParams } = new URL(request.url);
+  const admin = searchParams.get("admin") === "true";
+  await connectDB();
+
+  if (admin) {
+    await requireAdmin();
+    const { page, pageSize, skip } = paginationFromSearchParams(searchParams);
+    const filter: Record<string, unknown> = {};
+    const status = searchParams.get("status");
+    if (status) filter.status = status;
+    const paymentStatus = searchParams.get("paymentStatus");
+    if (paymentStatus) filter.paymentStatus = paymentStatus;
+    const search = searchParams.get("search");
+    if (search) filter.$or = [{ orderNumber: new RegExp(search, "i") }, { email: new RegExp(search, "i") }];
+
+    const [docs, total] = await Promise.all([
+      Order.find(filter).sort({ createdAt: -1 }).skip(skip).limit(pageSize),
+      Order.countDocuments(filter),
+    ]);
+    return jsonOk({ orders: docs.map(serializeOrder), total, page, pageSize });
+  }
+
+  const user = await requireUser();
+  const docs = await Order.find({ user: user._id }).sort({ createdAt: -1 });
+  return jsonOk({ orders: docs.map(serializeOrder) });
+});
+
+export const POST = withApiHandler(async (request: Request) => {
+  const user = await requireUser();
+  const data = await parseBody(request, orderCreateSchema);
+  await connectDB();
+
+  if (data.items.length === 0) throw new ApiError(400, "Your cart is empty.");
+
+  if (data.paymentMethod === "razorpay" && (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET)) {
+    throw new ApiError(503, "Online payment is temporarily unavailable. Please choose Cash on Delivery.");
+  }
+
+  const address = data.addressId ? user.addresses.id(data.addressId) : data.address;
+  if (!address) throw new ApiError(400, "A shipping address is required.");
+
+  const orderItems: {
+    productSlug: string;
+    name: string;
+    image?: string;
+    price: number;
+    quantity: number;
+    selectedVariants: Record<string, string>;
+    subtotal: number;
+  }[] = [];
+
+  for (const item of data.items) {
+    const productDoc = await Product.findOne({ slug: item.slug, status: "active" });
+    if (!productDoc) throw new ApiError(400, `Product "${item.slug}" is no longer available.`);
+    if (productDoc.stock < item.quantity) {
+      throw new ApiError(400, `"${productDoc.name}" only has ${productDoc.stock} left in stock.`);
+    }
+    const product = serializeProduct(productDoc);
+    const price = getEffectivePrice(product, item.selectedVariants);
+    orderItems.push({
+      productSlug: product.slug,
+      name: product.name,
+      image: product.images[0]?.src,
+      price,
+      quantity: item.quantity,
+      selectedVariants: resolveVariantLabels(product, item.selectedVariants),
+      subtotal: price * item.quantity,
+    });
+  }
+
+  const subtotal = orderItems.reduce((sum, i) => sum + i.subtotal, 0);
+
+  let discount = 0;
+  let couponCode: string | undefined;
+  if (data.couponCode) {
+    const coupon = await Coupon.findOne({ code: data.couponCode.toUpperCase() });
+    discount = validateCouponForOrder(coupon, subtotal, user._id.toString());
+    couponCode = coupon!.code;
+  }
+
+  const deliveryFee = getDeliveryFee(subtotal - discount);
+  const tax = 0;
+  const total = subtotal - discount + deliveryFee + tax;
+
+  // Reserve stock now, at order placement (not deferred to payment success).
+  for (const item of orderItems) {
+    await Product.updateOne({ slug: item.productSlug }, { $inc: { stock: -item.quantity } });
+  }
+
+  if (couponCode) {
+    await Coupon.updateOne({ code: couponCode }, { $inc: { usedCount: 1, [`usedBy.${user._id.toString()}`]: 1 } });
+  }
+
+  const orderNumber = generateOrderNumber();
+  const order = await Order.create({
+    orderNumber,
+    user: user._id,
+    email: user.email,
+    items: orderItems,
+    address: {
+      name: address.name,
+      mobile: address.mobile,
+      house: address.house,
+      street: address.street,
+      city: address.city,
+      state: address.state,
+      country: address.country,
+      pinCode: address.pinCode,
+    },
+    subtotal,
+    discount,
+    couponCode,
+    deliveryFee,
+    tax,
+    total,
+    paymentMethod: data.paymentMethod,
+    paymentStatus: "pending",
+    status: "placed",
+    statusHistory: [{ status: "placed", at: new Date() }],
+  });
+
+  if (data.paymentMethod === "cod") {
+    return jsonOk({ order: serializeOrder(order) }, 201);
+  }
+
+  // Razorpay: create the gateway order and hand the client what it needs to open checkout.
+  const razorpay = getRazorpayClient();
+  const razorpayOrder = await razorpay.orders.create({
+    amount: Math.round(total * 100),
+    currency: "INR",
+    receipt: orderNumber,
+  });
+  order.razorpayOrderId = razorpayOrder.id;
+  await order.save();
+
+  return jsonOk(
+    { order: serializeOrder(order), razorpayOrderId: razorpayOrder.id, keyId: process.env.RAZORPAY_KEY_ID },
+    201
+  );
+});

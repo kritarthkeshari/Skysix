@@ -1,8 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-
-const STORAGE_KEY = "skyxis-wishlist-v1";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { getWishlist, addToWishlist, removeFromWishlist } from "@/lib/api/wishlist";
 
 interface WishlistContextValue {
   productIds: string[];
@@ -13,38 +14,43 @@ interface WishlistContextValue {
 const WishlistContext = createContext<WishlistContextValue | null>(null);
 
 export function WishlistProvider({ children }: { children: React.ReactNode }) {
+  const { user } = useAuth();
+  const router = useRouter();
   const [productIds, setProductIds] = useState<string[]>([]);
-  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect */
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setProductIds(JSON.parse(raw));
-    } catch {
-      // corrupted or unavailable storage: start from an empty wishlist
+    if (!user) {
+      /* eslint-disable-next-line react-hooks/set-state-in-effect -- reset synced to auth state change */
+      setProductIds([]);
+      return;
     }
-    setHydrated(true);
-    /* eslint-enable react-hooks/set-state-in-effect */
-  }, []);
+    getWishlist()
+      .then(setProductIds)
+      .catch(() => setProductIds([]));
+  }, [user]);
 
-  useEffect(() => {
-    if (!hydrated) return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(productIds));
-  }, [productIds, hydrated]);
-
-  const toggleWishlist = useCallback((productId: string) => {
-    setProductIds((prev) =>
-      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
-    );
-  }, []);
+  const toggleWishlist = useCallback(
+    (productId: string) => {
+      if (!user) {
+        router.push("/login?next=/wishlist");
+        return;
+      }
+      const wishlisted = productIds.includes(productId);
+      // Optimistic update — the mutation below reconciles with the server.
+      setProductIds((prev) => (wishlisted ? prev.filter((id) => id !== productId) : [...prev, productId]));
+      const mutate = wishlisted ? removeFromWishlist(productId) : addToWishlist(productId);
+      mutate.catch(() => {
+        // request failed: revert to the pre-toggle state
+        setProductIds((prev) => (wishlisted ? [...prev, productId] : prev.filter((id) => id !== productId)));
+      });
+    },
+    [user, productIds, router]
+  );
 
   const isWishlisted = useCallback((productId: string) => productIds.includes(productId), [productIds]);
 
   return (
-    <WishlistContext.Provider value={{ productIds, isWishlisted, toggleWishlist }}>
-      {children}
-    </WishlistContext.Provider>
+    <WishlistContext.Provider value={{ productIds, isWishlisted, toggleWishlist }}>{children}</WishlistContext.Provider>
   );
 }
 

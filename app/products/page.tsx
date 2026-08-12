@@ -1,8 +1,11 @@
 import { Suspense } from "react";
 import ShopPageClient from "@/components/product/ShopPageClient";
 import { ProductGridSkeleton } from "@/components/shared/LoadingSkeleton";
+import { getAllProducts, getCategories } from "@/lib/server/products";
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  const [products, categories] = await Promise.all([getAllProducts(), getCategories()]);
+
   return (
     <Suspense
       fallback={
@@ -13,7 +16,7 @@ export default function ProductsPage() {
         </main>
       }
     >
-      <ShopPageClient />
+      <ShopPageClient products={products} categories={categories} />
     </Suspense>
   );
 }

@@ -6,36 +6,35 @@ import Footer from "@/components/shared/Footer";
 import SectionHeading from "@/components/shared/SectionHeading";
 import ProductFilters, { SortOption } from "@/components/product/ProductFilters";
 import ProductGrid from "@/components/product/ProductGrid";
-import { getAllProducts, getCategories } from "@/lib/products";
-import { ProductCategory } from "@/types/product";
+import { Product, ProductCategory } from "@/types/product";
 
-const ALL_PRODUCTS = getAllProducts();
-const CATEGORIES = getCategories();
-const PRICE_CEILING = Math.ceil(Math.max(...ALL_PRODUCTS.map((p) => p.price)) / 10) * 10;
-
-function isProductCategory(value: string | null): value is ProductCategory {
-  return CATEGORIES.includes(value as ProductCategory);
+interface ShopPageClientProps {
+  products: Product[];
+  categories: ProductCategory[];
 }
 
-export default function ShopPageClient() {
+export default function ShopPageClient({ products, categories }: ShopPageClientProps) {
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get("category");
+  const priceCeiling = Math.ceil(Math.max(1, ...products.map((p) => p.price)) / 10) * 10;
+
+  function isProductCategory(value: string | null): value is ProductCategory {
+    return categories.includes(value as ProductCategory);
+  }
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<ProductCategory | "All">(
     isProductCategory(categoryParam) ? categoryParam : "All"
   );
-  const [maxPrice, setMaxPrice] = useState(PRICE_CEILING);
+  const [maxPrice, setMaxPrice] = useState(priceCeiling);
   const [sortBy, setSortBy] = useState<SortOption>("newest");
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
 
-    const result = ALL_PRODUCTS.filter((product) => {
+    const result = products.filter((product) => {
       const matchesSearch =
-        !query ||
-        product.name.toLowerCase().includes(query) ||
-        product.shortDescription.toLowerCase().includes(query);
+        !query || product.name.toLowerCase().includes(query) || product.shortDescription.toLowerCase().includes(query);
       const matchesCategory = category === "All" || product.category === category;
       const matchesPrice = product.price <= maxPrice;
       return matchesSearch && matchesCategory && matchesPrice;
@@ -52,7 +51,7 @@ export default function ShopPageClient() {
       default:
         return result.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     }
-  }, [search, category, maxPrice, sortBy]);
+  }, [products, search, category, maxPrice, sortBy]);
 
   return (
     <main className="relative w-full text-white pt-48 pb-16 min-h-screen">
@@ -65,11 +64,11 @@ export default function ShopPageClient() {
         <ProductFilters
           search={search}
           onSearchChange={setSearch}
-          categories={CATEGORIES}
+          categories={categories}
           selectedCategory={category}
           onCategoryChange={setCategory}
           maxPrice={maxPrice}
-          priceCeiling={PRICE_CEILING}
+          priceCeiling={priceCeiling}
           onMaxPriceChange={setMaxPrice}
           sortBy={sortBy}
           onSortChange={setSortBy}

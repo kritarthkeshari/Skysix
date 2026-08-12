@@ -1,19 +1,25 @@
-"use client";
-
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import Footer from "@/components/shared/Footer";
 import SectionHeading from "@/components/shared/SectionHeading";
 import EmptyState from "@/components/shared/EmptyState";
 import ProductGrid from "@/components/product/ProductGrid";
-import { useWishlist } from "@/components/wishlist/WishlistProvider";
-import { getAllProducts } from "@/lib/products";
+import { getCurrentUser } from "@/lib/server/auth";
+import { connectDB } from "@/lib/server/db";
+import { Wishlist } from "@/lib/server/models/Wishlist";
+import { Product } from "@/lib/server/models/Product";
+import { serializeProduct } from "@/lib/server/serialize";
 
-const ALL_PRODUCTS = getAllProducts();
+export default async function WishlistPage() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login?next=/wishlist");
 
-export default function WishlistPage() {
-  const { productIds } = useWishlist();
-  const products = ALL_PRODUCTS.filter((p) => productIds.includes(p.id));
+  await connectDB();
+  const wishlist = await Wishlist.findOne({ user: user._id });
+  const slugs = wishlist?.productSlugs ?? [];
+  const docs = slugs.length ? await Product.find({ slug: { $in: slugs }, status: "active" }) : [];
+  const products = docs.map(serializeProduct);
 
   return (
     <main className="relative w-full text-white pt-48 pb-16 min-h-screen">

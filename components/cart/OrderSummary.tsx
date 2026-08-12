@@ -12,7 +12,7 @@ export default function OrderSummary({
   showPromoCode?: boolean;
   cta?: React.ReactNode;
 }) {
-  const { totals, promoCode, promoError, applyPromoCode, clearPromoCode } = useCart();
+  const { totals, promoCode, promoError, promoLoading, applyPromoCode, clearPromoCode } = useCart();
   const [promoInput, setPromoInput] = useState("");
 
   const amountToFreeDelivery = Math.max(0, FREE_DELIVERY_THRESHOLD - totals.subtotal);
@@ -47,9 +47,10 @@ export default function OrderSummary({
               />
               <button
                 type="submit"
-                className="bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium px-5 py-2.5 rounded-full transition-colors"
+                disabled={promoLoading}
+                className="bg-gray-100 hover:bg-gray-200 disabled:opacity-60 text-gray-700 text-sm font-medium px-5 py-2.5 rounded-full transition-colors"
               >
-                Apply
+                {promoLoading ? "Checking..." : "Apply"}
               </button>
             </form>
           )}
@@ -64,7 +65,7 @@ export default function OrderSummary({
         </div>
         {totals.discountAmount > 0 && (
           <div className="flex items-center justify-between text-[#10b981]">
-            <span>Discount ({Math.round(totals.discountRate * 100)}%)</span>
+            <span>Discount</span>
             <span className="font-medium">&minus;{formatPrice(totals.discountAmount)}</span>
           </div>
         )}
@@ -75,9 +76,7 @@ export default function OrderSummary({
           </span>
         </div>
         {totals.deliveryFee > 0 && amountToFreeDelivery > 0 && (
-          <p className="text-xs text-gray-400">
-            Add {formatPrice(amountToFreeDelivery)} more for free delivery.
-          </p>
+          <p className="text-xs text-gray-400">Add {formatPrice(amountToFreeDelivery)} more for free delivery.</p>
         )}
       </div>
 

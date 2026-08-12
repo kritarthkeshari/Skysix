@@ -1,0 +1,311 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Plus, Trash2 } from "lucide-react";
+import { apiFetch, ApiRequestError } from "@/lib/api/client";
+import { Product, ProductCategory } from "@/types/product";
+
+const inputClass =
+  "mt-1.5 w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30";
+
+const CATEGORIES: ProductCategory[] = ["Headphones", "Earbuds", "Accessories"];
+
+export interface AdminProductFormValues {
+  name: string;
+  slug: string;
+  sku: string;
+  category: ProductCategory;
+  brand: string;
+  shortDescription: string;
+  description: string;
+  price: number;
+  originalPrice?: number;
+  stock: number;
+  status: "active" | "inactive";
+  images: { color: string; alt: string; src?: string }[];
+  specs: { label: string; value: string }[];
+}
+
+function toFormValues(p?: Product & { sku?: string; brand?: string; status?: string }): AdminProductFormValues {
+  return {
+    name: p?.name ?? "",
+    slug: p?.slug ?? "",
+    sku: p?.sku ?? "",
+    category: p?.category ?? "Headphones",
+    brand: p?.brand ?? "Skyxis",
+    shortDescription: p?.shortDescription ?? "",
+    description: p?.description ?? "",
+    price: p?.price ?? 0,
+    originalPrice: p?.originalPrice,
+    stock: p?.stock ?? 0,
+    status: (p?.status as "active" | "inactive") ?? "active",
+    images: p?.images?.map((i) => ({ color: i.color, alt: i.alt, src: i.src })) ?? [{ color: "bg-gray-100", alt: "" }],
+    specs: p?.specs ?? [],
+  };
+}
+
+export default function ProductForm({
+  initial,
+  mode,
+}: {
+  initial?: Product & { sku?: string; brand?: string; status?: string };
+  mode: "create" | "edit";
+}) {
+  const router = useRouter();
+  const [form, setForm] = useState<AdminProductFormValues>(toFormValues(initial));
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  function update<K extends keyof AdminProductFormValues>(key: K, value: AdminProductFormValues[K]) {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSubmitting(true);
+    setError(null);
+    try {
+      const payload = {
+        ...form,
+        variants: [],
+        deliveryEstimate: "3-5 business days",
+      };
+      if (mode === "create") {
+        await apiFetch("/api/products", { method: "POST", body: JSON.stringify(payload) });
+      } else {
+        await apiFetch(`/api/products/${initial!.slug}`, { method: "PUT", body: JSON.stringify(payload) });
+      }
+      router.push("/admin/products");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof ApiRequestError ? err.message : "Couldn't save this product.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-6 md:p-8 shadow-sm flex flex-col gap-5 max-w-3xl">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <label className="flex flex-col text-sm font-medium text-gray-700">
+          Product Name
+          <input required value={form.name} onChange={(e) => update("name", e.target.value)} className={inputClass} />
+        </label>
+        <label className="flex flex-col text-sm font-medium text-gray-700">
+          Slug (URL)
+          <input
+            required
+            disabled={mode === "edit"}
+            value={form.slug}
+            onChange={(e) => update("slug", e.target.value)}
+            className={`${inputClass} ${mode === "edit" ? "opacity-60" : ""}`}
+          />
+        </label>
+        <label className="flex flex-col text-sm font-medium text-gray-700">
+          SKU
+          <input required value={form.sku} onChange={(e) => update("sku", e.target.value)} className={inputClass} />
+        </label>
+        <label className="flex flex-col text-sm font-medium text-gray-700">
+          Brand
+          <input value={form.brand} onChange={(e) => update("brand", e.target.value)} className={inputClass} />
+        </label>
+        <label className="flex flex-col text-sm font-medium text-gray-700">
+          Category
+          <select
+            value={form.category}
+            onChange={(e) => update("category", e.target.value as ProductCategory)}
+            className={inputClass}
+          >
+            {CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col text-sm font-medium text-gray-700">
+          Status
+          <select
+            value={form.status}
+            onChange={(e) => update("status", e.target.value as "active" | "inactive")}
+            className={inputClass}
+          >
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </label>
+        <label className="flex flex-col text-sm font-medium text-gray-700">
+          Price (₹)
+          <input
+            required
+            type="number"
+            min={0}
+            step="0.01"
+            value={form.price}
+            onChange={(e) => update("price", Number(e.target.value))}
+            className={inputClass}
+          />
+        </label>
+        <label className="flex flex-col text-sm font-medium text-gray-700">
+          Original Price (₹, optional)
+          <input
+            type="number"
+            min={0}
+            step="0.01"
+            value={form.originalPrice ?? ""}
+            onChange={(e) => update("originalPrice", e.target.value ? Number(e.target.value) : undefined)}
+            className={inputClass}
+          />
+        </label>
+        <label className="flex flex-col text-sm font-medium text-gray-700">
+          Stock
+          <input
+            required
+            type="number"
+            min={0}
+            value={form.stock}
+            onChange={(e) => update("stock", Number(e.target.value))}
+            className={inputClass}
+          />
+        </label>
+      </div>
+
+      <label className="flex flex-col text-sm font-medium text-gray-700">
+        Short Description
+        <input
+          required
+          value={form.shortDescription}
+          onChange={(e) => update("shortDescription", e.target.value)}
+          className={inputClass}
+        />
+      </label>
+      <label className="flex flex-col text-sm font-medium text-gray-700">
+        Full Description
+        <textarea
+          required
+          rows={4}
+          value={form.description}
+          onChange={(e) => update("description", e.target.value)}
+          className={`${inputClass} resize-none`}
+        />
+      </label>
+
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-sm font-medium text-gray-700">Product Images</span>
+          <button
+            type="button"
+            onClick={() => update("images", [...form.images, { color: "bg-gray-100", alt: "" }])}
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#1b5cb8] hover:text-[#3b82f6]"
+          >
+            <Plus size={14} strokeWidth={2} />
+            Add Image
+          </button>
+        </div>
+        <div className="flex flex-col gap-2">
+          {form.images.map((img, i) => (
+            <div key={i} className="flex gap-2 items-center">
+              <input
+                placeholder="/assets/product.jpg"
+                value={img.src ?? ""}
+                onChange={(e) => {
+                  const next = [...form.images];
+                  next[i] = { ...next[i], src: e.target.value };
+                  update("images", next);
+                }}
+                className={`${inputClass} mt-0 flex-1`}
+              />
+              <input
+                placeholder="Alt text"
+                value={img.alt}
+                onChange={(e) => {
+                  const next = [...form.images];
+                  next[i] = { ...next[i], alt: e.target.value };
+                  update("images", next);
+                }}
+                className={`${inputClass} mt-0 flex-1`}
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  update(
+                    "images",
+                    form.images.filter((_, idx) => idx !== i)
+                  )
+                }
+                aria-label="Remove image"
+                className="text-gray-400 hover:text-red-500 shrink-0"
+              >
+                <Trash2 size={16} strokeWidth={1.75} />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-sm font-medium text-gray-700">Specifications</span>
+          <button
+            type="button"
+            onClick={() => update("specs", [...form.specs, { label: "", value: "" }])}
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#1b5cb8] hover:text-[#3b82f6]"
+          >
+            <Plus size={14} strokeWidth={2} />
+            Add Spec
+          </button>
+        </div>
+        <div className="flex flex-col gap-2">
+          {form.specs.map((spec, i) => (
+            <div key={i} className="flex gap-2 items-center">
+              <input
+                placeholder="Label"
+                value={spec.label}
+                onChange={(e) => {
+                  const next = [...form.specs];
+                  next[i] = { ...next[i], label: e.target.value };
+                  update("specs", next);
+                }}
+                className={`${inputClass} mt-0 flex-1`}
+              />
+              <input
+                placeholder="Value"
+                value={spec.value}
+                onChange={(e) => {
+                  const next = [...form.specs];
+                  next[i] = { ...next[i], value: e.target.value };
+                  update("specs", next);
+                }}
+                className={`${inputClass} mt-0 flex-1`}
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  update(
+                    "specs",
+                    form.specs.filter((_, idx) => idx !== i)
+                  )
+                }
+                aria-label="Remove spec"
+                className="text-gray-400 hover:text-red-500 shrink-0"
+              >
+                <Trash2 size={16} strokeWidth={1.75} />
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {error && <p className="text-red-500 text-sm">{error}</p>}
+
+      <button
+        type="submit"
+        disabled={submitting}
+        className="self-start bg-[#1b5cb8] hover:bg-[#3b82f6] disabled:opacity-60 text-white font-medium px-8 py-3 rounded-full transition-colors"
+      >
+        {submitting ? "Saving..." : mode === "create" ? "Create Product" : "Save Changes"}
+      </button>
+    </form>
+  );
+}
