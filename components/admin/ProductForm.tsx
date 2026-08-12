@@ -22,6 +22,7 @@ export interface AdminProductFormValues {
   description: string;
   price: number;
   originalPrice?: number;
+  tax: number;
   stock: number;
   status: "active" | "inactive";
   images: { color: string; alt: string; src?: string }[];
@@ -34,6 +35,7 @@ export interface AdminProductFormValues {
 type AdminProduct = Product & {
   sku?: string;
   brand?: string;
+  tax?: number;
   status?: string;
   seoTitle?: string;
   seoDescription?: string;
@@ -52,6 +54,7 @@ function toFormValues(p?: AdminProduct): AdminProductFormValues {
     description: p?.description ?? "",
     price: p?.price ?? 0,
     originalPrice: p?.originalPrice,
+    tax: p?.tax ?? 0,
     stock: p?.stock ?? 0,
     status: (p?.status as "active" | "inactive") ?? "active",
     images: p?.images?.map((i) => ({ color: i.color, alt: i.alt, src: i.src })) ?? [{ color: "bg-gray-100", alt: "" }],
@@ -186,6 +189,18 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
             min={0}
             value={form.stock}
             onChange={(e) => update("stock", Number(e.target.value))}
+            className={inputClass}
+          />
+        </label>
+        <label className="flex flex-col text-sm font-medium text-gray-700">
+          Tax Rate (%, overrides store default when set)
+          <input
+            type="number"
+            min={0}
+            max={100}
+            step="0.01"
+            value={form.tax}
+            onChange={(e) => update("tax", Number(e.target.value))}
             className={inputClass}
           />
         </label>

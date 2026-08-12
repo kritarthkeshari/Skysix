@@ -3,7 +3,14 @@ import { Product } from "@/types/product";
 import ProductCard from "@/components/product/ProductCard";
 import EmptyState from "@/components/shared/EmptyState";
 
-export default function ProductGrid({ products }: { products: Product[] }) {
+export default function ProductGrid({
+  products,
+  wishlistMode,
+}: {
+  products: Product[];
+  /** Swaps "Add to Cart" for a "Move to Cart" action that also removes the item from the wishlist. */
+  wishlistMode?: boolean;
+}) {
   if (products.length === 0) {
     return (
       <EmptyState
@@ -17,7 +24,7 @@ export default function ProductGrid({ products }: { products: Product[] }) {
   return (
     <div className="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+        <ProductCard key={product.id} product={product} wishlistMode={wishlistMode} />
       ))}
     </div>
   );

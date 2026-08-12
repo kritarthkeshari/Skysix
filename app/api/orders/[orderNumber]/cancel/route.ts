@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/server/auth";
 import { ApiError, jsonOk, withApiHandler } from "@/lib/server/api-helpers";
 import { serializeOrder } from "@/lib/server/serialize";
 import { adjustStock } from "@/lib/server/stock";
+import { refundRazorpayPayment } from "@/lib/server/razorpay";
 
 const CANCELLABLE_STATUSES = ["placed", "confirmed", "processing"];
 
@@ -23,7 +24,17 @@ export const POST = withApiHandler(async (request: Request, { params }: { params
 
   order.status = "cancelled";
   order.statusHistory.push({ status: "cancelled", at: new Date() });
-  if (order.paymentStatus === "successful") order.paymentStatus = "refunded";
+  if (order.paymentStatus === "successful" && order.paymentMethod === "razorpay" && order.razorpayPaymentId) {
+    try {
+      await refundRazorpayPayment(order.razorpayPaymentId, order.total);
+      order.paymentStatus = "refunded";
+    } catch (err) {
+      // Refund can be retried from the Razorpay dashboard; don't block cancellation on gateway failure.
+      console.error(`Razorpay refund failed for order ${order.orderNumber}:`, err);
+    }
+  } else if (order.paymentStatus === "successful") {
+    order.paymentStatus = "refunded";
+  }
   await order.save();
 
   // Restock cancelled items.

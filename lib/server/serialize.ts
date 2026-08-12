@@ -11,11 +11,13 @@ export function serializeProduct(doc: ProductDoc): Product {
   return {
     id: doc.slug,
     slug: doc.slug,
+    sku: doc.sku,
     name: doc.name,
     description: doc.description,
     shortDescription: doc.shortDescription,
     price: doc.price,
     originalPrice: doc.originalPrice ?? undefined,
+    tax: doc.tax ?? 0,
     category: doc.category as ProductCategory,
     subCategory: doc.subCategory ?? undefined,
     brand: doc.brand ?? "Skyxis",

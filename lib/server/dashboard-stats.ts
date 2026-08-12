@@ -5,6 +5,8 @@ import { User } from "@/lib/server/models/User";
 import { serializeOrder } from "@/lib/server/serialize";
 
 const TREND_DAYS = 14;
+const TREND_MONTHS = 12;
+const TREND_YEARS = 5;
 
 export async function getDashboardStats() {
   await connectDB();
@@ -13,6 +15,14 @@ export async function getDashboardStats() {
   startOfToday.setHours(0, 0, 0, 0);
   const trendStart = new Date(startOfToday);
   trendStart.setDate(trendStart.getDate() - (TREND_DAYS - 1));
+
+  const monthStart = new Date(startOfToday);
+  monthStart.setDate(1);
+  monthStart.setMonth(monthStart.getMonth() - (TREND_MONTHS - 1));
+
+  const yearStart = new Date(startOfToday);
+  yearStart.setMonth(0, 1);
+  yearStart.setFullYear(yearStart.getFullYear() - (TREND_YEARS - 1));
 
   const [
     totalOrders,
@@ -26,6 +36,9 @@ export async function getDashboardStats() {
     todayRevenueAgg,
     recentOrders,
     dailySalesAgg,
+    monthlySalesAgg,
+    yearlySalesAgg,
+    customerGrowthAgg,
     topProductsAgg,
   ] = await Promise.all([
     Order.countDocuments(),
@@ -56,6 +69,36 @@ export async function getDashboardStats() {
         },
       },
     ]),
+    // Gross order value per month, last 12 months.
+    Order.aggregate([
+      { $match: { createdAt: { $gte: monthStart }, status: { $ne: "cancelled" } } },
+      {
+        $group: {
+          _id: { $dateToString: { format: "%Y-%m", date: "$createdAt" } },
+          total: { $sum: "$total" },
+        },
+      },
+    ]),
+    // Gross order value per year, last 5 years.
+    Order.aggregate([
+      { $match: { createdAt: { $gte: yearStart }, status: { $ne: "cancelled" } } },
+      {
+        $group: {
+          _id: { $dateToString: { format: "%Y", date: "$createdAt" } },
+          total: { $sum: "$total" },
+        },
+      },
+    ]),
+    // New customer signups per month, last 12 months.
+    User.aggregate([
+      { $match: { role: "customer", createdAt: { $gte: monthStart } } },
+      {
+        $group: {
+          _id: { $dateToString: { format: "%Y-%m", date: "$createdAt" } },
+          count: { $sum: 1 },
+        },
+      },
+    ]),
     // Top 5 products by revenue across non-cancelled orders.
     Order.aggregate([
       { $match: { status: { $ne: "cancelled" } } },
@@ -75,6 +118,31 @@ export async function getDashboardStats() {
     dailySales.push({ date: key, total: dailySalesByDate.get(key) ?? 0 });
   }
 
+  const monthlySalesByMonth = new Map(monthlySalesAgg.map((row) => [row._id, row.total]));
+  const monthlySales: { date: string; total: number }[] = [];
+  for (let i = 0; i < TREND_MONTHS; i++) {
+    const d = new Date(monthStart);
+    d.setMonth(d.getMonth() + i);
+    const key = d.toISOString().slice(0, 7);
+    monthlySales.push({ date: `${key}-01`, total: monthlySalesByMonth.get(key) ?? 0 });
+  }
+
+  const yearlySalesByYear = new Map(yearlySalesAgg.map((row) => [row._id, row.total]));
+  const yearlySales: { date: string; total: number }[] = [];
+  for (let i = 0; i < TREND_YEARS; i++) {
+    const year = yearStart.getFullYear() + i;
+    yearlySales.push({ date: `${year}-01-01`, total: yearlySalesByYear.get(String(year)) ?? 0 });
+  }
+
+  const customerGrowthByMonth = new Map(customerGrowthAgg.map((row) => [row._id, row.count]));
+  const customerGrowth: { date: string; total: number }[] = [];
+  for (let i = 0; i < TREND_MONTHS; i++) {
+    const d = new Date(monthStart);
+    d.setMonth(d.getMonth() + i);
+    const key = d.toISOString().slice(0, 7);
+    customerGrowth.push({ date: `${key}-01`, total: customerGrowthByMonth.get(key) ?? 0 });
+  }
+
   return {
     totalSales: revenueAgg[0]?.total ?? 0,
     todaySales: todayRevenueAgg[0]?.total ?? 0,
@@ -87,6 +155,9 @@ export async function getDashboardStats() {
     lowStockProducts,
     recentOrders: recentOrders.map(serializeOrder),
     dailySales,
+    monthlySales,
+    yearlySales,
+    customerGrowth,
     topProducts: topProductsAgg.map((row) => ({ name: row._id as string, revenue: row.revenue as number })),
     orderStatusBreakdown: [
       { key: "good", label: "Delivered", count: completedOrders },

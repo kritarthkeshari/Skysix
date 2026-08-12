@@ -30,7 +30,7 @@ export default async function AccountPage() {
 
   return (
     <AccountClient
-      user={{ name: user.name, email: user.email, phone: user.phone ?? "" }}
+      user={{ name: user.name, email: user.email, phone: user.phone ?? "", avatarUrl: user.avatarUrl ?? "" }}
       initialAddresses={addresses}
       initialOrders={orderDocs.map(serializeOrder)}
     />

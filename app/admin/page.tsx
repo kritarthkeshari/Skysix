@@ -54,13 +54,46 @@ export default async function AdminDashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
         <div className="bg-white rounded-2xl p-5 shadow-sm lg:col-span-2">
-          <h2 className="text-sm font-medium text-gray-800 mb-4">Sales Trend</h2>
-          <SalesTrendChart data={stats.dailySales} />
+          <h2 className="text-sm font-medium text-gray-800 mb-4">Sales Trend (Daily)</h2>
+          <SalesTrendChart data={stats.dailySales} periodLabel="days" ariaLabel="Daily sales trend, last 14 days" />
         </div>
         <div className="bg-white rounded-2xl p-5 shadow-sm">
           <h2 className="text-sm font-medium text-gray-800 mb-4">Order Status</h2>
           <StatusBreakdownChart data={stats.orderStatusBreakdown} />
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
+        <div className="bg-white rounded-2xl p-5 shadow-sm">
+          <h2 className="text-sm font-medium text-gray-800 mb-4">Sales Trend (Monthly)</h2>
+          <SalesTrendChart
+            data={stats.monthlySales}
+            periodLabel="months"
+            dateFormat={{ month: "short", year: "2-digit" }}
+            ariaLabel="Monthly sales trend, last 12 months"
+          />
+        </div>
+        <div className="bg-white rounded-2xl p-5 shadow-sm">
+          <h2 className="text-sm font-medium text-gray-800 mb-4">Sales Trend (Yearly)</h2>
+          <SalesTrendChart
+            data={stats.yearlySales}
+            periodLabel="years"
+            dateFormat={{ year: "numeric" }}
+            ariaLabel="Yearly sales trend, last 5 years"
+          />
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl p-5 shadow-sm mb-8">
+        <h2 className="text-sm font-medium text-gray-800 mb-4">Customer Growth (Monthly)</h2>
+        <SalesTrendChart
+          data={stats.customerGrowth}
+          periodLabel="months"
+          dateFormat={{ month: "short", year: "2-digit" }}
+          valueKind="count"
+          totalLabel="new customers"
+          ariaLabel="New customer signups, last 12 months"
+        />
       </div>
 
       <div className="bg-white rounded-2xl p-5 shadow-sm mb-8">

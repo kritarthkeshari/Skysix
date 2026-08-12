@@ -10,6 +10,7 @@ import RatingStars from "@/components/shared/RatingStars";
 import WishlistButton from "@/components/product/WishlistButton";
 import QuickViewModal from "@/components/product/QuickViewModal";
 import { useCart } from "@/components/cart/CartProvider";
+import { useWishlist } from "@/components/wishlist/WishlistProvider";
 import { getStockStatus, resolveVariantLabels } from "@/lib/products";
 
 const CATEGORY_ICON = {
@@ -32,8 +33,16 @@ function defaultVariants(product: Product): Record<string, string> {
   return selected;
 }
 
-export default function ProductCard({ product }: { product: Product }) {
+export default function ProductCard({
+  product,
+  wishlistMode,
+}: {
+  product: Product;
+  /** Swaps "Add to Cart" for a "Move to Cart" action that also removes the item from the wishlist. */
+  wishlistMode?: boolean;
+}) {
   const { addItem } = useCart();
+  const { toggleWishlist } = useWishlist();
   const Icon = CATEGORY_ICON[product.category];
   const stockStatus = getStockStatus(product.stock);
   const outOfStock = !stockStatus.inStock;
@@ -125,10 +134,13 @@ export default function ProductCard({ product }: { product: Product }) {
             <button
               type="button"
               disabled={outOfStock}
-              onClick={() => addItem(product, 1, resolveVariantLabels(product, defaultVariants(product)))}
+              onClick={() => {
+                addItem(product, 1, resolveVariantLabels(product, defaultVariants(product)));
+                if (wishlistMode) toggleWishlist(product.id);
+              }}
               className="bg-[#1b5cb8] hover:bg-[#3b82f6] disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-sm font-medium px-4 py-2 rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1b5cb8]"
             >
-              Add to Cart
+              {wishlistMode ? "Move to Cart" : "Add to Cart"}
             </button>
           </div>
         </div>

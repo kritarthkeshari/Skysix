@@ -43,7 +43,7 @@ export default async function WishlistPage() {
             />
           </div>
         ) : (
-          <ProductGrid products={products} />
+          <ProductGrid products={products} wishlistMode />
         )}
       </div>
 

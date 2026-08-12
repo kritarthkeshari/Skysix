@@ -169,7 +169,12 @@ export default function CheckoutClient({
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           <div className="lg:col-span-2">
-            <CheckoutForm addresses={addresses} onSubmit={handleSubmit} submitting={submitting} />
+            <CheckoutForm
+              addresses={addresses}
+              onSubmit={handleSubmit}
+              onAddressesChange={setAddresses}
+              submitting={submitting}
+            />
           </div>
           <div className="lg:col-span-1">
             <OrderSummary showPromoCode={false} />

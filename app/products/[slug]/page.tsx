@@ -5,7 +5,13 @@ import Footer from "@/components/shared/Footer";
 import ProductDetailView from "@/components/product/ProductDetailView";
 import ReviewsSection from "@/components/product/ReviewsSection";
 import RelatedProducts from "@/components/product/RelatedProducts";
-import { getAllProducts, getProductBySlug, getRelatedProducts } from "@/lib/server/products";
+import FrequentlyBoughtTogether from "@/components/product/FrequentlyBoughtTogether";
+import {
+  getAllProducts,
+  getProductBySlug,
+  getRelatedProducts,
+  getFrequentlyBoughtTogether,
+} from "@/lib/server/products";
 import { SITE_URL } from "@/lib/site";
 
 export async function generateStaticParams() {
@@ -37,6 +43,7 @@ export default async function ProductDetailPage(props: PageProps<"/products/[slu
   if (!product) notFound();
 
   const related = await getRelatedProducts(product);
+  const frequentlyBoughtTogether = await getFrequentlyBoughtTogether(product);
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -80,6 +87,7 @@ export default async function ProductDetailPage(props: PageProps<"/products/[slu
 
         <div className="bg-white rounded-[2rem] p-6 md:p-12 shadow-sm">
           <ProductDetailView product={product} />
+          <FrequentlyBoughtTogether products={frequentlyBoughtTogether} />
         </div>
 
         <div className="bg-white rounded-[2rem] p-6 md:p-12 shadow-sm mt-8">

@@ -11,17 +11,32 @@ import ProductShowcaseSection from "@/components/home/ProductShowcaseSection";
 import PromotionalBanner from "@/components/home/PromotionalBanner";
 import BrandStory from "@/components/home/BrandStory";
 import Newsletter from "@/components/home/Newsletter";
-import { getBestSellers, getCategories, getFeaturedProducts, getNewArrivals } from "@/lib/server/products";
+import Testimonials from "@/components/home/Testimonials";
+import {
+  getBestSellers,
+  getCategories,
+  getFeaturedProducts,
+  getNewArrivals,
+  getDealsProducts,
+} from "@/lib/server/products";
 import { getActiveBanners } from "@/lib/server/banners";
+import { getTopTestimonials } from "@/lib/server/testimonials";
+import { getHomepageContent } from "@/lib/server/models/HomepageContent";
 
 export default async function Home() {
-  const [featured, newArrivals, bestSellers, categories, banners] = await Promise.all([
+  const [featured, newArrivals, bestSellers, deals, categories, banners, testimonials, content] = await Promise.all([
     getFeaturedProducts(),
     getNewArrivals(),
     getBestSellers(),
+    getDealsProducts(),
     getCategories(),
     getActiveBanners(),
+    getTopTestimonials(),
+    getHomepageContent(),
   ]);
+
+  const heroTitleLines = content.heroTitle.split("\n");
+  const statementLines = content.statementText.split("\n");
 
   return (
     <main className="relative w-full text-white selection:bg-blue-500 selection:text-white pb-32">
@@ -36,13 +51,14 @@ export default async function Home() {
         {/* Hero CTA */}
         <div className="w-full flex flex-col items-center justify-center text-center px-4 py-16 md:py-24 relative z-20">
           <h1 className="text-white text-4xl sm:text-5xl md:text-6xl font-light leading-tight max-w-3xl">
-            Silence, engineered. <br className="hidden sm:block" />
-            Sound, perfected.
+            {heroTitleLines.map((line, i) => (
+              <span key={i}>
+                {line}
+                {i < heroTitleLines.length - 1 && <br className="hidden sm:block" />}
+              </span>
+            ))}
           </h1>
-          <p className="text-gray-200 font-light text-base md:text-lg mt-6 max-w-xl">
-            Skyxis builds premium headphones, earbuds, and accessories designed around one standard: uncompromising
-            audio, invisible technology.
-          </p>
+          <p className="text-gray-200 font-light text-base md:text-lg mt-6 max-w-xl">{content.heroSubtitle}</p>
           <Link
             href="/products"
             className="mt-8 bg-[#3b82f6] hover:bg-[#1b5cb8] text-white font-medium px-8 py-3.5 rounded-full transition-colors"
@@ -54,13 +70,12 @@ export default async function Home() {
         {/* Typographic Statement */}
         <div className="w-full flex items-center justify-center py-16 md:py-32 px-4 relative z-20">
           <h2 className="text-[#1b5cb8] text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-light text-center max-w-5xl leading-tight">
-            Engineered with the
-            <br />
-            industry’s most advanced
-            <br />
-            Adaptive ANC for
-            <br />
-            uncompromising silence
+            {statementLines.map((line, i) => (
+              <span key={i}>
+                {line}
+                {i < statementLines.length - 1 && <br />}
+              </span>
+            ))}
           </h2>
         </div>
 
@@ -144,14 +159,25 @@ export default async function Home() {
           products={featured}
         />
 
-        <PromotionalBanner banners={banners} />
+        {content.showPromoBanner && <PromotionalBanner banners={banners} />}
 
-        <ProductShowcaseSection
-          eyebrow="New Arrivals"
-          title="Just landed"
-          description="The latest additions to the Skyxis lineup."
-          products={newArrivals}
-        />
+        {content.showDeals && deals.length > 0 && (
+          <ProductShowcaseSection
+            eyebrow="Deals"
+            title="Prices that won't last"
+            description="Limited-time savings on select gear."
+            products={deals}
+          />
+        )}
+
+        {content.showNewArrivals && (
+          <ProductShowcaseSection
+            eyebrow="New Arrivals"
+            title="Just landed"
+            description="The latest additions to the Skyxis lineup."
+            products={newArrivals}
+          />
+        )}
 
         {/* Silence Your World */}
         <div className="w-full flex items-center justify-center py-24 md:py-48 px-4 relative z-20">
@@ -160,16 +186,20 @@ export default async function Home() {
           </h2>
         </div>
 
-        <ProductShowcaseSection
-          eyebrow="Best Sellers"
-          title="Loved by thousands"
-          description="What everyone keeps coming back for."
-          products={bestSellers}
-        />
+        {content.showBestSellers && (
+          <ProductShowcaseSection
+            eyebrow="Best Sellers"
+            title="Loved by thousands"
+            description="What everyone keeps coming back for."
+            products={bestSellers}
+          />
+        )}
+
+        {content.showTestimonials && <Testimonials testimonials={testimonials} />}
 
         <BrandStory />
 
-        <Newsletter />
+        {content.showNewsletter && <Newsletter />}
 
         <Footer />
       </div>

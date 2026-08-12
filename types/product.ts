@@ -30,11 +30,14 @@ export interface ProductImage {
 export interface Product {
   id: string;
   slug: string;
+  sku: string;
   name: string;
   description: string;
   shortDescription: string;
   price: number;
   originalPrice?: number;
+  /** Per-product tax rate (%), overrides the store-wide rate when set above 0. */
+  tax: number;
   category: ProductCategory;
   subCategory?: string;
   brand: string;

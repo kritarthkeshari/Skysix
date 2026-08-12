@@ -67,7 +67,13 @@ const ProductSchema = new Schema(
   { timestamps: true }
 );
 
-ProductSchema.index({ name: "text", shortDescription: "text", sku: "text", brand: "text" });
+ProductSchema.index({
+  name: "text",
+  shortDescription: "text",
+  sku: "text",
+  brand: "text",
+  "variants.options.label": "text",
+});
 
 export type ProductDoc = InferSchemaType<typeof ProductSchema> & { _id: mongoose.Types.ObjectId };
 

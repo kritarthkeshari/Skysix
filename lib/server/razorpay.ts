@@ -21,3 +21,9 @@ export function verifyRazorpaySignature(orderId: string, paymentId: string, sign
   const expected = crypto.createHmac("sha256", secret).update(`${orderId}|${paymentId}`).digest("hex");
   return expected === signature;
 }
+
+/** Issues a full refund for a captured payment. Amount is in the store's base currency (rupees). */
+export async function refundRazorpayPayment(paymentId: string, amount: number): Promise<void> {
+  const razorpay = getRazorpayClient();
+  await razorpay.payments.refund(paymentId, { amount: Math.round(amount * 100) });
+}

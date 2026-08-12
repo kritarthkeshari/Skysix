@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { CreditCard, Truck, Plus, Pencil } from "lucide-react";
+import { CreditCard, Truck, Plus, Pencil, Trash2 } from "lucide-react";
 import { PaymentMethod, PAYMENT_METHOD_LABELS } from "@/lib/payment";
-import { Address, AddressInput } from "@/lib/api/addresses";
+import { Address, AddressInput, updateAddress, deleteAddress } from "@/lib/api/addresses";
+import { ApiRequestError } from "@/lib/api/client";
 import AddressForm from "@/components/checkout/AddressForm";
 
 const PAYMENT_ICONS: Record<PaymentMethod, typeof CreditCard> = {
@@ -14,16 +15,51 @@ const PAYMENT_ICONS: Record<PaymentMethod, typeof CreditCard> = {
 interface CheckoutFormProps {
   addresses: Address[];
   onSubmit: (selection: { addressId?: string; address?: AddressInput }, paymentMethod: PaymentMethod) => void;
+  onAddressesChange: (addresses: Address[]) => void;
   submitting: boolean;
 }
 
-export default function CheckoutForm({ addresses, onSubmit, submitting }: CheckoutFormProps) {
+export default function CheckoutForm({ addresses, onSubmit, onAddressesChange, submitting }: CheckoutFormProps) {
   const defaultAddress = addresses.find((a) => a.isDefault) ?? addresses[0];
   const [selectedId, setSelectedId] = useState<string | null>(defaultAddress?._id ?? null);
   const [newAddress, setNewAddress] = useState<AddressInput | null>(null);
   const [addingNew, setAddingNew] = useState(addresses.length === 0);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [addressBusy, setAddressBusy] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("razorpay");
   const [error, setError] = useState<string | null>(null);
+
+  const editingAddress = addresses.find((a) => a._id === editingId) ?? null;
+
+  async function handleUpdateAddress(id: string, data: AddressInput) {
+    setAddressBusy(true);
+    setError(null);
+    try {
+      const updated = await updateAddress(id, data);
+      onAddressesChange(updated);
+      setEditingId(null);
+    } catch (err) {
+      setError(err instanceof ApiRequestError ? err.message : "Couldn't update this address.");
+    } finally {
+      setAddressBusy(false);
+    }
+  }
+
+  async function handleDeleteAddress(id: string) {
+    if (!confirm("Remove this address?")) return;
+    setAddressBusy(true);
+    setError(null);
+    try {
+      const updated = await deleteAddress(id);
+      onAddressesChange(updated);
+      if (selectedId === id) setSelectedId(updated.find((a) => a.isDefault)?._id ?? updated[0]?._id ?? null);
+      if (editingId === id) setEditingId(null);
+    } catch (err) {
+      setError(err instanceof ApiRequestError ? err.message : "Couldn't remove this address.");
+    } finally {
+      setAddressBusy(false);
+    }
+  }
 
   const hasSelection = Boolean(newAddress) || Boolean(selectedId);
 
@@ -88,31 +124,66 @@ export default function CheckoutForm({ addresses, onSubmit, submitting }: Checko
               <Pencil size={16} strokeWidth={1.75} />
             </button>
           </div>
+        ) : editingAddress ? (
+          <AddressForm
+            initial={editingAddress}
+            onSubmit={(data) => handleUpdateAddress(editingAddress._id, data)}
+            onCancel={() => setEditingId(null)}
+            submitting={addressBusy}
+            submitLabel="Save Changes"
+          />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Shipping address">
             {addresses.map((addr) => (
-              <button
+              <div
                 key={addr._id}
-                type="button"
                 role="radio"
                 aria-checked={selectedId === addr._id}
+                tabIndex={0}
                 onClick={() => setSelectedId(addr._id)}
-                className={`text-left rounded-2xl border-2 px-4 py-4 transition-colors ${
+                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setSelectedId(addr._id)}
+                className={`cursor-pointer rounded-2xl border-2 px-4 py-4 transition-colors ${
                   selectedId === addr._id ? "border-[#1b5cb8] bg-blue-50" : "border-gray-100 hover:border-gray-200"
                 }`}
               >
-                <p className="text-sm font-medium text-gray-800">{addr.name}</p>
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-sm font-medium text-gray-800">{addr.name}</p>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setEditingId(addr._id);
+                      }}
+                      aria-label="Edit address"
+                      className="text-gray-400 hover:text-[#1b5cb8]"
+                    >
+                      <Pencil size={14} strokeWidth={1.75} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteAddress(addr._id);
+                      }}
+                      aria-label="Remove address"
+                      className="text-gray-400 hover:text-red-500"
+                    >
+                      <Trash2 size={14} strokeWidth={1.75} />
+                    </button>
+                  </div>
+                </div>
                 <p className="text-xs text-gray-500 mt-1">
                   {addr.house}, {addr.street}, {addr.city}, {addr.state} {addr.pinCode}
                 </p>
                 <p className="text-xs text-gray-400 mt-1">{addr.mobile}</p>
-              </button>
+              </div>
             ))}
           </div>
         )}
       </div>
 
-      {!addingNew && (
+      {!addingNew && !editingId && (
         <>
           <div>
             <h2 className="text-xl font-medium text-gray-800 mb-4">Payment Method</h2>

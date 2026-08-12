@@ -43,6 +43,10 @@ interface ProductFiltersProps {
   onMaxPriceChange: (value: number) => void;
   sortBy: SortOption;
   onSortChange: (value: SortOption) => void;
+  /** e.g. { Color: ["Black", "White"] } — variant group names to their available option labels. */
+  variantOptions: Record<string, string[]>;
+  selectedVariantFilters: Record<string, string>;
+  onVariantFilterChange: (group: string, value: string) => void;
 }
 
 export default function ProductFilters({
@@ -66,6 +70,9 @@ export default function ProductFilters({
   onMaxPriceChange,
   sortBy,
   onSortChange,
+  variantOptions,
+  selectedVariantFilters,
+  onVariantFilterChange,
 }: ProductFiltersProps) {
   return (
     <div className="relative z-30 w-full bg-white/80 backdrop-blur-xl rounded-[2rem] p-4 md:p-6 shadow-sm flex flex-col gap-5 mb-10">
@@ -169,6 +176,18 @@ export default function ProductFilters({
             ]}
           />
         </div>
+
+        {Object.entries(variantOptions).map(([group, values]) => (
+          <div key={group} className="flex items-center gap-2 text-sm text-gray-600">
+            <span className="font-medium whitespace-nowrap">{group}</span>
+            <Dropdown
+              label={group}
+              value={selectedVariantFilters[group] ?? "All"}
+              onChange={(value) => onVariantFilterChange(group, value)}
+              options={[{ value: "All", label: "All" }, ...values.map((v) => ({ value: v, label: v }))]}
+            />
+          </div>
+        ))}
 
         <div className="flex items-center gap-2 text-sm text-gray-600">
           <span className="font-medium whitespace-nowrap">Availability</span>

@@ -32,11 +32,19 @@ export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [amountMin, setAmountMin] = useState("");
+  const [amountMax, setAmountMax] = useState("");
 
   async function load() {
     const params = new URLSearchParams({ admin: "true", pageSize: "50" });
     if (search) params.set("search", search);
     if (status) params.set("status", status);
+    if (dateFrom) params.set("dateFrom", dateFrom);
+    if (dateTo) params.set("dateTo", dateTo);
+    if (amountMin) params.set("amountMin", amountMin);
+    if (amountMax) params.set("amountMax", amountMax);
     const data = await apiFetch<{ orders: AdminOrder[] }>(`/api/orders?${params.toString()}`);
     setOrders(data.orders);
   }
@@ -45,7 +53,7 @@ export default function AdminOrdersPage() {
     /* eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch keyed by filters */
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search, status]);
+  }, [search, status, dateFrom, dateTo, amountMin, amountMax]);
 
   return (
     <div>
@@ -69,6 +77,61 @@ export default function AdminOrdersPage() {
             </option>
           ))}
         </select>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 mb-6">
+        <label className="flex items-center gap-2 text-xs text-gray-500">
+          From
+          <input
+            type="date"
+            value={dateFrom}
+            onChange={(e) => setDateFrom(e.target.value)}
+            className="bg-white border border-gray-100 rounded-full px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30"
+          />
+        </label>
+        <label className="flex items-center gap-2 text-xs text-gray-500">
+          To
+          <input
+            type="date"
+            value={dateTo}
+            onChange={(e) => setDateTo(e.target.value)}
+            className="bg-white border border-gray-100 rounded-full px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30"
+          />
+        </label>
+        <label className="flex items-center gap-2 text-xs text-gray-500">
+          Min ₹
+          <input
+            type="number"
+            min={0}
+            value={amountMin}
+            onChange={(e) => setAmountMin(e.target.value)}
+            className="w-24 bg-white border border-gray-100 rounded-full px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30"
+          />
+        </label>
+        <label className="flex items-center gap-2 text-xs text-gray-500">
+          Max ₹
+          <input
+            type="number"
+            min={0}
+            value={amountMax}
+            onChange={(e) => setAmountMax(e.target.value)}
+            className="w-24 bg-white border border-gray-100 rounded-full px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30"
+          />
+        </label>
+        {(dateFrom || dateTo || amountMin || amountMax) && (
+          <button
+            type="button"
+            onClick={() => {
+              setDateFrom("");
+              setDateTo("");
+              setAmountMin("");
+              setAmountMax("");
+            }}
+            className="text-xs font-medium text-[#1b5cb8] hover:text-[#3b82f6]"
+          >
+            Clear
+          </button>
+        )}
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm overflow-x-auto">

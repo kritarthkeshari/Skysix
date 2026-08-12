@@ -55,7 +55,12 @@ export default function Navbar() {
             aria-label={user ? "Your account" : "Log in"}
             className="relative text-gray-500 hover:text-gray-800 transition-colors p-1 focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
           >
-            <User size={20} strokeWidth={1.5} />
+            {user?.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- arbitrary customer-submitted URL
+              <img src={user.avatarUrl} alt="" className="w-5 h-5 rounded-full object-cover" />
+            ) : (
+              <User size={20} strokeWidth={1.5} />
+            )}
           </Link>
           <Link
             href="/wishlist"

@@ -34,6 +34,7 @@ export default function ShopPageClient({ products, categories }: ShopPageClientP
   const [availability, setAvailability] = useState<AvailabilityFilter>("all");
   const [maxPrice, setMaxPrice] = useState(priceCeiling);
   const [sortBy, setSortBy] = useState<SortOption>("newest");
+  const [selectedVariantFilters, setSelectedVariantFilters] = useState<Record<string, string>>({});
 
   const subCategories = useMemo(
     () => Array.from(new Set(products.map((p) => p.subCategory).filter((s): s is string => Boolean(s)))),
@@ -41,12 +42,32 @@ export default function ShopPageClient({ products, categories }: ShopPageClientP
   );
   const brands = useMemo(() => Array.from(new Set(products.map((p) => p.brand))), [products]);
 
+  // e.g. { Color: ["Black", "White"] } — every variant group/option combination across the catalogue.
+  const variantOptions = useMemo(() => {
+    const groups = new Map<string, Set<string>>();
+    for (const product of products) {
+      for (const group of product.variants) {
+        const values = groups.get(group.name) ?? new Set<string>();
+        for (const option of group.options) values.add(option.label);
+        groups.set(group.name, values);
+      }
+    }
+    return Object.fromEntries(Array.from(groups.entries()).map(([name, values]) => [name, Array.from(values)]));
+  }, [products]);
+
+  function handleVariantFilterChange(group: string, value: string) {
+    setSelectedVariantFilters((prev) => ({ ...prev, [group]: value }));
+  }
+
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
 
     const result = products.filter((product) => {
       const matchesSearch =
-        !query || product.name.toLowerCase().includes(query) || product.shortDescription.toLowerCase().includes(query);
+        !query ||
+        product.name.toLowerCase().includes(query) ||
+        product.shortDescription.toLowerCase().includes(query) ||
+        product.variants.some((g) => g.options.some((o) => o.label.toLowerCase().includes(query)));
       const matchesCategory = category === "All" || product.category === category;
       const matchesSubCategory = subCategory === "All" || product.subCategory === subCategory;
       const matchesBrand = brand === "All" || product.brand === brand;
@@ -54,6 +75,10 @@ export default function ShopPageClient({ products, categories }: ShopPageClientP
       const matchesAvailability =
         availability === "all" || (availability === "in_stock") === getStockStatus(product.stock).inStock;
       const matchesPrice = product.price <= maxPrice;
+      const matchesVariants = Object.entries(selectedVariantFilters).every(([group, value]) => {
+        if (value === "All" || !value) return true;
+        return product.variants.some((g) => g.name === group && g.options.some((o) => o.label === value));
+      });
       return (
         matchesSearch &&
         matchesCategory &&
@@ -61,7 +86,8 @@ export default function ShopPageClient({ products, categories }: ShopPageClientP
         matchesBrand &&
         matchesRating &&
         matchesAvailability &&
-        matchesPrice
+        matchesPrice &&
+        matchesVariants
       );
     });
 
@@ -78,7 +104,18 @@ export default function ShopPageClient({ products, categories }: ShopPageClientP
       default:
         return result.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     }
-  }, [products, search, category, subCategory, brand, minRating, availability, maxPrice, sortBy]);
+  }, [
+    products,
+    search,
+    category,
+    subCategory,
+    brand,
+    minRating,
+    availability,
+    maxPrice,
+    sortBy,
+    selectedVariantFilters,
+  ]);
 
   return (
     <main className="relative w-full text-white pt-48 pb-16 min-h-screen">
@@ -109,6 +146,9 @@ export default function ShopPageClient({ products, categories }: ShopPageClientP
           onMaxPriceChange={setMaxPrice}
           sortBy={sortBy}
           onSortChange={setSortBy}
+          variantOptions={variantOptions}
+          selectedVariantFilters={selectedVariantFilters}
+          onVariantFilterChange={handleVariantFilterChange}
         />
 
         <ProductGrid products={filtered} />

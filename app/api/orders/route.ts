@@ -29,6 +29,22 @@ export const GET = withApiHandler(async (request: Request) => {
     if (paymentStatus) filter.paymentStatus = paymentStatus;
     const search = searchParams.get("search");
     if (search) filter.$or = [{ orderNumber: new RegExp(search, "i") }, { email: new RegExp(search, "i") }];
+    const dateFrom = searchParams.get("dateFrom");
+    const dateTo = searchParams.get("dateTo");
+    if (dateFrom || dateTo) {
+      const createdAt: Record<string, Date> = {};
+      if (dateFrom) createdAt.$gte = new Date(dateFrom);
+      if (dateTo) createdAt.$lte = new Date(`${dateTo}T23:59:59.999Z`);
+      filter.createdAt = createdAt;
+    }
+    const amountMin = searchParams.get("amountMin");
+    const amountMax = searchParams.get("amountMax");
+    if (amountMin || amountMax) {
+      const total: Record<string, number> = {};
+      if (amountMin) total.$gte = Number(amountMin);
+      if (amountMax) total.$lte = Number(amountMax);
+      filter.total = total;
+    }
 
     const [docs, total] = await Promise.all([
       Order.find(filter).sort({ createdAt: -1 }).skip(skip).limit(pageSize),
@@ -56,6 +72,16 @@ export const POST = withApiHandler(async (request: Request) => {
   const address = data.addressId ? user.addresses.id(data.addressId) : data.address;
   if (!address) throw new ApiError(400, "A shipping address is required.");
 
+  const settings = await getSettings();
+
+  if (settings.deliveryZones.length > 0) {
+    const pinCode = data.addressId ? user.addresses.id(data.addressId)?.pinCode : data.address?.pinCode;
+    const serviceable = pinCode && settings.deliveryZones.some((z) => pinCode.startsWith(z.pinPrefix));
+    if (!serviceable) {
+      throw new ApiError(400, "We don't currently deliver to this PIN/ZIP code. Please try a different address.");
+    }
+  }
+
   const orderItems: {
     productSlug: string;
     name: string;
@@ -64,6 +90,7 @@ export const POST = withApiHandler(async (request: Request) => {
     quantity: number;
     selectedVariants: Record<string, string>;
     subtotal: number;
+    taxRatePercent: number;
   }[] = [];
   const couponLineItems: CouponLineItem[] = [];
 
@@ -84,6 +111,8 @@ export const POST = withApiHandler(async (request: Request) => {
       quantity: item.quantity,
       selectedVariants: resolveVariantLabels(product, item.selectedVariants),
       subtotal: lineSubtotal,
+      // A product-level tax rate overrides the store default; 0 means "use the store rate".
+      taxRatePercent: productDoc.tax && productDoc.tax > 0 ? productDoc.tax : settings.taxRatePercent,
     });
     couponLineItems.push({ slug: product.slug, category: product.category, subtotal: lineSubtotal });
   }
@@ -98,9 +127,17 @@ export const POST = withApiHandler(async (request: Request) => {
     couponCode = coupon!.code;
   }
 
-  const settings = await getSettings();
+  // Tax computed per line at that product's own rate, over its share of the subtotal net of
+  // discount (discount is spread proportionally across lines by their share of the subtotal).
+  const tax = Math.round(
+    orderItems.reduce((sum, item) => {
+      const discountShare = subtotal > 0 ? (discount * item.subtotal) / subtotal : 0;
+      const taxable = Math.max(0, item.subtotal - discountShare);
+      return sum + (taxable * item.taxRatePercent) / 100;
+    }, 0)
+  );
+
   const deliveryFee = getDeliveryFee(subtotal - discount, settings.shippingFee, settings.freeShippingThreshold);
-  const tax = Math.round(((subtotal - discount) * settings.taxRatePercent) / 100);
   const total = subtotal - discount + deliveryFee + tax;
   const orderNumber = generateOrderNumber();
 

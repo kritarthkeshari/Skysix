@@ -66,6 +66,7 @@ export interface PublicUser {
   name: string;
   email: string;
   phone?: string;
+  avatarUrl?: string;
   role: "customer" | "admin";
   status: "active" | "disabled";
 }
@@ -76,6 +77,7 @@ export function toPublicUser(user: HydratedUser): PublicUser {
     name: user.name,
     email: user.email,
     phone: user.phone ?? undefined,
+    avatarUrl: user.avatarUrl ?? undefined,
     role: user.role as "customer" | "admin",
     status: user.status as "active" | "disabled",
   };

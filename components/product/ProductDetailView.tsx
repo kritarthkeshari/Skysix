@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PackageCheck, RotateCcw, Truck, Share2, Check } from "lucide-react";
 import { Product } from "@/types/product";
@@ -106,7 +107,8 @@ export default function ProductDetailView({ product }: { product: Product }) {
           </div>
         </div>
 
-        <h1 className="text-[#1b5cb8] text-3xl md:text-5xl font-light leading-tight mb-4">{product.name}</h1>
+        <h1 className="text-[#1b5cb8] text-3xl md:text-5xl font-light leading-tight mb-1">{product.name}</h1>
+        <p className="text-xs text-gray-400 mb-3">SKU: {product.sku}</p>
 
         <a
           href="#reviews"
@@ -170,20 +172,26 @@ export default function ProductDetailView({ product }: { product: Product }) {
         </div>
 
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex items-start gap-3 bg-gray-50 rounded-2xl p-4">
+          <Link
+            href="/policies/shipping"
+            className="flex items-start gap-3 bg-gray-50 hover:bg-gray-100 rounded-2xl p-4 transition-colors"
+          >
             <Truck size={20} className="text-[#3b82f6] shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
             <div>
               <p className="text-sm font-medium text-gray-800">Delivery</p>
-              <p className="text-xs text-gray-500 mt-0.5">{product.deliveryEstimate}</p>
+              <p className="text-xs text-gray-500 mt-0.5">{product.deliveryEstimate} &middot; Shipping policy</p>
             </div>
-          </div>
-          <div className="flex items-start gap-3 bg-gray-50 rounded-2xl p-4">
+          </Link>
+          <Link
+            href="/policies/return"
+            className="flex items-start gap-3 bg-gray-50 hover:bg-gray-100 rounded-2xl p-4 transition-colors"
+          >
             <RotateCcw size={20} className="text-[#3b82f6] shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
             <div>
               <p className="text-sm font-medium text-gray-800">Returns</p>
-              <p className="text-xs text-gray-500 mt-0.5">30-day free returns &amp; exchanges</p>
+              <p className="text-xs text-gray-500 mt-0.5">30-day free returns &amp; exchanges &middot; Return policy</p>
             </div>
-          </div>
+          </Link>
         </div>
 
         <div className="mt-10">

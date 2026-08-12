@@ -20,6 +20,7 @@ import {
   LogOut,
   Menu,
   X,
+  Home,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api/client";
 
@@ -35,6 +36,7 @@ const NAV_ITEMS = [
   { href: "/admin/banners", label: "Banners", icon: ImageIcon },
   { href: "/admin/reviews", label: "Reviews", icon: Star },
   { href: "/admin/pages", label: "CMS Pages", icon: FileText },
+  { href: "/admin/homepage", label: "Homepage", icon: Home },
   { href: "/admin/contact", label: "Enquiries", icon: Mail },
   { href: "/admin/settings", label: "Shipping & Tax", icon: Truck },
 ];

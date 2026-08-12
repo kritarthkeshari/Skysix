@@ -67,7 +67,7 @@ export default function AccountClient({
   initialAddresses,
   initialOrders,
 }: {
-  user: { name: string; email: string; phone: string };
+  user: { name: string; email: string; phone: string; avatarUrl: string };
   initialAddresses: Address[];
   initialOrders: Order[];
 }) {
@@ -440,10 +440,11 @@ function CouponsTab() {
   );
 }
 
-function ProfileTab({ user }: { user: { name: string; email: string; phone: string } }) {
+function ProfileTab({ user }: { user: { name: string; email: string; phone: string; avatarUrl: string } }) {
   const { refresh } = useAuth();
   const [name, setName] = useState(user.name);
   const [phone, setPhone] = useState(user.phone);
+  const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -454,7 +455,7 @@ function ProfileTab({ user }: { user: { name: string; email: string; phone: stri
     setSaved(false);
     setError(null);
     try {
-      await updateProfile({ name, phone });
+      await updateProfile({ name, phone, avatarUrl });
       await refresh();
       setSaved(true);
     } catch (err) {
@@ -468,6 +469,25 @@ function ProfileTab({ user }: { user: { name: string; email: string; phone: stri
     <div>
       <h2 className="text-xl font-medium text-gray-800 mb-6">Profile</h2>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-md">
+        <div className="flex items-center gap-4">
+          <div className="w-16 h-16 rounded-full bg-blue-50 overflow-hidden shrink-0 flex items-center justify-center text-[#1b5cb8] font-medium text-xl">
+            {avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- arbitrary customer-submitted URL
+              <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
+            ) : (
+              name.charAt(0).toUpperCase()
+            )}
+          </div>
+          <label className="flex-1 flex flex-col text-sm font-medium text-gray-700">
+            Profile Picture URL
+            <input
+              value={avatarUrl}
+              onChange={(e) => setAvatarUrl(e.target.value)}
+              placeholder="https://..."
+              className={inputClass}
+            />
+          </label>
+        </div>
         <label className="flex flex-col text-sm font-medium text-gray-700">
           Full Name
           <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
