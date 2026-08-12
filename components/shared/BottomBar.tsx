@@ -10,14 +10,12 @@ export default function BottomBar() {
         >
           Technical Specs
         </Link>
-        <button
-          type="button"
-          disabled
-          aria-disabled="true"
-          className="bg-gray-500 text-white text-xs md:text-sm font-medium px-4 md:px-6 py-2 rounded-full cursor-not-allowed whitespace-nowrap disabled:opacity-70"
+        <Link
+          href="/products"
+          className="bg-[#1b5cb8] hover:bg-[#3b82f6] text-white text-xs md:text-sm font-medium px-4 md:px-6 py-2 rounded-full transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
         >
-          Out of stock
-        </button>
+          Shop Now
+        </Link>
       </div>
     </div>
   );
