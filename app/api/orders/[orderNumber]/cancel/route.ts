@@ -1,9 +1,9 @@
 import { connectDB } from "@/lib/server/db";
 import { Order } from "@/lib/server/models/Order";
-import { Product } from "@/lib/server/models/Product";
 import { requireUser } from "@/lib/server/auth";
 import { ApiError, jsonOk, withApiHandler } from "@/lib/server/api-helpers";
 import { serializeOrder } from "@/lib/server/serialize";
+import { adjustStock } from "@/lib/server/stock";
 
 const CANCELLABLE_STATUSES = ["placed", "confirmed", "processing"];
 
@@ -28,7 +28,7 @@ export const POST = withApiHandler(async (request: Request, { params }: { params
 
   // Restock cancelled items.
   for (const item of order.items) {
-    await Product.updateOne({ slug: item.productSlug }, { $inc: { stock: item.quantity } });
+    await adjustStock(item.productSlug, item.quantity, "cancellation", `Order ${order.orderNumber} cancelled`);
   }
 
   return jsonOk({ order: serializeOrder(order) });

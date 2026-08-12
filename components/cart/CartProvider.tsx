@@ -6,6 +6,7 @@ import { Product } from "@/types/product";
 import { cartItemKey, getCartTotals, CartTotals } from "@/lib/cart";
 import { applyCoupon } from "@/lib/api/checkout";
 import { ApiRequestError } from "@/lib/api/client";
+import { getStoreSettings, DEFAULT_SETTINGS, StoreSettings } from "@/lib/api/settings";
 
 const STORAGE_KEY = "skyxis-cart-v1";
 
@@ -13,6 +14,7 @@ interface CartContextValue {
   items: CartItem[];
   itemCount: number;
   totals: CartTotals;
+  settings: StoreSettings;
   promoCode: string | null;
   promoError: string | null;
   promoLoading: boolean;
@@ -37,6 +39,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [promoLoading, setPromoLoading] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [settings, setSettings] = useState<StoreSettings>(DEFAULT_SETTINGS);
+
+  useEffect(() => {
+    getStoreSettings()
+      .then(setSettings)
+      .catch(() => {
+        // network hiccup: keep the sane defaults, checkout still recomputes server-side
+      });
+  }, []);
 
   useEffect(() => {
     // One-time hydration from localStorage on mount: state starts empty (matching
@@ -149,13 +160,22 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const openDrawer = useCallback(() => setIsDrawerOpen(true), []);
   const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
 
-  const totals = useMemo(() => getCartTotals(items, discountAmount), [items, discountAmount]);
+  const totals = useMemo(
+    () =>
+      getCartTotals(items, discountAmount, {
+        shippingFee: settings.shippingFee,
+        freeShippingThreshold: settings.freeShippingThreshold,
+        taxRatePercent: settings.taxRatePercent,
+      }),
+    [items, discountAmount, settings]
+  );
   const itemCount = useMemo(() => items.reduce((sum, i) => sum + i.quantity, 0), [items]);
 
   const value: CartContextValue = {
     items,
     itemCount,
     totals,
+    settings,
     promoCode,
     promoError,
     promoLoading,

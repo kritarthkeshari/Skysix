@@ -2,6 +2,7 @@ import { connectDB } from "@/lib/server/db";
 import { Product } from "@/lib/server/models/Product";
 import { Order } from "@/lib/server/models/Order";
 import { Coupon } from "@/lib/server/models/Coupon";
+import { getSettings } from "@/lib/server/models/Settings";
 import { requireAdmin, requireUser } from "@/lib/server/auth";
 import { ApiError, jsonOk, paginationFromSearchParams, parseBody, withApiHandler } from "@/lib/server/api-helpers";
 import { serializeOrder, serializeProduct } from "@/lib/server/serialize";
@@ -11,6 +12,7 @@ import { generateOrderNumber } from "@/lib/server/order-number";
 import { getRazorpayClient } from "@/lib/server/razorpay";
 import { getEffectivePrice, resolveVariantLabels } from "@/lib/products";
 import { getDeliveryFee } from "@/lib/cart";
+import { adjustStock } from "@/lib/server/stock";
 
 export const GET = withApiHandler(async (request: Request) => {
   const { searchParams } = new URL(request.url);
@@ -93,20 +95,21 @@ export const POST = withApiHandler(async (request: Request) => {
     couponCode = coupon!.code;
   }
 
-  const deliveryFee = getDeliveryFee(subtotal - discount);
-  const tax = 0;
+  const settings = await getSettings();
+  const deliveryFee = getDeliveryFee(subtotal - discount, settings.shippingFee, settings.freeShippingThreshold);
+  const tax = Math.round(((subtotal - discount) * settings.taxRatePercent) / 100);
   const total = subtotal - discount + deliveryFee + tax;
+  const orderNumber = generateOrderNumber();
 
   // Reserve stock now, at order placement (not deferred to payment success).
   for (const item of orderItems) {
-    await Product.updateOne({ slug: item.productSlug }, { $inc: { stock: -item.quantity } });
+    await adjustStock(item.productSlug, -item.quantity, "order", `Order ${orderNumber}`);
   }
 
   if (couponCode) {
     await Coupon.updateOne({ code: couponCode }, { $inc: { usedCount: 1, [`usedBy.${user._id.toString()}`]: 1 } });
   }
 
-  const orderNumber = generateOrderNumber();
   const order = await Order.create({
     orderNumber,
     user: user._id,

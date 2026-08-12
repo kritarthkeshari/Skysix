@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MessageSquare, ShieldCheck, ThumbsUp, Star } from "lucide-react";
+import { MessageSquare, ShieldCheck, ThumbsUp, Star, Plus, X } from "lucide-react";
 import RatingStars from "@/components/shared/RatingStars";
 import EmptyState from "@/components/shared/EmptyState";
 import { reviewsService, Review, ReviewsSummary } from "@/lib/reviews";
@@ -16,6 +16,8 @@ function WriteReviewForm({ productId, onSubmitted }: { productId: string; onSubm
   const [rating, setRating] = useState(5);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [images, setImages] = useState<string[]>([]);
+  const [imageInput, setImageInput] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,12 +49,14 @@ function WriteReviewForm({ productId, onSubmitted }: { productId: string; onSubm
     setSubmitting(true);
     setError(null);
     try {
-      const review = await reviewsService.submitReview(productId, { rating, title, body });
+      const review = await reviewsService.submitReview(productId, { rating, title, body, images });
       onSubmitted(review);
       setOpen(false);
       setTitle("");
       setBody("");
       setRating(5);
+      setImages([]);
+      setImageInput("");
     } catch (err) {
       setError(err instanceof ApiRequestError ? err.message : "Couldn't submit your review. Please try again.");
     } finally {
@@ -98,6 +102,49 @@ function WriteReviewForm({ productId, onSubmitted }: { productId: string; onSubm
         rows={3}
         className="bg-white border border-gray-100 rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30 resize-none"
       />
+
+      <div>
+        <div className="flex gap-2">
+          <input
+            type="text"
+            value={imageInput}
+            onChange={(e) => setImageInput(e.target.value)}
+            placeholder="Image URL (optional)"
+            className="flex-1 bg-white border border-gray-100 rounded-xl px-4 py-2 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30"
+          />
+          <button
+            type="button"
+            onClick={() => {
+              if (!imageInput.trim()) return;
+              setImages((prev) => [...prev, imageInput.trim()]);
+              setImageInput("");
+            }}
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#1b5cb8] hover:text-[#3b82f6] px-3"
+          >
+            <Plus size={14} strokeWidth={2} />
+            Add
+          </button>
+        </div>
+        {images.length > 0 && (
+          <div className="flex gap-2 mt-2 flex-wrap">
+            {images.map((src, i) => (
+              <div key={i} className="relative w-14 h-14 rounded-lg overflow-hidden bg-gray-100">
+                {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary admin/customer-entered URL, not a static import */}
+                <img src={src} alt="" className="w-full h-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => setImages((prev) => prev.filter((_, idx) => idx !== i))}
+                  aria-label="Remove image"
+                  className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/60 text-white flex items-center justify-center"
+                >
+                  <X size={10} />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
       {error && (
         <p className="text-red-500 text-xs" role="alert">
           {error}
@@ -187,6 +234,15 @@ function ReviewCard({ review, onMarkHelpful }: { review: Review; onMarkHelpful: 
       <RatingStars rating={review.rating} showCount={false} size={14} />
       <h4 className="text-gray-800 font-medium mt-2 mb-1">{review.title}</h4>
       <p className="text-gray-500 text-sm font-light leading-relaxed">{review.body}</p>
+
+      {review.images.length > 0 && (
+        <div className="flex gap-2 mt-3 flex-wrap">
+          {review.images.map((src, i) => (
+            // eslint-disable-next-line @next/next/no-img-element -- arbitrary customer-submitted URL
+            <img key={i} src={src} alt="" className="w-16 h-16 rounded-lg object-cover bg-gray-100" />
+          ))}
+        </div>
+      )}
 
       <button
         type="button"

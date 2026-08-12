@@ -51,6 +51,8 @@ export interface Order {
   status: OrderStatus;
   statusHistory: { status: string; at: string }[];
   placedAt: string;
+  replacementStatus: "none" | "requested" | "approved" | "rejected";
+  replacementReason?: string;
 }
 
 export async function getMyOrders(): Promise<Order[]> {
@@ -72,6 +74,18 @@ export async function cancelOrder(orderNumber: string): Promise<Order> {
     method: "POST",
   });
   return data.order;
+}
+
+export async function requestReplacement(orderNumber: string, reason: string): Promise<Order> {
+  const data = await apiFetch<{ order: Order }>(`/api/orders/${encodeURIComponent(orderNumber)}/replacement`, {
+    method: "POST",
+    body: JSON.stringify({ reason }),
+  });
+  return data.order;
+}
+
+export function invoiceUrl(orderNumber: string): string {
+  return `/orders/${encodeURIComponent(orderNumber)}/invoice`;
 }
 
 /** The forward-progress order flow shown to customers; cancelled/returned are shown separately. */

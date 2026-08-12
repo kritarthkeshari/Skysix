@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { Heart, ShoppingBag, User } from "lucide-react";
+import { Heart, ShoppingBag, User, Search } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
 import { useWishlist } from "@/components/wishlist/WishlistProvider";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { useSearchOverlay } from "@/components/shared/SearchProvider";
 
 export default function Navbar() {
   const { itemCount, openDrawer } = useCart();
   const { productIds } = useWishlist();
   const { user } = useAuth();
+  const { open: openSearch } = useSearchOverlay();
 
   return (
     <div className="fixed top-6 left-1/2 -translate-x-1/2 w-[90%] max-w-5xl z-50">
@@ -40,6 +42,14 @@ export default function Navbar() {
 
         {/* Actions */}
         <div className="flex items-center gap-2 md:gap-4">
+          <button
+            type="button"
+            onClick={openSearch}
+            aria-label="Search products"
+            className="text-gray-500 hover:text-gray-800 transition-colors p-1 focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
+          >
+            <Search size={20} strokeWidth={1.5} />
+          </button>
           <Link
             href={user ? "/account" : "/login"}
             aria-label={user ? "Your account" : "Log in"}

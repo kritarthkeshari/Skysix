@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Package,
+  Boxes,
   FolderTree,
   ShoppingCart,
   Users,
@@ -13,6 +14,8 @@ import {
   Image as ImageIcon,
   Star,
   Mail,
+  FileText,
+  Truck,
   LogOut,
   Menu,
   X,
@@ -22,13 +25,16 @@ import { apiFetch } from "@/lib/api/client";
 const NAV_ITEMS = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin/products", label: "Products", icon: Package },
+  { href: "/admin/inventory", label: "Inventory", icon: Boxes },
   { href: "/admin/categories", label: "Categories", icon: FolderTree },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/coupons", label: "Coupons", icon: Ticket },
   { href: "/admin/banners", label: "Banners", icon: ImageIcon },
   { href: "/admin/reviews", label: "Reviews", icon: Star },
+  { href: "/admin/pages", label: "CMS Pages", icon: FileText },
   { href: "/admin/contact", label: "Enquiries", icon: Mail },
+  { href: "/admin/settings", label: "Shipping & Tax", icon: Truck },
 ];
 
 export default function AdminShell({ adminName, children }: { adminName: string; children: React.ReactNode }) {

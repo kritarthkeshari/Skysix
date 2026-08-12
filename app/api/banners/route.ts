@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/server/auth";
 import { jsonOk, parseBody, withApiHandler } from "@/lib/server/api-helpers";
 import { serializeBanner } from "@/lib/server/serialize";
 import { bannerSchema } from "@/lib/server/schemas";
+import { getActiveBanners } from "@/lib/server/banners";
 
 export const GET = withApiHandler(async (request: Request) => {
   const { searchParams } = new URL(request.url);
@@ -16,15 +17,7 @@ export const GET = withApiHandler(async (request: Request) => {
     return jsonOk({ banners: docs.map(serializeBanner) });
   }
 
-  const now = new Date();
-  const docs = await Banner.find({
-    status: "active",
-    $and: [
-      { $or: [{ startDate: { $exists: false } }, { startDate: null }, { startDate: { $lte: now } }] },
-      { $or: [{ endDate: { $exists: false } }, { endDate: null }, { endDate: { $gte: now } }] },
-    ],
-  }).sort({ createdAt: -1 });
-  return jsonOk({ banners: docs.map(serializeBanner) });
+  return jsonOk({ banners: await getActiveBanners() });
 });
 
 export const POST = withApiHandler(async (request: Request) => {

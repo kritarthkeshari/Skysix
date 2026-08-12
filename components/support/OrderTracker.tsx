@@ -1,10 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, Circle, PackageSearch, XCircle } from "lucide-react";
-import { Order, getOrderByNumber, getOrderStages } from "@/lib/orders";
+import { CheckCircle2, Circle, PackageSearch, XCircle, FileText } from "lucide-react";
+import { Order, getOrderByNumber, getOrderStages, cancelOrder, requestReplacement, invoiceUrl } from "@/lib/orders";
+import { ApiRequestError } from "@/lib/api/client";
 import { formatPrice } from "@/lib/format";
+
+const CANCELLABLE_STATUSES = ["placed", "confirmed", "processing"];
 
 export default function OrderTracker() {
   const searchParams = useSearchParams();
@@ -12,10 +16,16 @@ export default function OrderTracker() {
   const [result, setResult] = useState<Order | null | undefined>(undefined);
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [cancelling, setCancelling] = useState(false);
+  const [replacementOpen, setReplacementOpen] = useState(false);
+  const [replacementReason, setReplacementReason] = useState("");
+  const [submittingReplacement, setSubmittingReplacement] = useState(false);
 
   async function runSearch(orderNumber: string) {
     if (!orderNumber.trim()) return;
     setLoading(true);
+    setActionError(null);
     const found = await getOrderByNumber(orderNumber.trim());
     setResult(found);
     setSearched(true);
@@ -27,7 +37,38 @@ export default function OrderTracker() {
     runSearch(orderIdInput);
   }
 
+  async function handleCancel() {
+    if (!result || !confirm("Cancel this order? This can't be undone.")) return;
+    setCancelling(true);
+    setActionError(null);
+    try {
+      setResult(await cancelOrder(result.orderNumber));
+    } catch (err) {
+      setActionError(err instanceof ApiRequestError ? err.message : "Couldn't cancel this order.");
+    } finally {
+      setCancelling(false);
+    }
+  }
+
+  async function handleReplacementSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!result) return;
+    setSubmittingReplacement(true);
+    setActionError(null);
+    try {
+      setResult(await requestReplacement(result.orderNumber, replacementReason));
+      setReplacementOpen(false);
+      setReplacementReason("");
+    } catch (err) {
+      setActionError(err instanceof ApiRequestError ? err.message : "Couldn't submit that request.");
+    } finally {
+      setSubmittingReplacement(false);
+    }
+  }
+
   const isCancelled = result?.status === "cancelled" || result?.status === "returned";
+  const canCancel = result && CANCELLABLE_STATUSES.includes(result.status);
+  const canRequestReplacement = result && result.status === "delivered" && result.replacementStatus === "none";
 
   return (
     <div className="mt-auto">
@@ -93,6 +134,69 @@ export default function OrderTracker() {
                 </div>
               ))}
             </div>
+          )}
+
+          {result.replacementStatus !== "none" && (
+            <p className="mt-4 text-xs font-medium text-amber-600 bg-amber-50 rounded-lg px-3 py-2 capitalize">
+              Replacement {result.replacementStatus}
+            </p>
+          )}
+
+          {actionError && <p className="mt-4 text-sm text-red-500">{actionError}</p>}
+
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Link
+              href={invoiceUrl(result.orderNumber)}
+              target="_blank"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1b5cb8] hover:text-[#3b82f6]"
+            >
+              <FileText size={15} strokeWidth={1.75} />
+              Download Invoice
+            </Link>
+            {canCancel && (
+              <button
+                type="button"
+                onClick={handleCancel}
+                disabled={cancelling}
+                className="text-sm font-medium text-red-500 hover:text-red-600 disabled:opacity-60"
+              >
+                {cancelling ? "Cancelling..." : "Cancel Order"}
+              </button>
+            )}
+            {canRequestReplacement && !replacementOpen && (
+              <button
+                type="button"
+                onClick={() => setReplacementOpen(true)}
+                className="text-sm font-medium text-[#1b5cb8] hover:text-[#3b82f6]"
+              >
+                Request Replacement
+              </button>
+            )}
+          </div>
+
+          {replacementOpen && (
+            <form onSubmit={handleReplacementSubmit} className="mt-4 flex flex-col gap-2">
+              <textarea
+                required
+                value={replacementReason}
+                onChange={(e) => setReplacementReason(e.target.value)}
+                placeholder="What's wrong with the item?"
+                rows={2}
+                className="bg-white border border-gray-100 rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 resize-none"
+              />
+              <div className="flex items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={submittingReplacement}
+                  className="bg-[#1b5cb8] hover:bg-[#3b82f6] disabled:opacity-60 text-white text-sm font-medium px-5 py-2 rounded-full transition-colors"
+                >
+                  {submittingReplacement ? "Submitting..." : "Submit Request"}
+                </button>
+                <button type="button" onClick={() => setReplacementOpen(false)} className="text-sm text-gray-500">
+                  Cancel
+                </button>
+              </div>
+            </form>
           )}
         </div>
       )}

@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { formatPrice } from "@/lib/format";
-import { FREE_DELIVERY_THRESHOLD } from "@/lib/cart";
 import { useCart } from "@/components/cart/CartProvider";
 
 export default function OrderSummary({
@@ -12,10 +11,10 @@ export default function OrderSummary({
   showPromoCode?: boolean;
   cta?: React.ReactNode;
 }) {
-  const { totals, promoCode, promoError, promoLoading, applyPromoCode, clearPromoCode } = useCart();
+  const { totals, settings, promoCode, promoError, promoLoading, applyPromoCode, clearPromoCode } = useCart();
   const [promoInput, setPromoInput] = useState("");
 
-  const amountToFreeDelivery = Math.max(0, FREE_DELIVERY_THRESHOLD - totals.subtotal);
+  const amountToFreeDelivery = Math.max(0, settings.freeShippingThreshold - totals.subtotal);
 
   return (
     <div className="bg-white rounded-[2rem] p-6 md:p-8 shadow-sm flex flex-col">
@@ -77,6 +76,12 @@ export default function OrderSummary({
         </div>
         {totals.deliveryFee > 0 && amountToFreeDelivery > 0 && (
           <p className="text-xs text-gray-400">Add {formatPrice(amountToFreeDelivery)} more for free delivery.</p>
+        )}
+        {totals.tax > 0 && (
+          <div className="flex items-center justify-between text-gray-500">
+            <span>Tax ({settings.taxRatePercent}%)</span>
+            <span className="text-gray-800 font-medium">{formatPrice(totals.tax)}</span>
+          </div>
         )}
       </div>
 

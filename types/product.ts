@@ -36,6 +36,8 @@ export interface Product {
   price: number;
   originalPrice?: number;
   category: ProductCategory;
+  subCategory?: string;
+  brand: string;
   stock: number;
   badge?: ProductBadge;
   rating: number;

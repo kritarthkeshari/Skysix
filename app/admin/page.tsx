@@ -2,6 +2,9 @@ import Link from "next/link";
 import { DollarSign, ShoppingCart, Users, Package, AlertTriangle, Clock, CheckCircle2, XCircle } from "lucide-react";
 import { getDashboardStats } from "@/lib/server/dashboard-stats";
 import { formatPrice } from "@/lib/format";
+import SalesTrendChart from "@/components/admin/charts/SalesTrendChart";
+import StatusBreakdownChart from "@/components/admin/charts/StatusBreakdownChart";
+import TopProductsChart from "@/components/admin/charts/TopProductsChart";
 
 const STAT_ICONS = {
   totalSales: DollarSign,
@@ -47,6 +50,22 @@ export default async function AdminDashboardPage() {
             </div>
           );
         })}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
+        <div className="bg-white rounded-2xl p-5 shadow-sm lg:col-span-2">
+          <h2 className="text-sm font-medium text-gray-800 mb-4">Sales Trend</h2>
+          <SalesTrendChart data={stats.dailySales} />
+        </div>
+        <div className="bg-white rounded-2xl p-5 shadow-sm">
+          <h2 className="text-sm font-medium text-gray-800 mb-4">Order Status</h2>
+          <StatusBreakdownChart data={stats.orderStatusBreakdown} />
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl p-5 shadow-sm mb-8">
+        <h2 className="text-sm font-medium text-gray-800 mb-4">Top Products by Revenue</h2>
+        <TopProductsChart data={stats.topProducts} />
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm overflow-hidden">

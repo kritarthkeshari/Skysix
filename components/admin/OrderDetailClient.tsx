@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { FileText } from "lucide-react";
 import { apiFetch } from "@/lib/api/client";
-import { Order, ORDER_STAGE_FLOW } from "@/lib/orders";
+import { Order, ORDER_STAGE_FLOW, invoiceUrl } from "@/lib/orders";
 import { formatPrice } from "@/lib/format";
 
 const PAYMENT_STATUSES = ["pending", "successful", "failed", "refunded", "partially_refunded"];
@@ -31,9 +33,29 @@ export default function OrderDetailClient({ order: initialOrder }: { order: Orde
     setSaving(false);
   }
 
+  async function decideReplacement(decision: "approved" | "rejected") {
+    setSaving(true);
+    const data = await apiFetch<{ order: Order }>(`/api/orders/${order.orderNumber}/replacement`, {
+      method: "PATCH",
+      body: JSON.stringify({ decision }),
+    });
+    setOrder(data.order);
+    setSaving(false);
+  }
+
   return (
     <div>
-      <h1 className="text-2xl font-medium text-gray-800 mb-1 font-mono">{order.orderNumber}</h1>
+      <div className="flex items-center justify-between mb-1">
+        <h1 className="text-2xl font-medium text-gray-800 font-mono">{order.orderNumber}</h1>
+        <Link
+          href={invoiceUrl(order.orderNumber)}
+          target="_blank"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1b5cb8] hover:text-[#3b82f6]"
+        >
+          <FileText size={15} strokeWidth={1.75} />
+          Invoice
+        </Link>
+      </div>
       <p className="text-sm text-gray-400 mb-6">Placed {new Date(order.placedAt).toLocaleString("en-IN")}</p>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -125,6 +147,39 @@ export default function OrderDetailClient({ order: initialOrder }: { order: Orde
               ))}
             </select>
           </div>
+
+          {order.replacementStatus !== "none" && (
+            <div className="bg-white rounded-2xl shadow-sm p-6">
+              <h2 className="text-lg font-medium text-gray-800 mb-3">Replacement Request</h2>
+              <p className="text-sm text-gray-600 mb-3">{order.replacementReason}</p>
+              {order.replacementStatus === "requested" ? (
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => decideReplacement("approved")}
+                    className="text-xs font-medium bg-green-50 text-[#10b981] px-3 py-1.5 rounded-full"
+                  >
+                    Approve
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => decideReplacement("rejected")}
+                    className="text-xs font-medium bg-red-50 text-red-500 px-3 py-1.5 rounded-full"
+                  >
+                    Reject
+                  </button>
+                </div>
+              ) : (
+                <span
+                  className={`text-xs font-medium px-2.5 py-1 rounded-full capitalize ${order.replacementStatus === "approved" ? "text-[#10b981] bg-green-50" : "text-red-500 bg-red-50"}`}
+                >
+                  {order.replacementStatus}
+                </span>
+              )}
+            </div>
+          )}
 
           <div className="bg-white rounded-2xl shadow-sm p-6">
             <h2 className="text-lg font-medium text-gray-800 mb-3">Status History</h2>

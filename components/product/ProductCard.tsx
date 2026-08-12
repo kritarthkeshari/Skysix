@@ -1,12 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Headphones, Zap } from "lucide-react";
+import { Headphones, Zap, Eye } from "lucide-react";
 import { Product } from "@/types/product";
 import PriceDisplay from "@/components/product/PriceDisplay";
 import RatingStars from "@/components/shared/RatingStars";
 import WishlistButton from "@/components/product/WishlistButton";
+import QuickViewModal from "@/components/product/QuickViewModal";
 import { useCart } from "@/components/cart/CartProvider";
 import { getStockStatus, resolveVariantLabels } from "@/lib/products";
 
@@ -35,9 +37,11 @@ export default function ProductCard({ product }: { product: Product }) {
   const Icon = CATEGORY_ICON[product.category];
   const stockStatus = getStockStatus(product.stock);
   const outOfStock = !stockStatus.inStock;
+  const [quickViewOpen, setQuickViewOpen] = useState(false);
 
   return (
     <div className="h-full bg-white rounded-[2rem] p-6 md:p-8 shadow-sm hover:shadow-xl transition-shadow duration-300 flex flex-col group">
+      {quickViewOpen && <QuickViewModal product={product} onClose={() => setQuickViewOpen(false)} />}
       <Link href={`/products/${product.slug}`} className="block">
         <div
           className={`w-full aspect-square rounded-[1.5rem] ${product.images[0]?.color ?? "bg-gray-100"} mb-6 flex items-center justify-center relative overflow-hidden`}
@@ -61,6 +65,18 @@ export default function ProductCard({ product }: { product: Product }) {
             size={16}
             className="absolute top-4 right-4 z-10 w-9 h-9"
           />
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setQuickViewOpen(true);
+            }}
+            aria-label={`Quick view ${product.name}`}
+            className="absolute top-16 right-4 z-10 flex items-center justify-center w-9 h-9 rounded-full bg-white/80 backdrop-blur-md shadow-sm hover:bg-white transition-colors focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
+          >
+            <Eye size={16} className="text-gray-500" strokeWidth={1.75} />
+          </button>
           {product.images[0]?.src ? (
             <Image
               src={product.images[0].src}

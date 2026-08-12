@@ -6,6 +6,7 @@ import ProductDetailView from "@/components/product/ProductDetailView";
 import ReviewsSection from "@/components/product/ReviewsSection";
 import RelatedProducts from "@/components/product/RelatedProducts";
 import { getAllProducts, getProductBySlug, getRelatedProducts } from "@/lib/server/products";
+import { SITE_URL } from "@/lib/site";
 
 export async function generateStaticParams() {
   const products = await getAllProducts();
@@ -19,6 +20,12 @@ export async function generateMetadata(props: PageProps<"/products/[slug]">) {
   return {
     title: `${product.name} | Skyxis`,
     description: product.shortDescription,
+    alternates: { canonical: `/products/${slug}` },
+    openGraph: {
+      title: product.name,
+      description: product.shortDescription,
+      images: product.images[0]?.src ? [{ url: product.images[0].src }] : undefined,
+    },
   };
 }
 
@@ -30,8 +37,35 @@ export default async function ProductDetailPage(props: PageProps<"/products/[slu
 
   const related = await getRelatedProducts(product);
 
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.shortDescription,
+    sku: product.slug,
+    brand: { "@type": "Brand", name: product.brand },
+    image: product.images.filter((i) => i.src).map((i) => `${SITE_URL}${i.src}`),
+    offers: {
+      "@type": "Offer",
+      url: `${SITE_URL}/products/${product.slug}`,
+      priceCurrency: "INR",
+      price: product.price,
+      availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    },
+    ...(product.reviewCount > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: product.rating,
+            reviewCount: product.reviewCount,
+          },
+        }
+      : {}),
+  };
+
   return (
     <main className="relative w-full text-white pt-40 pb-16 min-h-screen">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <div className="w-full max-w-7xl mx-auto px-4 md:px-12 relative z-20">
         <Link
           href="/products"

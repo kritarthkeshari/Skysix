@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { PackageCheck, RotateCcw, Truck } from "lucide-react";
+import { PackageCheck, RotateCcw, Truck, Share2, Check } from "lucide-react";
 import { Product } from "@/types/product";
 import { useCart } from "@/components/cart/CartProvider";
 import { getEffectivePrice, getStockStatus, resolveVariantLabels } from "@/lib/products";
@@ -31,14 +31,32 @@ export default function ProductDetailView({ product }: { product: Product }) {
   });
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
+  const [shared, setShared] = useState(false);
+
+  async function handleShare() {
+    const url = typeof window !== "undefined" ? window.location.href : "";
+    const shareData = { title: product.name, text: product.shortDescription, url };
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch {
+        // user cancelled the native share sheet — fall through to clipboard
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setShared(true);
+      window.setTimeout(() => setShared(false), 2000);
+    } catch {
+      // clipboard unavailable: nothing more we can do here
+    }
+  }
 
   const stockStatus = getStockStatus(product.stock);
   const outOfStock = !stockStatus.inStock;
 
-  const effectivePrice = useMemo(
-    () => getEffectivePrice(product, selectedVariants),
-    [product, selectedVariants]
-  );
+  const effectivePrice = useMemo(() => getEffectivePrice(product, selectedVariants), [product, selectedVariants]);
 
   function handleAddToCart() {
     addItem(product, quantity, resolveVariantLabels(product, selectedVariants), effectivePrice);
@@ -71,17 +89,29 @@ export default function ProductDetailView({ product }: { product: Product }) {
           ) : (
             <span />
           )}
-          <WishlistButton
-            productId={product.id}
-            productName={product.name}
-            size={20}
-            className="w-11 h-11 shrink-0"
-          />
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleShare}
+              aria-label="Share this product"
+              className="flex items-center justify-center w-11 h-11 rounded-full bg-white/80 backdrop-blur-md shadow-sm hover:bg-white transition-colors focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
+            >
+              {shared ? (
+                <Check size={18} className="text-[#10b981]" strokeWidth={2} />
+              ) : (
+                <Share2 size={18} className="text-gray-500" strokeWidth={1.75} />
+              )}
+            </button>
+            <WishlistButton productId={product.id} productName={product.name} size={20} className="w-11 h-11" />
+          </div>
         </div>
 
         <h1 className="text-[#1b5cb8] text-3xl md:text-5xl font-light leading-tight mb-4">{product.name}</h1>
 
-        <a href="#reviews" className="self-start mb-4 hover:underline underline-offset-4 rounded focus-visible:outline-2 focus-visible:outline-[#3b82f6]">
+        <a
+          href="#reviews"
+          className="self-start mb-4 hover:underline underline-offset-4 rounded focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
+        >
           <RatingStars rating={product.rating} reviewCount={product.reviewCount} size={16} />
         </a>
 
@@ -100,9 +130,7 @@ export default function ProductDetailView({ product }: { product: Product }) {
                   key={option.value}
                   type="button"
                   aria-pressed={selectedVariants[group.name] === option.value}
-                  onClick={() =>
-                    setSelectedVariants((prev) => ({ ...prev, [group.name]: option.value }))
-                  }
+                  onClick={() => setSelectedVariants((prev) => ({ ...prev, [group.name]: option.value }))}
                   className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
                     selectedVariants[group.name] === option.value
                       ? "border-[#1b5cb8] bg-[#1b5cb8] text-white"
@@ -165,7 +193,10 @@ export default function ProductDetailView({ product }: { product: Product }) {
           </h2>
           <div className="flex flex-col">
             {product.specs.map((spec) => (
-              <div key={spec.label} className="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
+              <div
+                key={spec.label}
+                className="flex items-center justify-between py-3 border-b border-gray-100 last:border-0"
+              >
                 <span className="text-gray-500 text-sm">{spec.label}</span>
                 <span className="text-gray-800 text-sm font-medium text-right max-w-[55%]">{spec.value}</span>
               </div>

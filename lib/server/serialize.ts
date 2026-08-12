@@ -17,6 +17,8 @@ export function serializeProduct(doc: ProductDoc): Product {
     price: doc.price,
     originalPrice: doc.originalPrice ?? undefined,
     category: doc.category as ProductCategory,
+    subCategory: doc.subCategory ?? undefined,
+    brand: doc.brand ?? "Skyxis",
     stock: doc.stock,
     badge: (doc.badge as ProductBadge | null) ?? undefined,
     rating: doc.rating ?? 0,
@@ -97,6 +99,8 @@ export function serializeOrder(doc: OrderDoc) {
       at: (s.at as unknown as Date).toISOString(),
     })),
     placedAt: (doc.createdAt as unknown as Date).toISOString(),
+    replacementStatus: doc.replacementStatus ?? "none",
+    replacementReason: doc.replacementReason ?? undefined,
   };
 }
 

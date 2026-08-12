@@ -6,6 +6,9 @@ import { AuthProvider } from "@/components/auth/AuthProvider";
 import { CartProvider } from "@/components/cart/CartProvider";
 import CartDrawer from "@/components/cart/CartDrawer";
 import { WishlistProvider } from "@/components/wishlist/WishlistProvider";
+import { SearchProvider } from "@/components/shared/SearchProvider";
+import SearchOverlay from "@/components/shared/SearchOverlay";
+import { SITE_URL } from "@/lib/site";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -13,8 +16,14 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Premium Wireless Headphone",
+  metadataBase: new URL(SITE_URL),
+  title: { default: "Skyxis | Premium Wireless Audio", template: "%s | Skyxis" },
   description: "Experience silence, experience music, experience everything.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    siteName: "Skyxis",
+    type: "website",
+  },
 };
 
 import Navbar from "@/components/shared/Navbar";
@@ -34,10 +43,13 @@ export default function RootLayout({
         <AuthProvider>
           <CartProvider>
             <WishlistProvider>
-              <Navbar />
-              <SmoothScroll>{children}</SmoothScroll>
-              <MobileNav />
-              <CartDrawer />
+              <SearchProvider>
+                <Navbar />
+                <SmoothScroll>{children}</SmoothScroll>
+                <MobileNav />
+                <CartDrawer />
+                <SearchOverlay />
+              </SearchProvider>
             </WishlistProvider>
           </CartProvider>
         </AuthProvider>

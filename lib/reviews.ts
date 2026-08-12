@@ -7,6 +7,7 @@ export interface Review {
   rating: number;
   title: string;
   body: string;
+  images: string[];
   date: string;
   verifiedPurchase: boolean;
   helpfulCount: number;
@@ -30,6 +31,7 @@ export interface NewReviewInput {
   rating: number;
   title: string;
   body: string;
+  images?: string[];
 }
 
 export const reviewsService = {

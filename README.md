@@ -76,17 +76,44 @@ proxy.ts                 Early auth redirect for /account, /checkout, /admin (Ne
 - Pre-commit: `lint-staged` runs ESLint + Prettier on staged files
 - Commit messages: enforced [Conventional Commits](https://www.conventionalcommits.org/) via commitlint
 
+## What's implemented
+
+Beyond the core storefront/checkout/admin loop:
+
+- **Shipping & Tax** (Admin > Shipping & Tax): shipping fee, free-shipping threshold, delivery
+  zones by PIN prefix, and tax rate are all admin-configurable and flow through cart totals,
+  checkout, and the final order — nothing hardcoded.
+- **Inventory** (Admin > Inventory): stock levels with low/out filters, manual stock adjustments,
+  and a full stock-history ledger (every order, cancellation, and manual change is logged).
+- **CMS** (Admin > CMS Pages): About/Shipping/Return/Privacy/Terms/Warranty policy pages and FAQs
+  are DB-backed and admin-editable, seeded with the original copy so nothing regressed.
+- **Analytics**: the admin dashboard has a 14-day sales trend, order-status breakdown, and
+  top-products-by-revenue chart, in addition to the summary stat tiles.
+- **Search**: header search with live suggestions, recent searches, popular products, and a
+  no-results state with category shortcuts.
+- **Full listing filters**: category, sub-category, brand, rating, availability, price, and all
+  five PRD sort orders (including Highest Rated).
+- **Product page**: Buy Now, Share (native share sheet with clipboard fallback), and Quick View
+  from the product grid.
+- **Order lifecycle**: customer-facing cancel, replacement request (admin approve/reject), and a
+  printable invoice (`/orders/[orderNumber]/invoice`, browser print-to-PDF — no PDF dependency).
+- **SEO**: `sitemap.xml`, `robots.txt`, canonical URLs, Open Graph tags, and JSON-LD Product
+  structured data on every product page.
+- **Homepage banners**: admin-managed banners (Admin > Banners) render on the homepage promo
+  section automatically when active ones exist, falling back to a default promo otherwise.
+
 ## Scope Notes
 
-A few PRD items were deliberately trimmed to ship a working, coherent slice rather than a wide
-shallow one — flagged here rather than left silent:
+Deliberately out of scope, flagged rather than left silent:
 
-- **Tax** is wired through the data model (`Order.tax`) but computed as 0; the storefront UI has
-  no tax line today. Add a rate and it flows straight through.
-- **Notifications** (email/SMS/WhatsApp) are not sent; there's no provider configured. The DB
-  models and business events (order placed, shipped, etc.) are all in place to wire one in.
+- **Notifications** (email/SMS/WhatsApp) — explicitly excluded from this pass per instruction. The
+  DB models and business events (order placed, shipped, replacement approved, etc.) are all in
+  place to wire a provider in later.
 - **Guest cart** persists in `localStorage` (unauthenticated shoppers can browse/add-to-cart
   freely); checkout, wishlist, and order history require an account, matching how most stores
   handle guest vs. authenticated state.
-- **Homepage banners**: the admin CRUD and public API (`/api/banners`) are fully built; the
-  homepage promotional section is still the original static component, not yet reading from it.
+- **Review/CMS images** are URL fields, not a file-upload pipeline — no Cloudinary/S3 is wired up,
+  so admins/customers paste an already-hosted image URL rather than uploading a file directly.
+- **"Homepage sections" CMS**: the hero/3D scene and feature sections stay hand-built React, not a
+  drag-and-drop page builder — the PRD's textual content pages (About, policies, FAQ) are the part
+  that's admin-editable.

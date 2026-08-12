@@ -3,6 +3,12 @@ import ShopPageClient from "@/components/product/ShopPageClient";
 import { ProductGridSkeleton } from "@/components/shared/LoadingSkeleton";
 import { getAllProducts, getCategories } from "@/lib/server/products";
 
+export const metadata = {
+  title: "Shop",
+  description: "Browse Skyxis headphones, earbuds, and accessories.",
+  alternates: { canonical: "/products" },
+};
+
 export default async function ProductsPage() {
   const [products, categories] = await Promise.all([getAllProducts(), getCategories()]);
 

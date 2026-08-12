@@ -2,24 +2,38 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import Footer from "@/components/shared/Footer";
-import { getAllPolicies, getPolicyBySlug } from "@/lib/policies";
+import { getAllPages, getPageBySlug } from "@/lib/server/pages";
 
-export function generateStaticParams() {
-  return getAllPolicies().map((policy) => ({ slug: policy.slug }));
+const POLICY_SLUGS = [
+  "shipping",
+  "return",
+  "privacy-policy",
+  "terms-conditions",
+  "battery-replacement",
+  "warranty-information",
+];
+
+export async function generateStaticParams() {
+  const pages = await getAllPages();
+  return pages.filter((p) => POLICY_SLUGS.includes(p.slug)).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata(props: PageProps<"/policies/[slug]">) {
   const { slug } = await props.params;
-  const policy = getPolicyBySlug(slug);
-  if (!policy) return { title: "Not found | Skyxis" };
-  return { title: `${policy.title} | Skyxis` };
+  const page = await getPageBySlug(slug);
+  if (!page) return { title: "Not found | Skyxis" };
+  return {
+    title: page.seoTitle || `${page.title} | Skyxis`,
+    description: page.seoDescription,
+    alternates: { canonical: `/policies/${slug}` },
+  };
 }
 
 export default async function PolicyPage(props: PageProps<"/policies/[slug]">) {
   const { slug } = await props.params;
-  const policy = getPolicyBySlug(slug);
+  const page = await getPageBySlug(slug);
 
-  if (!policy) notFound();
+  if (!page || !POLICY_SLUGS.includes(slug)) notFound();
 
   return (
     <main className="relative w-full text-white pt-40 pb-16 min-h-screen">
@@ -35,9 +49,9 @@ export default async function PolicyPage(props: PageProps<"/policies/[slug]">) {
         </Link>
 
         <div className="bg-white rounded-[2rem] p-6 md:p-12 shadow-sm">
-          <h1 className="text-[#1b5cb8] text-3xl md:text-5xl font-light leading-tight mb-8">{policy.title}</h1>
+          <h1 className="text-[#1b5cb8] text-3xl md:text-5xl font-light leading-tight mb-8">{page.title}</h1>
           <div className="flex flex-col gap-5">
-            {policy.content.map((paragraph, i) => (
+            {page.paragraphs.map((paragraph, i) => (
               <p key={i} className="text-gray-600 font-light leading-relaxed text-base md:text-lg">
                 {paragraph}
               </p>

@@ -7,3 +7,7 @@ export { Order, type OrderDoc, ORDER_STATUSES, PAYMENT_STATUSES } from "./Order"
 export { Review, type ReviewDoc } from "./Review";
 export { Banner, type BannerDoc } from "./Banner";
 export { Contact, type ContactDoc } from "./Contact";
+export { Settings, type SettingsDoc, getSettings } from "./Settings";
+export { StockHistory, type StockHistoryDoc } from "./StockHistory";
+export { Page, type PageDoc } from "./Page";
+export { FaqItem, type FaqItemDoc } from "./FaqItem";

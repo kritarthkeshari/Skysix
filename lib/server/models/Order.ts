@@ -63,6 +63,12 @@ const OrderSchema = new Schema(
       type: [{ status: String, at: { type: Date, default: Date.now } }],
       default: [{ status: "placed" }],
     },
+    replacementStatus: {
+      type: String,
+      enum: ["none", "requested", "approved", "rejected"],
+      default: "none",
+    },
+    replacementReason: { type: String },
   },
   { timestamps: true }
 );

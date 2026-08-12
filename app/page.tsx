@@ -12,13 +12,15 @@ import PromotionalBanner from "@/components/home/PromotionalBanner";
 import BrandStory from "@/components/home/BrandStory";
 import Newsletter from "@/components/home/Newsletter";
 import { getBestSellers, getCategories, getFeaturedProducts, getNewArrivals } from "@/lib/server/products";
+import { getActiveBanners } from "@/lib/server/banners";
 
 export default async function Home() {
-  const [featured, newArrivals, bestSellers, categories] = await Promise.all([
+  const [featured, newArrivals, bestSellers, categories, banners] = await Promise.all([
     getFeaturedProducts(),
     getNewArrivals(),
     getBestSellers(),
     getCategories(),
+    getActiveBanners(),
   ]);
 
   return (
@@ -142,7 +144,7 @@ export default async function Home() {
           products={featured}
         />
 
-        <PromotionalBanner />
+        <PromotionalBanner banners={banners} />
 
         <ProductShowcaseSection
           eyebrow="New Arrivals"
