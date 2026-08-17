@@ -11,7 +11,10 @@ export default function Testimonials({ testimonials }: { testimonials: Testimoni
       <SectionHeading eyebrow="Testimonials" title="What listeners are saying" />
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {testimonials.map((t) => (
-          <div key={t.id} className="bg-white rounded-[2rem] p-8 shadow-sm flex flex-col">
+          <div
+            key={t.id}
+            className="bg-white/60 backdrop-blur-xl border border-white/60 rounded-[2rem] p-8 shadow-sm flex flex-col"
+          >
             <Quote size={24} className="text-blue-100 mb-4" fill="currentColor" strokeWidth={0} aria-hidden="true" />
             <RatingStars rating={t.rating} showCount={false} />
             <h3 className="text-base font-medium text-gray-800 mt-3 mb-1.5">{t.title}</h3>

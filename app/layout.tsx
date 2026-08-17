@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Fraunces } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import { AuthProvider } from "@/components/auth/AuthProvider";
@@ -13,6 +13,12 @@ import { SITE_URL } from "@/lib/site";
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+});
+
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -38,7 +44,7 @@ export default function RootLayout({
     <html lang="en" className="antialiased scroll-smooth" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className={`${inter.variable} font-sans bg-gradient-to-b from-[#6b9eda] via-[#9dbce4] to-[#e6f0fa] min-h-screen bg-fixed text-gray-900 selection:bg-blue-500 selection:text-white overflow-x-hidden pb-16 md:pb-0`}
+        className={`${inter.variable} ${fraunces.variable} font-sans bg-gradient-to-b from-[#6b9eda] via-[#9dbce4] to-[#e6f0fa] min-h-screen bg-fixed text-gray-900 selection:bg-blue-500 selection:text-white overflow-x-hidden pb-16 md:pb-0`}
       >
         <AuthProvider>
           <CartProvider>

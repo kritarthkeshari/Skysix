@@ -16,7 +16,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       gestureOrientation: "vertical",
       smoothWheel: true,
       syncTouch: true,
-      touchMultiplier: 2,
+      touchMultiplier: 1,
     });
 
     lenis.on("scroll", ScrollTrigger.update);

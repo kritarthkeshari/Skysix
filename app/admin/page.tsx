@@ -6,29 +6,32 @@ import SalesTrendChart from "@/components/admin/charts/SalesTrendChart";
 import StatusBreakdownChart from "@/components/admin/charts/StatusBreakdownChart";
 import TopProductsChart from "@/components/admin/charts/TopProductsChart";
 
-const STAT_ICONS = {
-  totalSales: DollarSign,
-  todaySales: DollarSign,
-  totalOrders: ShoppingCart,
-  pendingOrders: Clock,
-  completedOrders: CheckCircle2,
-  cancelledOrders: XCircle,
-  totalCustomers: Users,
-  totalProducts: Package,
-  lowStockProducts: AlertTriangle,
+const STAT_STYLE = {
+  totalSales: { icon: DollarSign, tint: "bg-blue-50 text-[#1b5cb8]" },
+  todaySales: { icon: DollarSign, tint: "bg-blue-50 text-[#1b5cb8]" },
+  totalOrders: { icon: ShoppingCart, tint: "bg-indigo-50 text-indigo-600" },
+  pendingOrders: { icon: Clock, tint: "bg-amber-50 text-amber-600" },
+  completedOrders: { icon: CheckCircle2, tint: "bg-emerald-50 text-emerald-600" },
+  cancelledOrders: { icon: XCircle, tint: "bg-red-50 text-red-600" },
+  totalCustomers: { icon: Users, tint: "bg-purple-50 text-purple-600" },
+  totalProducts: { icon: Package, tint: "bg-indigo-50 text-indigo-600" },
+  lowStockProducts: { icon: AlertTriangle, tint: "bg-amber-50 text-amber-600" },
 } as const;
 
 export default async function AdminDashboardPage() {
   const stats = await getDashboardStats();
 
-  const cards: { key: keyof typeof STAT_ICONS; label: string; value: string }[] = [
+  const primaryCards: { key: keyof typeof STAT_STYLE; label: string; value: string }[] = [
     { key: "totalSales", label: "Total Sales", value: formatPrice(stats.totalSales) },
     { key: "todaySales", label: "Today's Sales", value: formatPrice(stats.todaySales) },
     { key: "totalOrders", label: "Total Orders", value: String(stats.totalOrders) },
+    { key: "totalCustomers", label: "Total Customers", value: String(stats.totalCustomers) },
+  ];
+
+  const secondaryCards: { key: keyof typeof STAT_STYLE; label: string; value: string }[] = [
     { key: "pendingOrders", label: "Pending Orders", value: String(stats.pendingOrders) },
     { key: "completedOrders", label: "Completed Orders", value: String(stats.completedOrders) },
     { key: "cancelledOrders", label: "Cancelled Orders", value: String(stats.cancelledOrders) },
-    { key: "totalCustomers", label: "Total Customers", value: String(stats.totalCustomers) },
     { key: "totalProducts", label: "Total Products", value: String(stats.totalProducts) },
     { key: "lowStockProducts", label: "Low Stock Products", value: String(stats.lowStockProducts) },
   ];
@@ -37,16 +40,33 @@ export default async function AdminDashboardPage() {
     <div>
       <h1 className="text-2xl font-medium text-gray-800 mb-6">Dashboard</h1>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-8">
-        {cards.map(({ key, label, value }) => {
-          const Icon = STAT_ICONS[key];
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+        {primaryCards.map(({ key, label, value }) => {
+          const { icon: Icon, tint } = STAT_STYLE[key];
           return (
             <div key={key} className="bg-white rounded-2xl p-5 shadow-sm">
-              <div className="flex items-center gap-2 text-gray-400 text-xs font-medium mb-2">
-                <Icon size={14} strokeWidth={1.75} />
-                {label}
+              <div className={`w-9 h-9 rounded-full flex items-center justify-center mb-3 ${tint}`}>
+                <Icon size={16} strokeWidth={1.75} />
               </div>
               <p className="text-xl md:text-2xl font-semibold text-gray-800">{value}</p>
+              <p className="text-gray-400 text-xs font-medium mt-1">{label}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-8">
+        {secondaryCards.map(({ key, label, value }) => {
+          const { icon: Icon, tint } = STAT_STYLE[key];
+          return (
+            <div key={key} className="bg-white rounded-2xl p-4 shadow-sm flex items-center gap-3">
+              <div className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center ${tint}`}>
+                <Icon size={14} strokeWidth={1.75} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-base font-semibold text-gray-800 truncate">{value}</p>
+                <p className="text-gray-400 text-[11px] font-medium truncate">{label}</p>
+              </div>
             </div>
           );
         })}

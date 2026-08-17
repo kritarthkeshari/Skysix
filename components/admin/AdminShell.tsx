@@ -73,7 +73,7 @@ export default function AdminShell({ adminName, children }: { adminName: string;
             <X size={20} />
           </button>
         </div>
-        <nav className="flex-1 overflow-y-auto px-3 flex flex-col gap-1">
+        <nav className="flex-1 overflow-y-auto scrollbar-hide px-3 flex flex-col gap-1">
           {NAV_ITEMS.map(({ href, label, icon: Icon, exact }) => {
             const active = exact ? pathname === href : pathname.startsWith(href);
             return (
@@ -116,7 +116,7 @@ export default function AdminShell({ adminName, children }: { adminName: string;
 
       {/* Main content */}
       <div className="flex-1 min-w-0">
-        <header className="lg:hidden flex items-center justify-between px-4 py-4 bg-white border-b border-gray-100 sticky top-0 z-20">
+        <header className="lg:hidden flex items-center justify-between px-4 py-4 bg-white border-b border-gray-100">
           <button type="button" onClick={() => setMobileOpen(true)} aria-label="Open menu" className="text-gray-500">
             <Menu size={22} />
           </button>

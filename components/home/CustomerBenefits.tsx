@@ -23,7 +23,10 @@ export default function CustomerBenefits() {
     <div className="w-full max-w-7xl mx-auto px-4 md:px-12 py-16 md:py-24 relative z-20">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         {BENEFITS.map(({ icon: Icon, title, description }) => (
-          <div key={title} className="bg-white rounded-[2rem] p-8 md:p-10 shadow-sm">
+          <div
+            key={title}
+            className="bg-white/60 backdrop-blur-xl border border-white/60 rounded-[2rem] p-8 md:p-10 shadow-sm"
+          >
             <div className="w-12 h-12 rounded-full bg-blue-50 text-[#3b82f6] flex items-center justify-center mb-6">
               <Icon size={22} strokeWidth={1.75} />
             </div>

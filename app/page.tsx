@@ -54,7 +54,7 @@ export default async function Home() {
 
         {/* Hero CTA */}
         <div className="w-full flex flex-col items-center justify-center text-center px-4 py-16 md:py-24 relative z-20">
-          <h1 className="text-white text-4xl sm:text-5xl md:text-6xl font-light leading-tight max-w-3xl">
+          <h1 className="font-serif text-white text-4xl sm:text-5xl md:text-6xl font-light leading-tight max-w-3xl">
             {heroTitleLines.map((line, i) => (
               <span key={i}>
                 {line}
@@ -185,7 +185,7 @@ export default async function Home() {
 
         {/* Silence Your World */}
         <div className="w-full flex items-center justify-center py-24 md:py-48 px-4 relative z-20">
-          <h2 className="text-white text-5xl sm:text-6xl md:text-[8rem] lg:text-[10rem] font-light tracking-tight text-center">
+          <h2 className="font-serif text-[#1b5cb8] text-5xl sm:text-6xl md:text-[8rem] lg:text-[10rem] font-light tracking-tight text-center">
             Silence your world.
           </h2>
         </div>

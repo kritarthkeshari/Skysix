@@ -2,10 +2,21 @@
 
 @theme {
   --font-sans: var(--font-inter);
+  --font-serif: var(--font-fraunces);
 }
 
-html, body {
+html,
+body {
   overscroll-behavior: none;
+}
+
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }
 
 ::selection {

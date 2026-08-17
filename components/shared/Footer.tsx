@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="w-full relative z-20 text-white mt-16 md:mt-32">
+    <footer className="w-full relative z-20 text-white mt-16 md:mt-32 bg-[#0d1b2e] rounded-t-[3rem]">
       <div className="max-w-7xl mx-auto px-4 md:px-12 py-8 md:py-16">
         {/* Top Grid */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16 md:mb-24">
