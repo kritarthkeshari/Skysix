@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { Check, X, Trash2 } from "lucide-react";
 import { apiFetch } from "@/lib/api/client";
+import { useConfirm } from "@/components/admin/ConfirmProvider";
+import Pagination from "@/components/admin/Pagination";
 
 interface AdminReview {
   id: string;
@@ -16,23 +18,33 @@ interface AdminReview {
 }
 
 const FILTERS = ["pending", "approved", "rejected", ""];
+const PAGE_SIZE = 20;
 
 export default function AdminReviewsPage() {
   const [reviews, setReviews] = useState<AdminReview[]>([]);
   const [filter, setFilter] = useState("pending");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const confirm = useConfirm();
 
   async function load() {
-    const params = new URLSearchParams({ pageSize: "50" });
+    const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
     if (filter) params.set("status", filter);
-    const data = await apiFetch<{ reviews: AdminReview[] }>(`/api/admin/reviews?${params.toString()}`);
+    const data = await apiFetch<{ reviews: AdminReview[]; total: number }>(`/api/admin/reviews?${params.toString()}`);
     setReviews(data.reviews);
+    setTotal(data.total);
   }
 
   useEffect(() => {
-    /* eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch keyed by filter */
+    /* eslint-disable-next-line react-hooks/set-state-in-effect -- resetting page on filter change */
+    setPage(1);
+  }, [filter]);
+
+  useEffect(() => {
+    /* eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch keyed by filter/page */
     load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter]);
+  }, [filter, page]);
 
   async function moderate(id: string, status: "approved" | "rejected") {
     await apiFetch(`/api/admin/reviews/${id}`, { method: "PATCH", body: JSON.stringify({ status }) });
@@ -40,7 +52,10 @@ export default function AdminReviewsPage() {
   }
 
   async function remove(id: string) {
-    if (!confirm("Delete this review?")) return;
+    if (
+      !(await confirm({ title: "Delete review", message: "Delete this review? This can't be undone.", danger: true }))
+    )
+      return;
     await apiFetch(`/api/admin/reviews/${id}`, { method: "DELETE" });
     load();
   }
@@ -118,6 +133,8 @@ export default function AdminReviewsPage() {
         ))}
         {reviews.length === 0 && <p className="text-gray-400 text-sm text-center py-8">No reviews found.</p>}
       </div>
+
+      <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
     </div>
   );
 }

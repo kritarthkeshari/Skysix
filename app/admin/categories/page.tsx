@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Search } from "lucide-react";
 import { apiFetch, ApiRequestError } from "@/lib/api/client";
+import { useConfirm } from "@/components/admin/ConfirmProvider";
+import Modal from "@/components/admin/Modal";
 
 interface Category {
   id: string;
@@ -44,6 +46,8 @@ export default function AdminCategoriesPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const confirm = useConfirm();
 
   async function load() {
     const data = await apiFetch<{ categories: Category[] }>("/api/categories?admin=true");
@@ -87,13 +91,41 @@ export default function AdminCategoriesPage() {
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Delete this category? Sub-categories under it will need reassigning.")) return;
+    if (
+      !(await confirm({
+        title: "Delete category",
+        message: "Delete this category? Sub-categories under it will need reassigning.",
+        danger: true,
+      }))
+    )
+      return;
     await apiFetch(`/api/categories/${id}`, { method: "DELETE" });
     load();
   }
 
   const tree = sortTree(categories);
   const parentOptions = categories.filter((c) => c.id !== editingId);
+
+  const term = search.trim().toLowerCase();
+  const visibleTree = term
+    ? (() => {
+        const byId = new Map(categories.map((c) => [c.id, c]));
+        const matches = new Set(
+          categories
+            .filter((c) => c.name.toLowerCase().includes(term) || c.slug.toLowerCase().includes(term))
+            .map((c) => c.id)
+        );
+        const visible = new Set(matches);
+        for (const id of matches) {
+          let current = byId.get(id);
+          while (current?.parent) {
+            visible.add(current.parent);
+            current = byId.get(current.parent);
+          }
+        }
+        return tree.filter((c) => visible.has(c.id));
+      })()
+    : tree;
 
   return (
     <div>
@@ -114,60 +146,73 @@ export default function AdminCategoriesPage() {
       </div>
 
       {showForm && (
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white rounded-2xl p-6 shadow-sm mb-6 grid grid-cols-1 md:grid-cols-5 gap-4 items-end"
+        <Modal
+          title={editingId ? "Edit Category" : "Add Category"}
+          onClose={() => setShowForm(false)}
+          maxWidth="max-w-lg"
         >
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            Name
-            <input
-              required
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className={inputClass}
-            />
-          </label>
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            Slug
-            <input
-              required
-              value={form.slug}
-              onChange={(e) => setForm({ ...form, slug: e.target.value })}
-              className={inputClass}
-            />
-          </label>
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            Parent Category
-            <select
-              value={form.parent}
-              onChange={(e) => setForm({ ...form, parent: e.target.value })}
-              className={inputClass}
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Name
+              <input
+                required
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className={inputClass}
+              />
+            </label>
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Slug
+              <input
+                required
+                value={form.slug}
+                onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                className={inputClass}
+              />
+            </label>
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Parent Category
+              <select
+                value={form.parent}
+                onChange={(e) => setForm({ ...form, parent: e.target.value })}
+                className={inputClass}
+              >
+                <option value="">None (top-level)</option>
+                {parentOptions.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Image URL
+              <input
+                value={form.image}
+                onChange={(e) => setForm({ ...form, image: e.target.value })}
+                className={inputClass}
+              />
+            </label>
+            {error && <p className="text-red-500 text-sm">{error}</p>}
+            <button
+              type="submit"
+              className="self-start bg-[#1b5cb8] hover:bg-[#3b82f6] text-white font-medium px-6 py-2.5 rounded-full transition-colors"
             >
-              <option value="">None (top-level)</option>
-              {parentOptions.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            Image URL
-            <input
-              value={form.image}
-              onChange={(e) => setForm({ ...form, image: e.target.value })}
-              className={inputClass}
-            />
-          </label>
-          <button
-            type="submit"
-            className="bg-[#1b5cb8] hover:bg-[#3b82f6] text-white font-medium px-6 py-2.5 rounded-full transition-colors"
-          >
-            {editingId ? "Update" : "Create"}
-          </button>
-          {error && <p className="text-red-500 text-sm md:col-span-5">{error}</p>}
-        </form>
+              {editingId ? "Update" : "Create"}
+            </button>
+          </form>
+        </Modal>
       )}
+
+      <div className="relative mb-4 max-w-sm">
+        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by name or slug"
+          className="w-full bg-white border border-gray-100 rounded-full pl-10 pr-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30"
+        />
+      </div>
 
       <div className="bg-white rounded-2xl shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
@@ -180,7 +225,7 @@ export default function AdminCategoriesPage() {
             </tr>
           </thead>
           <tbody>
-            {tree.map((cat) => (
+            {visibleTree.map((cat) => (
               <tr key={cat.id} className="border-t border-gray-50 hover:bg-gray-50">
                 <td
                   className="px-6 py-3 font-medium text-gray-800"
@@ -219,10 +264,10 @@ export default function AdminCategoriesPage() {
                 </td>
               </tr>
             ))}
-            {categories.length === 0 && (
+            {visibleTree.length === 0 && (
               <tr>
                 <td colSpan={4} className="px-6 py-8 text-center text-gray-400">
-                  No categories yet.
+                  {categories.length === 0 ? "No categories yet." : "No categories match your search."}
                 </td>
               </tr>
             )}

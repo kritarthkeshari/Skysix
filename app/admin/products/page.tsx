@@ -5,6 +5,10 @@ import Link from "next/link";
 import { Plus, Pencil, Trash2, Search } from "lucide-react";
 import { apiFetch } from "@/lib/api/client";
 import { formatPrice } from "@/lib/format";
+import { useConfirm } from "@/components/admin/ConfirmProvider";
+import Pagination from "@/components/admin/Pagination";
+
+const PAGE_SIZE = 20;
 
 interface AdminProduct {
   slug: string;
@@ -20,26 +24,46 @@ export default function AdminProductsPage() {
   const [products, setProducts] = useState<AdminProduct[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const confirm = useConfirm();
 
-  async function load() {
+  async function load(pageToLoad: number) {
     setLoading(true);
-    const data = await apiFetch<{ products: AdminProduct[] }>(
-      `/api/products?admin=true&search=${encodeURIComponent(search)}&pageSize=50`
+    const data = await apiFetch<{ products: AdminProduct[]; total: number }>(
+      `/api/products?admin=true&search=${encodeURIComponent(search)}&page=${pageToLoad}&pageSize=${PAGE_SIZE}`
     );
     setProducts(data.products);
+    setTotal(data.total);
     setLoading(false);
   }
 
   useEffect(() => {
     /* eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch keyed by search */
-    load();
+    setPage(1);
+
+    load(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
+  useEffect(() => {
+    if (page === 1) return; // already loaded by the search effect
+    /* eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch keyed by page */
+    load(page);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page]);
+
   async function handleDelete(slug: string) {
-    if (!confirm(`Delete product "${slug}"? This can't be undone.`)) return;
+    if (
+      !(await confirm({
+        title: "Delete product",
+        message: `Delete product "${slug}"? This can't be undone.`,
+        danger: true,
+      }))
+    )
+      return;
     await apiFetch(`/api/products/${slug}`, { method: "DELETE" });
-    load();
+    load(page);
   }
 
   return (
@@ -124,6 +148,8 @@ export default function AdminProductsPage() {
           </tbody>
         </table>
       </div>
+
+      <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
     </div>
   );
 }

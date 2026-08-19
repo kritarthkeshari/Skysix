@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiRequestError } from "@/lib/api/client";
@@ -100,7 +101,10 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-2xl p-6 md:p-8 shadow-sm flex flex-col gap-5 max-w-3xl">
+    <form
+      onSubmit={handleSubmit}
+      className="bg-white rounded-2xl p-6 md:p-8 shadow-sm flex flex-col gap-5 max-w-3xl mx-auto"
+    >
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <label className="flex flex-col text-sm font-medium text-gray-700">
           Product Name
@@ -358,13 +362,21 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
 
       {error && <p className="text-red-500 text-sm">{error}</p>}
 
-      <button
-        type="submit"
-        disabled={submitting}
-        className="self-start bg-[#1b5cb8] hover:bg-[#3b82f6] disabled:opacity-60 text-white font-medium px-8 py-3 rounded-full transition-colors"
-      >
-        {submitting ? "Saving..." : mode === "create" ? "Create Product" : "Save Changes"}
-      </button>
+      <div className="flex items-center gap-3">
+        <button
+          type="submit"
+          disabled={submitting}
+          className="bg-[#1b5cb8] hover:bg-[#3b82f6] disabled:opacity-60 text-white font-medium px-8 py-3 rounded-full transition-colors"
+        >
+          {submitting ? "Saving..." : mode === "create" ? "Create Product" : "Save Changes"}
+        </button>
+        <Link
+          href="/admin/products"
+          className="text-gray-500 hover:text-gray-700 font-medium px-8 py-3 rounded-full transition-colors"
+        >
+          Cancel
+        </Link>
+      </div>
     </form>
   );
 }

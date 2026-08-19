@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Search, Trash2 } from "lucide-react";
 import { apiFetch, ApiRequestError } from "@/lib/api/client";
 import { formatPrice } from "@/lib/format";
+import { useConfirm } from "@/components/admin/ConfirmProvider";
+import Modal from "@/components/admin/Modal";
+import Pagination from "@/components/admin/Pagination";
 
 interface Coupon {
   id: string;
@@ -39,21 +42,43 @@ const EMPTY = {
   customerUsageLimit: 1,
 };
 
+const PAGE_SIZE = 20;
+
 export default function AdminCouponsPage() {
   const [coupons, setCoupons] = useState<Coupon[]>([]);
   const [products, setProducts] = useState<{ slug: string; name: string }[]>([]);
   const [form, setForm] = useState(EMPTY);
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const confirm = useConfirm();
 
-  async function load() {
-    const data = await apiFetch<{ coupons: Coupon[] }>("/api/coupons");
+  async function load(pageToLoad = page) {
+    const data = await apiFetch<{ coupons: Coupon[]; total: number }>(
+      `/api/coupons?search=${encodeURIComponent(search)}&page=${pageToLoad}&pageSize=${PAGE_SIZE}`
+    );
     setCoupons(data.coupons);
+    setTotal(data.total);
   }
 
   useEffect(() => {
-    /* eslint-disable-next-line react-hooks/set-state-in-effect -- initial data fetch on mount */
-    load();
+    /* eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch keyed by search */
+    setPage(1);
+
+    load(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
+
+  useEffect(() => {
+    if (page === 1) return; // already loaded by the search effect
+    /* eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch keyed by page */
+    load(page);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page]);
+
+  useEffect(() => {
     apiFetch<{ products: { slug: string; name: string }[] }>("/api/products?admin=true&pageSize=200").then((data) =>
       setProducts(data.products.map((p) => ({ slug: p.slug, name: p.name })))
     );
@@ -81,8 +106,15 @@ export default function AdminCouponsPage() {
     load();
   }
 
-  async function handleDelete(id: string) {
-    if (!confirm("Delete this coupon?")) return;
+  async function handleDelete(id: string, code: string) {
+    if (
+      !(await confirm({
+        title: "Delete coupon",
+        message: `Delete coupon "${code}"? This can't be undone.`,
+        danger: true,
+      }))
+    )
+      return;
     await apiFetch(`/api/coupons/${id}`, { method: "DELETE" });
     load();
   }
@@ -102,164 +134,173 @@ export default function AdminCouponsPage() {
       </div>
 
       {showForm && (
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white rounded-2xl p-6 shadow-sm mb-6 grid grid-cols-1 md:grid-cols-4 gap-4"
-        >
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            Code
-            <input
-              required
-              value={form.code}
-              onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
-              className={inputClass}
-            />
-          </label>
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            Discount Type
-            <select
-              value={form.discountType}
-              onChange={(e) => setForm({ ...form, discountType: e.target.value as "percentage" | "fixed" })}
-              className={inputClass}
-            >
-              <option value="percentage">Percentage</option>
-              <option value="fixed">Fixed Amount</option>
-            </select>
-          </label>
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            Discount Value
-            <input
-              required
-              type="number"
-              min={0}
-              value={form.discountValue}
-              onChange={(e) => setForm({ ...form, discountValue: Number(e.target.value) })}
-              className={inputClass}
-            />
-          </label>
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            Applies To
-            <select
-              value={form.scopeType}
-              onChange={(e) =>
-                setForm({ ...form, scopeType: e.target.value as "all" | "category" | "product", scopeValue: "" })
-              }
-              className={inputClass}
-            >
-              <option value="all">Whole Order</option>
-              <option value="category">Specific Category</option>
-              <option value="product">Specific Product</option>
-            </select>
-          </label>
-
-          {form.scopeType === "category" && (
+        <Modal title="Add Coupon" onClose={() => setShowForm(false)} maxWidth="max-w-2xl">
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label className="flex flex-col text-sm font-medium text-gray-700">
-              Category
-              <select
+              Code
+              <input
                 required
-                value={form.scopeValue}
-                onChange={(e) => setForm({ ...form, scopeValue: e.target.value })}
+                value={form.code}
+                onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
+                className={inputClass}
+              />
+            </label>
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Discount Type
+              <select
+                value={form.discountType}
+                onChange={(e) => setForm({ ...form, discountType: e.target.value as "percentage" | "fixed" })}
                 className={inputClass}
               >
-                <option value="">Select a category</option>
-                {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
+                <option value="percentage">Percentage</option>
+                <option value="fixed">Fixed Amount</option>
               </select>
             </label>
-          )}
-          {form.scopeType === "product" && (
             <label className="flex flex-col text-sm font-medium text-gray-700">
-              Product
-              <select
+              Discount Value
+              <input
                 required
-                value={form.scopeValue}
-                onChange={(e) => setForm({ ...form, scopeValue: e.target.value })}
+                type="number"
+                min={0}
+                value={form.discountValue}
+                onChange={(e) => setForm({ ...form, discountValue: Number(e.target.value) })}
+                className={inputClass}
+              />
+            </label>
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Applies To
+              <select
+                value={form.scopeType}
+                onChange={(e) =>
+                  setForm({ ...form, scopeType: e.target.value as "all" | "category" | "product", scopeValue: "" })
+                }
                 className={inputClass}
               >
-                <option value="">Select a product</option>
-                {products.map((p) => (
-                  <option key={p.slug} value={p.slug}>
-                    {p.name}
-                  </option>
-                ))}
+                <option value="all">Whole Order</option>
+                <option value="category">Specific Category</option>
+                <option value="product">Specific Product</option>
               </select>
             </label>
-          )}
 
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            Min Order Amount
-            <input
-              type="number"
-              min={0}
-              value={form.minOrderAmount}
-              onChange={(e) => setForm({ ...form, minOrderAmount: Number(e.target.value) })}
-              className={inputClass}
-            />
-          </label>
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            Max Discount (for %)
-            <input
-              type="number"
-              min={0}
-              value={form.maxDiscount ?? ""}
-              onChange={(e) => setForm({ ...form, maxDiscount: e.target.value ? Number(e.target.value) : undefined })}
-              className={inputClass}
-            />
-          </label>
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            Start Date
-            <input
-              required
-              type="date"
-              value={form.startDate}
-              onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-              className={inputClass}
-            />
-          </label>
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            Expiry Date
-            <input
-              required
-              type="date"
-              value={form.expiryDate}
-              onChange={(e) => setForm({ ...form, expiryDate: e.target.value })}
-              className={inputClass}
-            />
-          </label>
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            Usage Limit (total)
-            <input
-              type="number"
-              min={1}
-              value={form.usageLimit ?? ""}
-              onChange={(e) => setForm({ ...form, usageLimit: e.target.value ? Number(e.target.value) : undefined })}
-              className={inputClass}
-            />
-          </label>
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            Per-Customer Limit
-            <input
-              type="number"
-              min={1}
-              value={form.customerUsageLimit}
-              onChange={(e) => setForm({ ...form, customerUsageLimit: Number(e.target.value) })}
-              className={inputClass}
-            />
-          </label>
-          <div className="md:col-span-4 flex items-center gap-3">
-            <button
-              type="submit"
-              className="bg-[#1b5cb8] hover:bg-[#3b82f6] text-white font-medium px-6 py-2.5 rounded-full transition-colors"
-            >
-              Create Coupon
-            </button>
-            {error && <p className="text-red-500 text-sm">{error}</p>}
-          </div>
-        </form>
+            {form.scopeType === "category" && (
+              <label className="flex flex-col text-sm font-medium text-gray-700">
+                Category
+                <select
+                  required
+                  value={form.scopeValue}
+                  onChange={(e) => setForm({ ...form, scopeValue: e.target.value })}
+                  className={inputClass}
+                >
+                  <option value="">Select a category</option>
+                  {CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {form.scopeType === "product" && (
+              <label className="flex flex-col text-sm font-medium text-gray-700">
+                Product
+                <select
+                  required
+                  value={form.scopeValue}
+                  onChange={(e) => setForm({ ...form, scopeValue: e.target.value })}
+                  className={inputClass}
+                >
+                  <option value="">Select a product</option>
+                  {products.map((p) => (
+                    <option key={p.slug} value={p.slug}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Min Order Amount
+              <input
+                type="number"
+                min={0}
+                value={form.minOrderAmount}
+                onChange={(e) => setForm({ ...form, minOrderAmount: Number(e.target.value) })}
+                className={inputClass}
+              />
+            </label>
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Max Discount (for %)
+              <input
+                type="number"
+                min={0}
+                value={form.maxDiscount ?? ""}
+                onChange={(e) => setForm({ ...form, maxDiscount: e.target.value ? Number(e.target.value) : undefined })}
+                className={inputClass}
+              />
+            </label>
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Start Date
+              <input
+                required
+                type="date"
+                value={form.startDate}
+                onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+                className={inputClass}
+              />
+            </label>
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Expiry Date
+              <input
+                required
+                type="date"
+                value={form.expiryDate}
+                onChange={(e) => setForm({ ...form, expiryDate: e.target.value })}
+                className={inputClass}
+              />
+            </label>
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Usage Limit (total)
+              <input
+                type="number"
+                min={1}
+                value={form.usageLimit ?? ""}
+                onChange={(e) => setForm({ ...form, usageLimit: e.target.value ? Number(e.target.value) : undefined })}
+                className={inputClass}
+              />
+            </label>
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Per-Customer Limit
+              <input
+                type="number"
+                min={1}
+                value={form.customerUsageLimit}
+                onChange={(e) => setForm({ ...form, customerUsageLimit: Number(e.target.value) })}
+                className={inputClass}
+              />
+            </label>
+            <div className="md:col-span-2 flex items-center gap-3">
+              <button
+                type="submit"
+                className="bg-[#1b5cb8] hover:bg-[#3b82f6] text-white font-medium px-6 py-2.5 rounded-full transition-colors"
+              >
+                Create Coupon
+              </button>
+              {error && <p className="text-red-500 text-sm">{error}</p>}
+            </div>
+          </form>
+        </Modal>
       )}
+
+      <div className="relative mb-4 max-w-sm">
+        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by coupon code"
+          className="w-full bg-white border border-gray-100 rounded-full pl-10 pr-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30"
+        />
+      </div>
 
       <div className="bg-white rounded-2xl shadow-sm overflow-x-auto">
         <table className="w-full text-sm">
@@ -306,7 +347,7 @@ export default function AdminCouponsPage() {
                 <td className="px-6 py-3 text-right">
                   <button
                     type="button"
-                    onClick={() => handleDelete(c.id)}
+                    onClick={() => handleDelete(c.id, c.code)}
                     aria-label={`Delete ${c.code}`}
                     className="text-gray-400 hover:text-red-500"
                   >
@@ -325,6 +366,7 @@ export default function AdminCouponsPage() {
           </tbody>
         </table>
       </div>
+      <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
     </div>
   );
 }

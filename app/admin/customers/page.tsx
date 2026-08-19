@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api/client";
 import { formatPrice } from "@/lib/format";
+import Pagination from "@/components/admin/Pagination";
+
+const PAGE_SIZE = 20;
 
 interface Customer {
   id: string;
@@ -19,12 +22,22 @@ interface Customer {
 export default function AdminCustomersPage() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
 
   useEffect(() => {
-    apiFetch<{ customers: Customer[] }>(`/api/admin/customers?search=${encodeURIComponent(search)}&pageSize=50`).then(
-      (data) => setCustomers(data.customers)
-    );
+    /* eslint-disable-next-line react-hooks/set-state-in-effect -- reset to page 1 on search change */
+    setPage(1);
   }, [search]);
+
+  useEffect(() => {
+    apiFetch<{ customers: Customer[]; total: number }>(
+      `/api/admin/customers?search=${encodeURIComponent(search)}&page=${page}&pageSize=${PAGE_SIZE}`
+    ).then((data) => {
+      setCustomers(data.customers);
+      setTotal(data.total);
+    });
+  }, [page, search]);
 
   return (
     <div>
@@ -80,6 +93,7 @@ export default function AdminCustomersPage() {
           </tbody>
         </table>
       </div>
+      <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
     </div>
   );
 }

@@ -23,6 +23,7 @@ import {
   Home,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api/client";
+import ConfirmProvider from "@/components/admin/ConfirmProvider";
 
 const NAV_ITEMS = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -123,7 +124,9 @@ export default function AdminShell({ adminName, children }: { adminName: string;
           <span className="text-[#2b5ba3] font-bold tracking-widest">SKYXIS ADMIN</span>
           <span className="w-6" />
         </header>
-        <main className="p-4 md:p-8 max-w-7xl mx-auto">{children}</main>
+        <main className="p-4 md:p-8 max-w-7xl mx-auto">
+          <ConfirmProvider>{children}</ConfirmProvider>
+        </main>
       </div>
     </div>
   );

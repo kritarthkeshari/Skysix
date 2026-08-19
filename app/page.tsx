@@ -43,7 +43,7 @@ export default async function Home() {
   const statementLines = content.statementText.split("\n");
 
   return (
-    <main className="relative w-full text-white selection:bg-blue-500 selection:text-white pb-32">
+    <main className="relative w-full text-white selection:bg-blue-500 selection:text-white">
       {/* Fixed Background 3D Canvas */}
       <Scene />
 

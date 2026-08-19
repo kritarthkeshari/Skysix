@@ -3,7 +3,10 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="w-full relative z-20 text-white mt-16 md:mt-32 bg-[#0d1b2e] rounded-t-[3rem]">
+    <footer
+      id="site-footer"
+      className="w-full relative z-20 text-gray-800 mt-16 md:mt-32 bg-white/40 backdrop-blur-2xl border-t border-x border-white/60 rounded-t-[3rem]"
+    >
       <div className="max-w-7xl mx-auto px-4 md:px-12 py-8 md:py-16">
         {/* Top Grid */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16 md:mb-24">
@@ -97,11 +100,11 @@ export default function Footer() {
         </div>
 
         {/* Divider */}
-        <div className="w-full h-px bg-white/20 mb-8" />
+        <div className="w-full h-px bg-gray-900/10 mb-8" />
 
         {/* Massive Logo */}
         <div className="w-full flex justify-center mb-8 overflow-hidden">
-          <h1 className="text-6xl sm:text-[6rem] md:text-[12rem] lg:text-[18rem] font-bold leading-none tracking-tighter text-white">
+          <h1 className="text-6xl sm:text-[6rem] md:text-[12rem] lg:text-[18rem] font-bold leading-none tracking-tighter text-[#2b5ba3]/20">
             SKYXIS
           </h1>
         </div>

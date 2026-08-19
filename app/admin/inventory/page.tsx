@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, History } from "lucide-react";
+import { AlertTriangle, History, Search } from "lucide-react";
 import { apiFetch } from "@/lib/api/client";
+import Modal from "@/components/admin/Modal";
+import Pagination from "@/components/admin/Pagination";
 
 interface InventoryProduct {
   slug: string;
@@ -27,27 +29,45 @@ const FILTERS = [
   { key: "out", label: "Out of Stock" },
 ];
 
+const PAGE_SIZE = 20;
+
 export default function AdminInventoryPage() {
   const [products, setProducts] = useState<InventoryProduct[]>([]);
   const [filter, setFilter] = useState("");
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
   const [historyFor, setHistoryFor] = useState<string | null>(null);
   const [history, setHistory] = useState<StockHistoryRow[]>([]);
   const [adjusting, setAdjusting] = useState<string | null>(null);
   const [adjustAmount, setAdjustAmount] = useState("");
   const [adjustNote, setAdjustNote] = useState("");
 
-  async function load() {
-    const data = await apiFetch<{ products: InventoryProduct[] }>(
-      `/api/admin/inventory${filter ? `?filter=${filter}` : ""}`
+  async function load(pageToLoad: number) {
+    const params = new URLSearchParams({ page: String(pageToLoad), pageSize: String(PAGE_SIZE) });
+    if (filter) params.set("filter", filter);
+    if (search) params.set("search", search);
+    const data = await apiFetch<{ products: InventoryProduct[]; total: number }>(
+      `/api/admin/inventory?${params.toString()}`
     );
     setProducts(data.products);
+    setTotal(data.total);
   }
 
   useEffect(() => {
-    /* eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch keyed by filter */
-    load();
+    /* eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch keyed by filter/search */
+    setPage(1);
+
+    load(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter]);
+  }, [filter, search]);
+
+  useEffect(() => {
+    if (page === 1) return; // already loaded by the filter/search effect
+    /* eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch keyed by page */
+    load(page);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page]);
 
   async function openHistory(slug: string) {
     setHistoryFor(slug);
@@ -67,7 +87,7 @@ export default function AdminInventoryPage() {
     setAdjusting(null);
     setAdjustAmount("");
     setAdjustNote("");
-    load();
+    load(page);
     if (historyFor === slug) openHistory(slug);
   }
 
@@ -86,6 +106,16 @@ export default function AdminInventoryPage() {
             {f.label}
           </button>
         ))}
+      </div>
+
+      <div className="relative mb-4 max-w-sm">
+        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by name or SKU"
+          className="w-full bg-white border border-gray-100 rounded-full pl-10 pr-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30"
+        />
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm overflow-x-auto">
@@ -178,18 +208,10 @@ export default function AdminInventoryPage() {
         </table>
       </div>
 
+      <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
+
       {historyFor && (
-        <div className="mt-6 bg-white rounded-2xl shadow-sm p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-medium text-gray-800">Stock History — {historyFor}</h2>
-            <button
-              type="button"
-              onClick={() => setHistoryFor(null)}
-              className="text-sm text-gray-500 hover:text-gray-700"
-            >
-              Close
-            </button>
-          </div>
+        <Modal title={`Stock History — ${historyFor}`} onClose={() => setHistoryFor(null)} maxWidth="max-w-lg">
           <div className="flex flex-col gap-2">
             {history.map((h) => (
               <div key={h.id} className="flex items-center justify-between text-sm border-b border-gray-50 pb-2">
@@ -206,7 +228,7 @@ export default function AdminInventoryPage() {
             ))}
             {history.length === 0 && <p className="text-gray-400 text-sm">No stock movements yet.</p>}
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

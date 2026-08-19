@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Search } from "lucide-react";
 import { apiFetch, ApiRequestError } from "@/lib/api/client";
+import { useConfirm } from "@/components/admin/ConfirmProvider";
+import Modal from "@/components/admin/Modal";
+import Pagination from "@/components/admin/Pagination";
 
 interface Banner {
   id: string;
@@ -19,21 +22,44 @@ const inputClass =
 
 const EMPTY = { image: "", title: "", subtitle: "", ctaText: "", ctaUrl: "" };
 
+const PAGE_SIZE = 12;
+
 export default function AdminBannersPage() {
   const [banners, setBanners] = useState<Banner[]>([]);
   const [form, setForm] = useState(EMPTY);
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const confirm = useConfirm();
 
-  async function load() {
-    const data = await apiFetch<{ banners: Banner[] }>("/api/banners?admin=true");
+  async function load(pageToLoad = page) {
+    const params = new URLSearchParams({
+      admin: "true",
+      search,
+      page: String(pageToLoad),
+      pageSize: String(PAGE_SIZE),
+    });
+    const data = await apiFetch<{ banners: Banner[]; total: number }>(`/api/banners?${params}`);
     setBanners(data.banners);
+    setTotal(data.total);
   }
 
   useEffect(() => {
-    /* eslint-disable-next-line react-hooks/set-state-in-effect -- initial data fetch on mount */
-    load();
-  }, []);
+    /* eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch keyed by search */
+    setPage(1);
+
+    load(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
+
+  useEffect(() => {
+    if (page === 1) return; // already loaded by the search effect
+    /* eslint-disable-next-line react-hooks/set-state-in-effect -- data fetch keyed by page */
+    load(page);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -42,7 +68,7 @@ export default function AdminBannersPage() {
       await apiFetch("/api/banners", { method: "POST", body: JSON.stringify(form) });
       setForm(EMPTY);
       setShowForm(false);
-      load();
+      load(page);
     } catch (err) {
       setError(err instanceof ApiRequestError ? err.message : "Couldn't create this banner.");
     }
@@ -53,13 +79,20 @@ export default function AdminBannersPage() {
       method: "PUT",
       body: JSON.stringify({ status: banner.status === "active" ? "inactive" : "active" }),
     });
-    load();
+    load(page);
   }
 
   async function handleDelete(id: string) {
-    if (!confirm("Delete this banner?")) return;
+    if (
+      !(await confirm({
+        title: "Delete banner",
+        message: "Delete this banner? This can't be undone.",
+        danger: true,
+      }))
+    )
+      return;
     await apiFetch(`/api/banners/${id}`, { method: "DELETE" });
-    load();
+    load(page);
   }
 
   return (
@@ -77,63 +110,70 @@ export default function AdminBannersPage() {
       </div>
 
       {showForm && (
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white rounded-2xl p-6 shadow-sm mb-6 grid grid-cols-1 md:grid-cols-3 gap-4"
-        >
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            Image URL
-            <input
-              required
-              value={form.image}
-              onChange={(e) => setForm({ ...form, image: e.target.value })}
-              className={inputClass}
-            />
-          </label>
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            Title
-            <input
-              required
-              value={form.title}
-              onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className={inputClass}
-            />
-          </label>
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            Subtitle
-            <input
-              value={form.subtitle}
-              onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
-              className={inputClass}
-            />
-          </label>
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            CTA Text
-            <input
-              value={form.ctaText}
-              onChange={(e) => setForm({ ...form, ctaText: e.target.value })}
-              className={inputClass}
-            />
-          </label>
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            CTA URL
-            <input
-              value={form.ctaUrl}
-              onChange={(e) => setForm({ ...form, ctaUrl: e.target.value })}
-              className={inputClass}
-            />
-          </label>
-          <div className="flex items-end">
+        <Modal title="Add Banner" onClose={() => setShowForm(false)} maxWidth="max-w-lg">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Image URL
+              <input
+                required
+                value={form.image}
+                onChange={(e) => setForm({ ...form, image: e.target.value })}
+                className={inputClass}
+              />
+            </label>
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Title
+              <input
+                required
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                className={inputClass}
+              />
+            </label>
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Subtitle
+              <input
+                value={form.subtitle}
+                onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
+                className={inputClass}
+              />
+            </label>
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              CTA Text
+              <input
+                value={form.ctaText}
+                onChange={(e) => setForm({ ...form, ctaText: e.target.value })}
+                className={inputClass}
+              />
+            </label>
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              CTA URL
+              <input
+                value={form.ctaUrl}
+                onChange={(e) => setForm({ ...form, ctaUrl: e.target.value })}
+                className={inputClass}
+              />
+            </label>
             <button
               type="submit"
               className="bg-[#1b5cb8] hover:bg-[#3b82f6] text-white font-medium px-6 py-2.5 rounded-full transition-colors"
             >
               Create Banner
             </button>
-          </div>
-          {error && <p className="text-red-500 text-sm md:col-span-3">{error}</p>}
-        </form>
+            {error && <p className="text-red-500 text-sm">{error}</p>}
+          </form>
+        </Modal>
       )}
+
+      <div className="relative mb-4 max-w-sm">
+        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search by title"
+          className="w-full bg-white border border-gray-100 rounded-full pl-10 pr-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30"
+        />
+      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {banners.map((b) => (
@@ -168,6 +208,8 @@ export default function AdminBannersPage() {
           <p className="text-gray-400 text-sm col-span-full text-center py-8">No banners yet.</p>
         )}
       </div>
+
+      <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
     </div>
   );
 }

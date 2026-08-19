@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Heart, ShoppingBag, User, Search } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
 import { useWishlist } from "@/components/wishlist/WishlistProvider";
@@ -8,10 +9,13 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { useSearchOverlay } from "@/components/shared/SearchProvider";
 
 export default function Navbar() {
+  const pathname = usePathname();
   const { itemCount, openDrawer } = useCart();
   const { productIds } = useWishlist();
   const { user } = useAuth();
   const { open: openSearch } = useSearchOverlay();
+
+  if (pathname?.startsWith("/admin")) return null;
 
   return (
     <div className="fixed top-6 left-1/2 -translate-x-1/2 w-[90%] max-w-5xl z-50">

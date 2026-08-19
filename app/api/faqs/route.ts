@@ -2,14 +2,22 @@ import { z } from "zod";
 import { connectDB } from "@/lib/server/db";
 import { FaqItem } from "@/lib/server/models/FaqItem";
 import { requireAdmin } from "@/lib/server/auth";
-import { jsonOk, parseBody, withApiHandler } from "@/lib/server/api-helpers";
+import { jsonOk, paginationFromSearchParams, parseBody, withApiHandler } from "@/lib/server/api-helpers";
 
 export const GET = withApiHandler(async (request: Request) => {
   const { searchParams } = new URL(request.url);
   const admin = searchParams.get("admin") === "true";
   await connectDB();
-  const filter: Record<string, unknown> = admin ? {} : { status: "active" };
-  const docs = await FaqItem.find(filter).sort({ order: 1, createdAt: 1 });
+  const { page, pageSize, skip } = paginationFromSearchParams(searchParams);
+  const search = searchParams.get("search");
+  const filter: Record<string, unknown> = {
+    ...(admin ? {} : { status: "active" }),
+    ...(search ? { question: new RegExp(search, "i") } : {}),
+  };
+  const [docs, total] = await Promise.all([
+    FaqItem.find(filter).sort({ order: 1, createdAt: 1 }).skip(skip).limit(pageSize),
+    FaqItem.countDocuments(filter),
+  ]);
   return jsonOk({
     faqs: docs.map((f) => ({
       id: f._id.toString(),
@@ -18,6 +26,9 @@ export const GET = withApiHandler(async (request: Request) => {
       order: f.order,
       status: f.status,
     })),
+    total,
+    page,
+    pageSize,
   });
 });
 

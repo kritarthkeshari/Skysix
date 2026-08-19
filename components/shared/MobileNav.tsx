@@ -1,19 +1,23 @@
 "use client";
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Home, Grid, Users, ShoppingBag } from 'lucide-react';
-import { useCart } from '@/components/cart/CartProvider';
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Home, Grid, User, ShoppingBag } from "lucide-react";
+import { useCart } from "@/components/cart/CartProvider";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 export default function MobileNav() {
   const pathname = usePathname();
   const { itemCount, openDrawer } = useCart();
+  const { user } = useAuth();
 
   const navItems = [
-    { name: 'Home', href: '/', icon: Home },
-    { name: 'Shop', href: '/products', icon: Grid },
-    { name: 'About', href: '/about', icon: Users },
+    { name: "Home", href: "/", icon: Home },
+    { name: "Shop", href: "/products", icon: Grid },
+    { name: "Account", href: user ? "/account" : "/login", icon: User },
   ];
+
+  if (pathname?.startsWith("/admin")) return null;
 
   return (
     <div className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 w-[90%] max-w-sm bg-white/90 backdrop-blur-md border border-white/20 z-50 md:hidden rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.12)]">
@@ -25,10 +29,10 @@ export default function MobileNav() {
             <Link
               key={item.name}
               href={item.href}
-              className={`flex flex-col items-center gap-1 transition-colors ${isActive ? 'text-[#3b82f6]' : 'text-gray-400 hover:text-[#3b82f6]'}`}
+              className={`flex flex-col items-center gap-1 transition-colors ${isActive ? "text-[#3b82f6]" : "text-gray-400 hover:text-[#3b82f6]"}`}
             >
               <Icon size={20} strokeWidth={isActive ? 2.5 : 2} />
-              <span className={`text-[10px] ${isActive ? 'font-bold' : 'font-medium'}`}>{item.name}</span>
+              <span className={`text-[10px] ${isActive ? "font-bold" : "font-medium"}`}>{item.name}</span>
             </Link>
           );
         })}

@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Search, Trash2 } from "lucide-react";
 import { apiFetch, ApiRequestError } from "@/lib/api/client";
+import { useConfirm } from "@/components/admin/ConfirmProvider";
+import Pagination from "@/components/admin/Pagination";
 
 interface CmsPage {
   slug: string;
@@ -139,21 +141,36 @@ function PagesEditor() {
   );
 }
 
+const FAQ_PAGE_SIZE = 20;
+
 function FaqEditor() {
   const [faqs, setFaqs] = useState<Faq[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ question: "", answer: "", order: 0 });
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const confirm = useConfirm();
 
   async function load() {
-    const data = await apiFetch<{ faqs: Faq[] }>("/api/faqs?admin=true");
+    const data = await apiFetch<{ faqs: Faq[]; total: number }>(
+      `/api/faqs?admin=true&search=${encodeURIComponent(search)}&page=${page}&pageSize=${FAQ_PAGE_SIZE}`
+    );
     setFaqs(data.faqs);
+    setTotal(data.total);
   }
 
   useEffect(() => {
     /* eslint-disable-next-line react-hooks/set-state-in-effect -- initial data fetch on mount */
     load();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load reads search/page from closure
+  }, [search, page]);
+
+  useEffect(() => {
+    /* eslint-disable-next-line react-hooks/set-state-in-effect -- reset to page 1 on search change */
+    setPage(1);
+  }, [search]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -177,7 +194,8 @@ function FaqEditor() {
   }
 
   async function remove(id: string) {
-    if (!confirm("Delete this FAQ?")) return;
+    if (!(await confirm({ title: "Delete FAQ", message: "Delete this FAQ? This can't be undone.", danger: true })))
+      return;
     await apiFetch(`/api/faqs/${id}`, { method: "DELETE" });
     load();
   }
@@ -236,6 +254,16 @@ function FaqEditor() {
         </form>
       )}
 
+      <div className="relative mb-4 max-w-sm">
+        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" />
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search FAQs"
+          className="w-full bg-white border border-gray-100 rounded-full pl-10 pr-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30"
+        />
+      </div>
+
       <div className="bg-white rounded-2xl shadow-sm divide-y divide-gray-50">
         {faqs.map((f) => (
           <div key={f.id} className="flex items-center justify-between gap-4 px-6 py-4">
@@ -264,6 +292,7 @@ function FaqEditor() {
         ))}
         {faqs.length === 0 && <p className="text-gray-400 text-sm text-center py-8">No FAQs yet.</p>}
       </div>
+      <Pagination page={page} pageSize={FAQ_PAGE_SIZE} total={total} onPageChange={setPage} />
     </div>
   );
 }

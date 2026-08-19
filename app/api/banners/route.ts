@@ -1,7 +1,7 @@
 import { connectDB } from "@/lib/server/db";
 import { Banner } from "@/lib/server/models/Banner";
 import { requireAdmin } from "@/lib/server/auth";
-import { jsonOk, parseBody, withApiHandler } from "@/lib/server/api-helpers";
+import { jsonOk, paginationFromSearchParams, parseBody, withApiHandler } from "@/lib/server/api-helpers";
 import { serializeBanner } from "@/lib/server/serialize";
 import { bannerSchema } from "@/lib/server/schemas";
 import { getActiveBanners } from "@/lib/server/banners";
@@ -13,8 +13,14 @@ export const GET = withApiHandler(async (request: Request) => {
 
   if (admin) {
     await requireAdmin();
-    const docs = await Banner.find().sort({ createdAt: -1 });
-    return jsonOk({ banners: docs.map(serializeBanner) });
+    const { page, pageSize, skip } = paginationFromSearchParams(searchParams);
+    const search = searchParams.get("search");
+    const filter = search ? { title: new RegExp(search, "i") } : {};
+    const [docs, total] = await Promise.all([
+      Banner.find(filter).sort({ createdAt: -1 }).skip(skip).limit(pageSize),
+      Banner.countDocuments(filter),
+    ]);
+    return jsonOk({ banners: docs.map(serializeBanner), total, page, pageSize });
   }
 
   return jsonOk({ banners: await getActiveBanners() });
