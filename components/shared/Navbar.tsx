@@ -79,7 +79,7 @@ export default function Navbar() {
             type="button"
             onClick={openDrawer}
             aria-label={`Open cart${itemCount > 0 ? `, ${itemCount} item${itemCount === 1 ? "" : "s"}` : ""}`}
-            className="relative text-gray-500 hover:text-gray-800 transition-colors p-1 focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
+            className="relative hidden md:block text-gray-500 hover:text-gray-800 transition-colors p-1 focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
           >
             <ShoppingBag size={20} strokeWidth={1.5} />
             {itemCount > 0 && (
@@ -90,7 +90,7 @@ export default function Navbar() {
           </button>
           <Link
             href="/support"
-            className="bg-[#3b82f6] hover:bg-blue-600 text-white text-xs md:text-sm font-medium px-4 md:px-5 py-2 rounded-full transition-colors whitespace-nowrap"
+            className="hidden md:inline-block bg-[#3b82f6] hover:bg-blue-600 text-white text-xs md:text-sm font-medium px-4 md:px-5 py-2 rounded-full transition-colors whitespace-nowrap"
           >
             Contact Us
           </Link>
