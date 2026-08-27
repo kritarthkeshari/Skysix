@@ -43,7 +43,6 @@ export default function ProductGallery({
   );
   const [paused, setPaused] = useState(false);
   const Icon = CATEGORY_ICON[category];
-  const activeImage = active.type === "image" ? images[active.index] : undefined;
 
   // A variant with its own photo takes over the main view until the shopper picks something else.
   // (Adjusting state during render, not in an effect — React's documented pattern for "reset on prop change".)
@@ -70,35 +69,57 @@ export default function ProductGallery({
   }
 
   return (
-    <div className="flex flex-col gap-4" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-      <div className="relative w-full aspect-square rounded-[2rem] overflow-hidden bg-gray-50 shadow-sm">
+    <div className="flex flex-col gap-4">
+      <div
+        className="relative w-full aspect-square rounded-[2rem] overflow-hidden bg-gray-50 shadow-sm"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+      >
+        {/* Sliding track — every plain image sits side by side; moving it left is what makes the next
+            image glide in from the right, which is the whole "auto-advancing carousel" effect. */}
+        <div
+          className="flex h-full transition-transform duration-700 ease-in-out"
+          style={{ transform: `translateX(-${(active.type === "image" ? active.index : 0) * 100}%)` }}
+        >
+          {images.map((image, index) =>
+            image.src ? (
+              <div key={index} className="relative w-full h-full shrink-0">
+                <Image
+                  src={image.src}
+                  alt={image.alt}
+                  fill
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  loading={index === 0 ? "eager" : "lazy"}
+                  fetchPriority={index === 0 ? "high" : "auto"}
+                  className="object-cover"
+                />
+              </div>
+            ) : (
+              <div key={index} className={`w-full h-full shrink-0 flex items-center justify-center ${image.color}`}>
+                <Icon className="text-black/10" size={120} strokeWidth={1} aria-hidden="true" />
+              </div>
+            )
+          )}
+        </div>
+
+        {/* 3D / variant views sit on top of the track and hide it, without unmounting (and losing) its position. */}
         {active.type === "3d" && modelPath ? (
-          <ProductModelViewer modelPath={modelPath} scale={1.4} position={[0, -0.1, 0]} />
-        ) : active.type === "variant" && variantImage ? (
-          <Image
-            src={variantImage}
-            alt={`${productName} — selected variant`}
-            fill
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            loading="eager"
-            fetchPriority="high"
-            className="object-cover"
-          />
-        ) : activeImage?.src ? (
-          <Image
-            src={activeImage.src}
-            alt={activeImage.alt}
-            fill
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            loading="eager"
-            fetchPriority="high"
-            className="object-cover"
-          />
-        ) : (
-          <div className={`w-full h-full flex items-center justify-center ${activeImage?.color ?? "bg-gray-100"}`}>
-            <Icon className="text-black/10" size={120} strokeWidth={1} aria-hidden="true" />
+          <div className="absolute inset-0 bg-gray-50">
+            <ProductModelViewer modelPath={modelPath} scale={1.4} position={[0, -0.1, 0]} />
           </div>
-        )}
+        ) : active.type === "variant" && variantImage ? (
+          <div className="absolute inset-0">
+            <Image
+              src={variantImage}
+              alt={`${productName} — selected variant`}
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              loading="eager"
+              fetchPriority="high"
+              className="object-cover"
+            />
+          </div>
+        ) : null}
 
         {images.length > 1 && (
           <>
