@@ -129,8 +129,10 @@ export const SEED_PRODUCTS = [
       {
         name: "Color",
         options: [
-          { label: "Midnight Black", value: "midnight-black" },
-          { label: "Cloud White", value: "cloud-white" },
+          { label: "Midnight Black", value: "midnight-black", image: "/assets/skyxis-buds-pro-1.jpg" },
+          { label: "Cloud White", value: "cloud-white", image: "/assets/skyxis-buds-1.jpg" },
+          { label: "Ocean Blue", value: "ocean-blue", priceDelta: 10, image: "/assets/skyxis-buds-pro-2.jpg" },
+          { label: "Coral Red", value: "coral-red", priceDelta: 10, image: "/assets/skyxis-buds-pro-3.jpg" },
         ],
       },
     ],

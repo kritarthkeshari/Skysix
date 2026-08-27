@@ -2,10 +2,10 @@ export default function QuickProductHighlights({ images }: { images?: string[] }
   if (!images?.length) return null;
 
   return (
-    <section className="quick-product-highlights-container p-4 flex flex-col">
+    <section className="quick-product-highlights-container flex flex-col">
       {images.map((src, i) => (
         // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded banner, dimensions unknown ahead of time
-        <img key={i} src={src} alt="Product Highlight" className="w-full h-auto" />
+        <img key={i} src={src} alt="Product Highlight" className="block w-full h-auto" />
       ))}
     </section>
   );

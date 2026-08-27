@@ -177,7 +177,7 @@ export default function CheckoutClient({
             />
           </div>
           <div className="lg:col-span-1">
-            <OrderSummary showPromoCode={false} />
+            <OrderSummary />
           </div>
         </div>
       </div>
