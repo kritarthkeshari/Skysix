@@ -89,8 +89,9 @@ export async function requestReturnOrReplacement(
   return data.order;
 }
 
+/** Streams a real PDF (Content-Disposition: attachment) — clicking this downloads, it never navigates the page. */
 export function invoiceUrl(orderNumber: string): string {
-  return `/orders/${encodeURIComponent(orderNumber)}/invoice`;
+  return `/api/orders/${encodeURIComponent(orderNumber)}/invoice`;
 }
 
 /** The forward-progress order flow shown to customers; cancelled/returned are shown separately. */

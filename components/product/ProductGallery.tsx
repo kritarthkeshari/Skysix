@@ -12,7 +12,7 @@ const CATEGORY_ICON = {
   Accessories: Zap,
 } as const;
 
-const AUTOPLAY_MS = 4000;
+const AUTOPLAY_MS = 2000;
 
 interface ProductGalleryProps {
   images: ProductImage[];

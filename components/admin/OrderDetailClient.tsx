@@ -49,7 +49,6 @@ export default function OrderDetailClient({ order: initialOrder }: { order: Orde
         <h1 className="text-2xl font-medium text-gray-800 font-mono">{order.orderNumber}</h1>
         <Link
           href={invoiceUrl(order.orderNumber)}
-          target="_blank"
           className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1b5cb8] hover:text-[#3b82f6]"
         >
           <FileText size={15} strokeWidth={1.75} />

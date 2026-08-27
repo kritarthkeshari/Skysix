@@ -155,7 +155,6 @@ export default function OrderTracker() {
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link
               href={invoiceUrl(result.orderNumber)}
-              target="_blank"
               className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1b5cb8] hover:text-[#3b82f6]"
             >
               <FileText size={15} strokeWidth={1.75} />

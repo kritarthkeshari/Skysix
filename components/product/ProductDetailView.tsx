@@ -150,18 +150,20 @@ export default function ProductDetailView({ product, preview = false }: { produc
                     type="button"
                     aria-pressed={selectedVariants[group.name] === option.value}
                     onClick={() => setSelectedVariants((prev) => ({ ...prev, [group.name]: option.value }))}
-                    className={`flex items-center gap-2 pl-2 pr-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+                    className={`flex flex-col items-center gap-2 w-24 p-3 rounded-2xl border-2 text-center transition-colors ${
                       selectedVariants[group.name] === option.value
-                        ? "border-[#1b5cb8] bg-[#1b5cb8] text-white"
-                        : "border-gray-200 text-gray-600 hover:border-[#3b82f6]"
-                    } ${option.image ? "" : "pl-4"}`}
+                        ? "border-[#1b5cb8] bg-blue-50"
+                        : "border-gray-200 hover:border-[#3b82f6]"
+                    }`}
                   >
                     {option.image && (
-                      // eslint-disable-next-line @next/next/no-img-element -- tiny swatch thumbnail, next/image overhead not worth it
-                      <img src={option.image} alt="" className="w-6 h-6 rounded-full object-cover" />
+                      // eslint-disable-next-line @next/next/no-img-element -- swatch thumbnail, next/image overhead not worth it
+                      <img src={option.image} alt="" className="w-14 h-14 rounded-xl object-cover" />
                     )}
-                    {option.label}
-                    {option.priceDelta ? ` (+${formatPrice(option.priceDelta)})` : ""}
+                    <span className="text-xs font-medium text-gray-700 leading-tight">
+                      {option.label}
+                      {option.priceDelta ? ` (+${formatPrice(option.priceDelta)})` : ""}
+                    </span>
                   </button>
                 ))}
               </div>

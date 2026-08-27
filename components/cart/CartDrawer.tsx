@@ -88,7 +88,6 @@ export default function CartDrawer() {
         {items.length > 0 && (
           <div className="px-6 py-6 flex flex-col gap-3">
             <OrderSummary
-              showPromoCode={false}
               cta={
                 <div className="flex flex-col gap-3">
                   <Link
