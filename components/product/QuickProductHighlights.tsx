@@ -1,20 +1,12 @@
-export default function QuickProductHighlights({
-  desktopImage,
-  mobileImage,
-}: {
-  desktopImage?: string;
-  mobileImage?: string;
-}) {
-  const desktop = desktopImage || mobileImage;
-  const mobile = mobileImage || desktopImage;
-  if (!desktop) return null;
+export default function QuickProductHighlights({ images }: { images?: string[] }) {
+  if (!images?.length) return null;
 
   return (
-    <section className="quick-product-highlights-container p-4 bg-[#f7f9fa]">
-      {/* eslint-disable-next-line @next/next/no-img-element -- admin-uploaded banner, dimensions unknown ahead of time */}
-      <img src={desktop} alt="Product Highlights" className="hidden md:block w-full h-auto rounded-[10px]" />
-      {/* eslint-disable-next-line @next/next/no-img-element -- admin-uploaded banner, dimensions unknown ahead of time */}
-      <img src={mobile} alt="Product Highlights" className="block md:hidden w-full h-auto rounded-[10px]" />
+    <section className="quick-product-highlights-container p-4 bg-[#f7f9fa] flex flex-col gap-4">
+      {images.map((src, i) => (
+        // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded banner, dimensions unknown ahead of time
+        <img key={i} src={src} alt="Product Highlight" className="w-full h-auto rounded-[10px]" />
+      ))}
     </section>
   );
 }

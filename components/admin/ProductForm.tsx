@@ -30,8 +30,7 @@ export interface AdminProductFormValues {
   status: "active" | "inactive";
   images: { color: string; alt: string; src?: string }[];
   specs: { label: string; value: string }[];
-  highlightsDesktopImage: string;
-  highlightsMobileImage: string;
+  highlightImages: string[];
   seoTitle: string;
   seoDescription: string;
   seoKeywords: string;
@@ -64,8 +63,7 @@ function toFormValues(p?: AdminProduct): AdminProductFormValues {
     status: (p?.status as "active" | "inactive") ?? "active",
     images: p?.images?.map((i) => ({ color: i.color, alt: i.alt, src: i.src })) ?? [{ color: "bg-gray-100", alt: "" }],
     specs: p?.specs ?? [],
-    highlightsDesktopImage: p?.highlightsDesktopImage ?? "",
-    highlightsMobileImage: p?.highlightsMobileImage ?? "",
+    highlightImages: p?.highlightImages ?? [],
     seoTitle: p?.seoTitle ?? "",
     seoDescription: p?.seoDescription ?? "",
     seoKeywords: p?.seoKeywords ?? "",
@@ -102,8 +100,7 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
       images: form.images,
       variants: initial?.variants ?? [],
       specs: form.specs,
-      highlightsDesktopImage: form.highlightsDesktopImage || undefined,
-      highlightsMobileImage: form.highlightsMobileImage || undefined,
+      highlightImages: form.highlightImages,
       modelPath: initial?.modelPath,
       deliveryEstimate: initial?.deliveryEstimate ?? "3-5 business days",
       seoTitle: form.seoTitle || undefined,
@@ -378,23 +375,48 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
       </div>
 
       <div>
-        <span className="text-sm font-medium text-gray-700">Quick Product Highlights</span>
+        <div className="flex items-center justify-between mb-2">
+          <span className="text-sm font-medium text-gray-700">Quick Product Highlights</span>
+          <button
+            type="button"
+            onClick={() => update("highlightImages", [...form.highlightImages, ""])}
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#1b5cb8] hover:text-[#3b82f6]"
+          >
+            <Plus size={14} strokeWidth={2} />
+            Add Image
+          </button>
+        </div>
         <p className="text-xs text-gray-400 mb-2">
-          Full-width banner shown on the product page. Desktop and mobile use separate images.
+          Full-width banners shown stacked on the product page, in order. Add as many as you like.
         </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input
-            placeholder="Desktop image URL (e.g. /assets/highlights-desktop.jpg)"
-            value={form.highlightsDesktopImage}
-            onChange={(e) => update("highlightsDesktopImage", e.target.value)}
-            className={`${inputClass} mt-0`}
-          />
-          <input
-            placeholder="Mobile image URL (e.g. /assets/highlights-mobile.jpg)"
-            value={form.highlightsMobileImage}
-            onChange={(e) => update("highlightsMobileImage", e.target.value)}
-            className={`${inputClass} mt-0`}
-          />
+        <div className="flex flex-col gap-2">
+          {form.highlightImages.map((src, i) => (
+            <div key={i} className="flex gap-2 items-center">
+              <input
+                placeholder="/assets/highlight.jpg"
+                value={src}
+                onChange={(e) => {
+                  const next = [...form.highlightImages];
+                  next[i] = e.target.value;
+                  update("highlightImages", next);
+                }}
+                className={`${inputClass} mt-0 flex-1`}
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  update(
+                    "highlightImages",
+                    form.highlightImages.filter((_, idx) => idx !== i)
+                  )
+                }
+                aria-label="Remove highlight image"
+                className="text-gray-400 hover:text-red-500 shrink-0"
+              >
+                <Trash2 size={16} strokeWidth={1.75} />
+              </button>
+            </div>
+          ))}
         </div>
       </div>
 

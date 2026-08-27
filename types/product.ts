@@ -50,9 +50,8 @@ export interface Product {
   images: ProductImage[];
   variants: ProductVariantGroup[];
   specs: ProductSpec[];
-  /** desktop/mobile banner shown in the Quick Product Highlights section, admin-uploaded */
-  highlightsDesktopImage?: string;
-  highlightsMobileImage?: string;
+  /** banner images shown in the Quick Product Highlights section, admin-uploaded, any count */
+  highlightImages?: string[];
   modelPath?: string;
   deliveryEstimate: string;
   seoTitle?: string;

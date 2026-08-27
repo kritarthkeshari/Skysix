@@ -208,10 +208,7 @@ export default function ProductDetailView({ product, preview = false }: { produc
         </div>
       </div>
 
-      <QuickProductHighlights
-        desktopImage={product.highlightsDesktopImage}
-        mobileImage={product.highlightsMobileImage}
-      />
+      <QuickProductHighlights images={product.highlightImages} />
 
       <div className="pt-12 border-t border-gray-100 max-w-2xl mx-auto w-full">
         <h2 className="flex items-center gap-2 text-lg font-medium text-gray-800 mb-4">
