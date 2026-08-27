@@ -3,10 +3,10 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { PackageCheck, RotateCcw, Truck, Share2, Check } from "lucide-react";
+import { PackageCheck, RotateCcw, Truck, Share2, Check, ShieldCheck } from "lucide-react";
 import { Product } from "@/types/product";
 import { useCart } from "@/components/cart/CartProvider";
-import { getEffectivePrice, getStockStatus, resolveVariantLabels } from "@/lib/products";
+import { getEffectivePrice, getStockStatus, resolveVariantImage, resolveVariantLabels } from "@/lib/products";
 import { formatPrice } from "@/lib/format";
 import PriceDisplay from "@/components/product/PriceDisplay";
 import QuantitySelector from "@/components/product/QuantitySelector";
@@ -14,6 +14,7 @@ import ProductGallery from "@/components/product/ProductGallery";
 import RatingStars from "@/components/shared/RatingStars";
 import WishlistButton from "@/components/product/WishlistButton";
 import QuickProductHighlights from "@/components/product/QuickProductHighlights";
+import ProductOffers from "@/components/product/ProductOffers";
 
 const BADGE_STYLES: Record<NonNullable<Product["badge"]>, string> = {
   New: "text-[#3b82f6] bg-blue-50",
@@ -59,6 +60,7 @@ export default function ProductDetailView({ product, preview = false }: { produc
   const outOfStock = !stockStatus.inStock;
 
   const effectivePrice = useMemo(() => getEffectivePrice(product, selectedVariants), [product, selectedVariants]);
+  const variantImage = useMemo(() => resolveVariantImage(product, selectedVariants), [product, selectedVariants]);
 
   function handleAddToCart() {
     if (preview) return;
@@ -75,13 +77,16 @@ export default function ProductDetailView({ product, preview = false }: { produc
 
   return (
     <>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
-        <ProductGallery
-          images={product.images}
-          category={product.category}
-          modelPath={product.modelPath}
-          productName={product.name}
-        />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 lg:items-start">
+        <div className="lg:sticky lg:top-24">
+          <ProductGallery
+            images={product.images}
+            category={product.category}
+            modelPath={product.modelPath}
+            productName={product.name}
+            variantImage={variantImage}
+          />
+        </div>
 
         <div className="flex flex-col">
           <div className="flex items-start justify-between gap-4">
@@ -133,6 +138,8 @@ export default function ProductDetailView({ product, preview = false }: { produc
 
           <p className={`mt-4 text-sm font-medium ${stockStatus.colorClass}`}>{stockStatus.label}</p>
 
+          {!preview && <ProductOffers slug={product.slug} category={product.category} />}
+
           {product.variants.map((group) => (
             <div key={group.name} className="mt-6">
               <span className="block text-sm font-medium text-gray-700 mb-3">{group.name}</span>
@@ -143,12 +150,16 @@ export default function ProductDetailView({ product, preview = false }: { produc
                     type="button"
                     aria-pressed={selectedVariants[group.name] === option.value}
                     onClick={() => setSelectedVariants((prev) => ({ ...prev, [group.name]: option.value }))}
-                    className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+                    className={`flex items-center gap-2 pl-2 pr-4 py-2 rounded-full text-sm font-medium border transition-colors ${
                       selectedVariants[group.name] === option.value
                         ? "border-[#1b5cb8] bg-[#1b5cb8] text-white"
                         : "border-gray-200 text-gray-600 hover:border-[#3b82f6]"
-                    }`}
+                    } ${option.image ? "" : "pl-4"}`}
                   >
+                    {option.image && (
+                      // eslint-disable-next-line @next/next/no-img-element -- tiny swatch thumbnail, next/image overhead not worth it
+                      <img src={option.image} alt="" className="w-6 h-6 rounded-full object-cover" />
+                    )}
                     {option.label}
                     {option.priceDelta ? ` (+${formatPrice(option.priceDelta)})` : ""}
                   </button>
@@ -182,6 +193,20 @@ export default function ProductDetailView({ product, preview = false }: { produc
           </div>
 
           <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {product.warranty && (
+              <div className="flex items-start gap-3 bg-gray-50 rounded-2xl p-4 sm:col-span-2">
+                <ShieldCheck
+                  size={20}
+                  className="text-[#3b82f6] shrink-0 mt-0.5"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <div>
+                  <p className="text-sm font-medium text-gray-800">Warranty</p>
+                  <p className="text-xs text-gray-500 mt-0.5">{product.warranty}</p>
+                </div>
+              </div>
+            )}
             <Link
               href="/policies/shipping"
               className="flex items-start gap-3 bg-gray-50 hover:bg-gray-100 rounded-2xl p-4 transition-colors"

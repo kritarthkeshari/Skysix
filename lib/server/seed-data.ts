@@ -33,9 +33,9 @@ export const SEED_PRODUCTS = [
       {
         name: "Color",
         options: [
-          { label: "Midnight Black", value: "midnight-black" },
-          { label: "Cloud White", value: "cloud-white" },
-          { label: "Ocean Blue", value: "ocean-blue", priceDelta: 10 },
+          { label: "Midnight Black", value: "midnight-black", image: "/assets/skyxis-pulse-2.jpg" },
+          { label: "Cloud White", value: "cloud-white", image: "/assets/skyxis-pulse-1.jpg" },
+          { label: "Ocean Blue", value: "ocean-blue", priceDelta: 10, image: "/assets/skyxis-pulse-3.jpg" },
         ],
       },
     ],
@@ -53,6 +53,7 @@ export const SEED_PRODUCTS = [
     ],
     modelPath: "/headphone.glb",
     deliveryEstimate: "3-5 business days",
+    warranty: "2-Year Manufacturer Warranty",
   },
   {
     slug: "skyxis-pulse-mini",
@@ -100,6 +101,7 @@ export const SEED_PRODUCTS = [
       { label: "Noise Cancellation", value: "Adaptive ANC (30k/sec)" },
     ],
     deliveryEstimate: "3-5 business days",
+    warranty: "2-Year Manufacturer Warranty",
   },
   {
     slug: "skyxis-buds",
@@ -143,6 +145,7 @@ export const SEED_PRODUCTS = [
     ],
     modelPath: "/base.glb",
     deliveryEstimate: "2-4 business days",
+    warranty: "1-Year Manufacturer Warranty",
   },
   {
     slug: "skyxis-buds-pro",
@@ -187,6 +190,7 @@ export const SEED_PRODUCTS = [
       { label: "Spatial Audio", value: "Dynamic head tracking" },
     ],
     deliveryEstimate: "2-4 business days",
+    warranty: "1-Year Manufacturer Warranty",
   },
   {
     slug: "skyxis-buds-air",
@@ -225,6 +229,7 @@ export const SEED_PRODUCTS = [
       { label: "Water Resistance", value: "IPX4" },
     ],
     deliveryEstimate: "2-4 business days",
+    warranty: "1-Year Manufacturer Warranty",
   },
   {
     slug: "skyxis-power",
@@ -261,6 +266,7 @@ export const SEED_PRODUCTS = [
       { label: "Country of Origin", value: "USA" },
     ],
     deliveryEstimate: "3-5 business days",
+    warranty: "2-Year Manufacturer Warranty",
   },
   {
     slug: "skyxis-carry-case",
@@ -292,6 +298,7 @@ export const SEED_PRODUCTS = [
       { label: "Weight", value: "95 g" },
     ],
     deliveryEstimate: "3-5 business days",
+    warranty: "2-Year Manufacturer Warranty",
   },
   {
     slug: "skyxis-cable-kit",
@@ -315,6 +322,7 @@ export const SEED_PRODUCTS = [
       { label: "Manufacturer", value: "Skyxis" },
     ],
     deliveryEstimate: "3-5 business days",
+    warranty: "2-Year Manufacturer Warranty",
   },
 ];
 

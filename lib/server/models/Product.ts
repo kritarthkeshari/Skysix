@@ -14,6 +14,7 @@ const VariantOptionSchema = new Schema(
     label: { type: String, required: true },
     value: { type: String, required: true },
     priceDelta: { type: Number },
+    image: { type: String },
   },
   { _id: false }
 );
@@ -57,6 +58,7 @@ const ProductSchema = new Schema(
     highlightImages: { type: [String], default: [] },
     modelPath: { type: String },
     deliveryEstimate: { type: String, default: "3-5 business days" },
+    warranty: { type: String, default: "" },
     rating: { type: Number, default: 0 },
     reviewCount: { type: Number, default: 0 },
     popularity: { type: Number, default: 0 },

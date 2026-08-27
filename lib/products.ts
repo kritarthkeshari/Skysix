@@ -14,6 +14,15 @@ export function getEffectivePrice(product: Product, selectedValues: Record<strin
   return product.price + delta;
 }
 
+/** First selected variant option that has its own photo, or undefined if none do. */
+export function resolveVariantImage(product: Product, selectedValues: Record<string, string>): string | undefined {
+  for (const group of product.variants) {
+    const option = group.options.find((o) => o.value === selectedValues[group.name]);
+    if (option?.image) return option.image;
+  }
+  return undefined;
+}
+
 export function resolveVariantLabels(product: Product, selectedValues: Record<string, string>): Record<string, string> {
   const labels: Record<string, string> = {};
   for (const group of product.variants) {

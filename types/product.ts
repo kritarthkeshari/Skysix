@@ -7,6 +7,8 @@ export interface ProductVariantOption {
   value: string;
   /** extra price delta applied when this option is selected, in the store's base currency */
   priceDelta?: number;
+  /** photo shown in the gallery when this option is selected, admin-uploaded */
+  image?: string;
 }
 
 export interface ProductVariantGroup {
@@ -54,6 +56,8 @@ export interface Product {
   highlightImages?: string[];
   modelPath?: string;
   deliveryEstimate: string;
+  /** admin-configurable warranty text, e.g. "1 Year Manufacturer Warranty" */
+  warranty?: string;
   seoTitle?: string;
   seoDescription?: string;
   seoKeywords?: string;

@@ -29,8 +29,10 @@ export interface AdminProductFormValues {
   stock: number;
   status: "active" | "inactive";
   images: { color: string; alt: string; src?: string }[];
+  variants: { name: string; options: { label: string; value: string; priceDelta?: number; image?: string }[] }[];
   specs: { label: string; value: string }[];
   highlightImages: string[];
+  warranty: string;
   seoTitle: string;
   seoDescription: string;
   seoKeywords: string;
@@ -62,8 +64,10 @@ function toFormValues(p?: AdminProduct): AdminProductFormValues {
     stock: p?.stock ?? 0,
     status: (p?.status as "active" | "inactive") ?? "active",
     images: p?.images?.map((i) => ({ color: i.color, alt: i.alt, src: i.src })) ?? [{ color: "bg-gray-100", alt: "" }],
+    variants: p?.variants?.map((g) => ({ name: g.name, options: [...g.options] })) ?? [],
     specs: p?.specs ?? [],
     highlightImages: p?.highlightImages ?? [],
+    warranty: p?.warranty ?? "",
     seoTitle: p?.seoTitle ?? "",
     seoDescription: p?.seoDescription ?? "",
     seoKeywords: p?.seoKeywords ?? "",
@@ -98,11 +102,12 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
       popularity: initial?.popularity ?? 0,
       createdAt: initial?.createdAt ?? new Date().toISOString(),
       images: form.images,
-      variants: initial?.variants ?? [],
+      variants: form.variants,
       specs: form.specs,
       highlightImages: form.highlightImages,
       modelPath: initial?.modelPath,
       deliveryEstimate: initial?.deliveryEstimate ?? "3-5 business days",
+      warranty: form.warranty || undefined,
       seoTitle: form.seoTitle || undefined,
       seoDescription: form.seoDescription || undefined,
       seoKeywords: form.seoKeywords || undefined,
@@ -121,8 +126,7 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
     try {
       const payload = {
         ...form,
-        variants: [],
-        deliveryEstimate: "3-5 business days",
+        deliveryEstimate: initial?.deliveryEstimate ?? "3-5 business days",
       };
       if (mode === "create") {
         await apiFetch("/api/products", { method: "POST", body: JSON.stringify(payload) });
@@ -323,6 +327,137 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
 
       <div>
         <div className="flex items-center justify-between mb-2">
+          <span className="text-sm font-medium text-gray-700">Variants</span>
+          <button
+            type="button"
+            onClick={() => update("variants", [...form.variants, { name: "", options: [] }])}
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#1b5cb8] hover:text-[#3b82f6]"
+          >
+            <Plus size={14} strokeWidth={2} />
+            Add Variant Group
+          </button>
+        </div>
+        <p className="text-xs text-gray-400 mb-2">
+          e.g. Color or Size. Each option can carry its own photo, shown on the product page when selected.
+        </p>
+        <div className="flex flex-col gap-4">
+          {form.variants.map((group, gi) => (
+            <div key={gi} className="rounded-xl border border-gray-100 bg-gray-50/60 p-3 flex flex-col gap-2">
+              <div className="flex gap-2 items-center">
+                <input
+                  placeholder="Group name, e.g. Color"
+                  value={group.name}
+                  onChange={(e) => {
+                    const next = [...form.variants];
+                    next[gi] = { ...next[gi], name: e.target.value };
+                    update("variants", next);
+                  }}
+                  className={`${inputClass} mt-0 flex-1 bg-white`}
+                />
+                <button
+                  type="button"
+                  onClick={() =>
+                    update(
+                      "variants",
+                      form.variants.filter((_, idx) => idx !== gi)
+                    )
+                  }
+                  aria-label="Remove variant group"
+                  className="text-gray-400 hover:text-red-500 shrink-0"
+                >
+                  <Trash2 size={16} strokeWidth={1.75} />
+                </button>
+              </div>
+              <div className="flex flex-col gap-2 pl-1">
+                {group.options.map((option, oi) => (
+                  <div key={oi} className="flex gap-2 items-center flex-wrap">
+                    <input
+                      placeholder="Label, e.g. Midnight Blue"
+                      value={option.label}
+                      onChange={(e) => {
+                        const next = [...form.variants];
+                        const options = [...next[gi].options];
+                        options[oi] = { ...options[oi], label: e.target.value };
+                        next[gi] = { ...next[gi], options };
+                        update("variants", next);
+                      }}
+                      className={`${inputClass} mt-0 flex-1 min-w-32 bg-white`}
+                    />
+                    <input
+                      placeholder="Value, e.g. midnight-blue"
+                      value={option.value}
+                      onChange={(e) => {
+                        const next = [...form.variants];
+                        const options = [...next[gi].options];
+                        options[oi] = { ...options[oi], value: e.target.value };
+                        next[gi] = { ...next[gi], options };
+                        update("variants", next);
+                      }}
+                      className={`${inputClass} mt-0 flex-1 min-w-32 bg-white`}
+                    />
+                    <input
+                      type="number"
+                      step="0.01"
+                      placeholder="+Price"
+                      value={option.priceDelta ?? ""}
+                      onChange={(e) => {
+                        const next = [...form.variants];
+                        const options = [...next[gi].options];
+                        options[oi] = {
+                          ...options[oi],
+                          priceDelta: e.target.value ? Number(e.target.value) : undefined,
+                        };
+                        next[gi] = { ...next[gi], options };
+                        update("variants", next);
+                      }}
+                      className={`${inputClass} mt-0 w-24 bg-white`}
+                    />
+                    <input
+                      placeholder="Image URL"
+                      value={option.image ?? ""}
+                      onChange={(e) => {
+                        const next = [...form.variants];
+                        const options = [...next[gi].options];
+                        options[oi] = { ...options[oi], image: e.target.value };
+                        next[gi] = { ...next[gi], options };
+                        update("variants", next);
+                      }}
+                      className={`${inputClass} mt-0 flex-1 min-w-40 bg-white`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const next = [...form.variants];
+                        next[gi] = { ...next[gi], options: group.options.filter((_, idx) => idx !== oi) };
+                        update("variants", next);
+                      }}
+                      aria-label="Remove option"
+                      className="text-gray-400 hover:text-red-500 shrink-0"
+                    >
+                      <Trash2 size={16} strokeWidth={1.75} />
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = [...form.variants];
+                    next[gi] = { ...next[gi], options: [...group.options, { label: "", value: "" }] };
+                    update("variants", next);
+                  }}
+                  className="self-start inline-flex items-center gap-1 text-xs font-medium text-[#1b5cb8] hover:text-[#3b82f6]"
+                >
+                  <Plus size={14} strokeWidth={2} />
+                  Add Option
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div className="flex items-center justify-between mb-2">
           <span className="text-sm font-medium text-gray-700">Specifications</span>
           <button
             type="button"
@@ -419,6 +554,16 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
           ))}
         </div>
       </div>
+
+      <label className="flex flex-col text-sm font-medium text-gray-700">
+        Warranty
+        <input
+          placeholder="e.g. 1 Year Manufacturer Warranty"
+          value={form.warranty}
+          onChange={(e) => update("warranty", e.target.value)}
+          className={inputClass}
+        />
+      </label>
 
       <div>
         <span className="block text-sm font-medium text-gray-700 mb-2">SEO</span>

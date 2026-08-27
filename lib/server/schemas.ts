@@ -28,6 +28,7 @@ export const productVariantOptionSchema = z.object({
   label: z.string().min(1),
   value: z.string().min(1),
   priceDelta: z.number().optional(),
+  image: z.string().optional(),
 });
 
 export const productSchema = z.object({
@@ -52,6 +53,7 @@ export const productSchema = z.object({
   highlightImages: z.array(z.string()).optional(),
   modelPath: z.string().optional(),
   deliveryEstimate: z.string().optional(),
+  warranty: z.string().optional(),
   seoTitle: z.string().optional(),
   seoDescription: z.string().optional(),
   seoKeywords: z.string().optional(),
