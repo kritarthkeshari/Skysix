@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Trash2 } from "lucide-react";
+import { Eye, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiRequestError } from "@/lib/api/client";
 import { Product, ProductCategory } from "@/types/product";
+import Modal from "@/components/admin/Modal";
+import ProductDetailView from "@/components/product/ProductDetailView";
 
 const inputClass =
   "mt-1.5 w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30";
@@ -28,6 +30,7 @@ export interface AdminProductFormValues {
   status: "active" | "inactive";
   images: { color: string; alt: string; src?: string }[];
   specs: { label: string; value: string }[];
+  highlights: { title: string; description: string; media: string; mediaType: "image" | "gif" }[];
   seoTitle: string;
   seoDescription: string;
   seoKeywords: string;
@@ -60,6 +63,7 @@ function toFormValues(p?: AdminProduct): AdminProductFormValues {
     status: (p?.status as "active" | "inactive") ?? "active",
     images: p?.images?.map((i) => ({ color: i.color, alt: i.alt, src: i.src })) ?? [{ color: "bg-gray-100", alt: "" }],
     specs: p?.specs ?? [],
+    highlights: p?.highlights?.map((h) => ({ ...h, mediaType: h.mediaType ?? "image" })) ?? [],
     seoTitle: p?.seoTitle ?? "",
     seoDescription: p?.seoDescription ?? "",
     seoKeywords: p?.seoKeywords ?? "",
@@ -71,6 +75,40 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
   const [form, setForm] = useState<AdminProductFormValues>(toFormValues(initial));
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+
+  const previewProduct: Product = useMemo(
+    () => ({
+      id: form.slug || "preview",
+      slug: form.slug || "preview",
+      sku: form.sku,
+      name: form.name || "Untitled product",
+      description: form.description,
+      shortDescription: form.shortDescription,
+      price: form.price,
+      originalPrice: form.originalPrice,
+      tax: form.tax,
+      category: form.category,
+      subCategory: form.subCategory || undefined,
+      brand: form.brand,
+      stock: form.stock,
+      badge: initial?.badge,
+      rating: initial?.rating ?? 0,
+      reviewCount: initial?.reviewCount ?? 0,
+      popularity: initial?.popularity ?? 0,
+      createdAt: initial?.createdAt ?? new Date().toISOString(),
+      images: form.images,
+      variants: initial?.variants ?? [],
+      specs: form.specs,
+      highlights: form.highlights,
+      modelPath: initial?.modelPath,
+      deliveryEstimate: initial?.deliveryEstimate ?? "3-5 business days",
+      seoTitle: form.seoTitle || undefined,
+      seoDescription: form.seoDescription || undefined,
+      seoKeywords: form.seoKeywords || undefined,
+    }),
+    [form, initial]
+  );
 
   function update<K extends keyof AdminProductFormValues>(key: K, value: AdminProductFormValues[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -337,6 +375,93 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
       </div>
 
       <div>
+        <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
+          <div className="min-w-0 flex-1">
+            <span className="text-sm font-medium text-gray-700">Product Highlights</span>
+            <p className="text-xs text-gray-400">
+              Feature blocks shown on the product page (image/gif + title + description).
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() =>
+              update("highlights", [...form.highlights, { title: "", description: "", media: "", mediaType: "image" }])
+            }
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#1b5cb8] hover:text-[#3b82f6] shrink-0"
+          >
+            <Plus size={14} strokeWidth={2} />
+            Add Highlight
+          </button>
+        </div>
+        <div className="flex flex-col gap-3">
+          {form.highlights.map((h, i) => (
+            <div key={i} className="border border-gray-100 rounded-xl p-3 flex flex-col gap-2 min-w-0">
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  placeholder="Title"
+                  value={h.title}
+                  onChange={(e) => {
+                    const next = [...form.highlights];
+                    next[i] = { ...next[i], title: e.target.value };
+                    update("highlights", next);
+                  }}
+                  className={`${inputClass} mt-0 min-w-0 flex-1`}
+                />
+                <div className="flex gap-2 items-center">
+                  <select
+                    value={h.mediaType}
+                    onChange={(e) => {
+                      const next = [...form.highlights];
+                      next[i] = { ...next[i], mediaType: e.target.value as "image" | "gif" };
+                      update("highlights", next);
+                    }}
+                    className={`${inputClass} mt-0 w-full sm:w-28 shrink-0`}
+                  >
+                    <option value="image">Image</option>
+                    <option value="gif">GIF</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      update(
+                        "highlights",
+                        form.highlights.filter((_, idx) => idx !== i)
+                      )
+                    }
+                    aria-label="Remove highlight"
+                    className="text-gray-400 hover:text-red-500 shrink-0"
+                  >
+                    <Trash2 size={16} strokeWidth={1.75} />
+                  </button>
+                </div>
+              </div>
+              <input
+                placeholder="/assets/product.jpg or https://... .gif"
+                value={h.media}
+                onChange={(e) => {
+                  const next = [...form.highlights];
+                  next[i] = { ...next[i], media: e.target.value };
+                  update("highlights", next);
+                }}
+                className={`${inputClass} mt-0`}
+              />
+              <textarea
+                placeholder="Description"
+                rows={2}
+                value={h.description}
+                onChange={(e) => {
+                  const next = [...form.highlights];
+                  next[i] = { ...next[i], description: e.target.value };
+                  update("highlights", next);
+                }}
+                className={`${inputClass} mt-0 resize-none`}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div>
         <span className="block text-sm font-medium text-gray-700 mb-2">SEO</span>
         <div className="flex flex-col gap-3">
           <input
@@ -370,6 +495,14 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
         >
           {submitting ? "Saving..." : mode === "create" ? "Create Product" : "Save Changes"}
         </button>
+        <button
+          type="button"
+          onClick={() => setShowPreview(true)}
+          className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-800 font-medium px-8 py-3 rounded-full border border-gray-200 hover:border-gray-300 transition-colors"
+        >
+          <Eye size={16} strokeWidth={1.75} />
+          Preview
+        </button>
         <Link
           href="/admin/products"
           className="text-gray-500 hover:text-gray-700 font-medium px-8 py-3 rounded-full transition-colors"
@@ -377,6 +510,12 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
           Cancel
         </Link>
       </div>
+
+      {showPreview && (
+        <Modal title="Product Page Preview" onClose={() => setShowPreview(false)} maxWidth="max-w-5xl">
+          <ProductDetailView product={previewProduct} preview />
+        </Modal>
+      )}
     </form>
   );
 }

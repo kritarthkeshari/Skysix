@@ -39,7 +39,8 @@ export default function Modal({
           role="dialog"
           aria-modal="true"
           aria-label={title}
-          className={`bg-white rounded-2xl shadow-2xl w-full ${maxWidth} max-h-[90vh] overflow-y-auto p-6`}
+          data-lenis-prevent
+          className={`bg-white rounded-2xl shadow-2xl w-full ${maxWidth} max-h-[90vh] overflow-y-auto overscroll-contain p-6`}
         >
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-900">{title}</h2>

@@ -37,6 +37,12 @@ export function serializeProduct(doc: ProductDoc): Product {
       })),
     })),
     specs: (doc.specs ?? []).map((s) => ({ label: s.label, value: s.value })),
+    highlights: (doc.highlights ?? []).map((h) => ({
+      title: h.title,
+      description: h.description,
+      media: h.media,
+      mediaType: (h.mediaType as "image" | "gif" | null) ?? "image",
+    })),
     modelPath: doc.modelPath ?? undefined,
     deliveryEstimate: doc.deliveryEstimate ?? "3-5 business days",
     seoTitle: doc.seoTitle ?? undefined,

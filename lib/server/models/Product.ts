@@ -34,6 +34,16 @@ const SpecSchema = new Schema(
   { _id: false }
 );
 
+const HighlightSchema = new Schema(
+  {
+    title: { type: String, required: true },
+    description: { type: String, required: true },
+    media: { type: String, required: true },
+    mediaType: { type: String, enum: ["image", "gif"], default: "image" },
+  },
+  { _id: false }
+);
+
 const ProductSchema = new Schema(
   {
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
@@ -54,6 +64,7 @@ const ProductSchema = new Schema(
     images: { type: [ProductImageSchema], default: [] },
     variants: { type: [VariantGroupSchema], default: [] },
     specs: { type: [SpecSchema], default: [] },
+    highlights: { type: [HighlightSchema], default: [] },
     modelPath: { type: String },
     deliveryEstimate: { type: String, default: "3-5 business days" },
     rating: { type: Number, default: 0 },

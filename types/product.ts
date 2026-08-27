@@ -19,6 +19,14 @@ export interface ProductSpec {
   value: string;
 }
 
+export interface ProductHighlight {
+  title: string;
+  description: string;
+  /** image or gif path/URL */
+  media: string;
+  mediaType?: "image" | "gif";
+}
+
 export interface ProductImage {
   /** brand color block shown behind/in place of a real photo */
   color: string;
@@ -50,6 +58,7 @@ export interface Product {
   images: ProductImage[];
   variants: ProductVariantGroup[];
   specs: ProductSpec[];
+  highlights: ProductHighlight[];
   modelPath?: string;
   deliveryEstimate: string;
   seoTitle?: string;
