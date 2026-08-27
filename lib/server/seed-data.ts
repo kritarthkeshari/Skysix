@@ -118,7 +118,13 @@ export const SEED_PRODUCTS = [
     rating: 4.7,
     reviewCount: 501,
     popularity: 95,
-    images: [{ color: "bg-[#f0ece1]", alt: "Skyxis Buds earbuds and case", src: "/assets/skyxis-buds-1.jpg" }],
+    images: [
+      { color: "bg-[#f0ece1]", alt: "Skyxis Buds earbuds and case", src: "/assets/skyxis-buds-1.jpg" },
+      { color: "bg-[#e5dfd0]", alt: "Skyxis Buds earbuds, side angle", src: "/assets/skyxis-buds-pro-1.jpg" },
+      { color: "bg-[#dcd4c2]", alt: "Skyxis Buds earbuds, case open", src: "/assets/skyxis-buds-pro-2.jpg" },
+      { color: "bg-[#d3c9b3]", alt: "Skyxis Buds earbuds, in-ear fit", src: "/assets/skyxis-buds-pro-3.jpg" },
+      { color: "bg-[#c9bda3]", alt: "Skyxis Buds earbuds, top-down view", src: "/assets/skyxis-buds-1.jpg" },
+    ],
     variants: [
       {
         name: "Color",
