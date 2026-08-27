@@ -5,9 +5,14 @@ import { Order } from "@/lib/server/models/Order";
 import { getCurrentUser } from "@/lib/server/auth";
 import { ApiError, withApiHandler } from "@/lib/server/api-helpers";
 import { serializeOrder } from "@/lib/server/serialize";
-import { formatPrice } from "@/lib/format";
 
 type Params = Promise<{ orderNumber: string }>;
+
+// pdfkit's built-in fonts (Helvetica) only cover WinAnsi — no ₹ glyph — so unlike the on-site
+// formatPrice() this renders as "Rs." instead of silently corrupting into a stray superscript-1.
+function pdfPrice(value: number): string {
+  return `Rs. ${Math.round(value).toLocaleString("en-IN")}`;
+}
 
 function buildInvoicePdf(order: ReturnType<typeof serializeOrder>): Promise<Buffer> {
   return new Promise((resolve, reject) => {
@@ -89,8 +94,8 @@ function buildInvoicePdf(order: ReturnType<typeof serializeOrder>): Promise<Buff
       }
       doc.fontSize(10).fillColor("#4b5563");
       doc.text(String(item.quantity), cols.qty, y, { width: 50, align: "right" });
-      doc.text(formatPrice(item.price), cols.price, y, { width: 60, align: "right" });
-      doc.fillColor("#111827").text(formatPrice(item.subtotal), cols.amount, y, { width: 75, align: "right" });
+      doc.text(pdfPrice(item.price), cols.price, y, { width: 60, align: "right" });
+      doc.fillColor("#111827").text(pdfPrice(item.subtotal), cols.amount, y, { width: 75, align: "right" });
       y += rowHeight;
       doc.moveTo(50, y).lineTo(545, y).strokeColor("#f3f4f6").stroke();
       y += 8;
@@ -111,21 +116,21 @@ function buildInvoicePdf(order: ReturnType<typeof serializeOrder>): Promise<Buff
       doc.moveDown(0.3);
     }
 
-    totalRow("Subtotal", formatPrice(order.subtotal));
+    totalRow("Subtotal", pdfPrice(order.subtotal));
     if (order.discount > 0) {
-      totalRow(`Discount${order.couponCode ? ` (${order.couponCode})` : ""}`, `-${formatPrice(order.discount)}`, {
+      totalRow(`Discount${order.couponCode ? ` (${order.couponCode})` : ""}`, `-${pdfPrice(order.discount)}`, {
         color: "#10b981",
       });
     }
-    totalRow("Shipping", order.deliveryFee === 0 ? "Free" : formatPrice(order.deliveryFee));
-    if (order.tax > 0) totalRow("Tax", formatPrice(order.tax));
+    totalRow("Shipping", order.deliveryFee === 0 ? "Free" : pdfPrice(order.deliveryFee));
+    if (order.tax > 0) totalRow("Tax", pdfPrice(order.tax));
     doc
       .moveTo(totalsX, doc.y + 2)
       .lineTo(545, doc.y + 2)
       .strokeColor("#e5e7eb")
       .stroke();
     doc.moveDown(0.6);
-    totalRow("Total", formatPrice(order.total), { bold: true });
+    totalRow("Total", pdfPrice(order.total), { bold: true });
 
     doc.fontSize(9).fillColor("#9ca3af").text("Thank you for shopping with Skyxis.", 50, 760, {
       width: 495,
