@@ -30,7 +30,8 @@ export interface AdminProductFormValues {
   status: "active" | "inactive";
   images: { color: string; alt: string; src?: string }[];
   specs: { label: string; value: string }[];
-  highlights: { title: string; description: string; media: string; mediaType: "image" | "gif" }[];
+  highlightsDesktopImage: string;
+  highlightsMobileImage: string;
   seoTitle: string;
   seoDescription: string;
   seoKeywords: string;
@@ -63,7 +64,8 @@ function toFormValues(p?: AdminProduct): AdminProductFormValues {
     status: (p?.status as "active" | "inactive") ?? "active",
     images: p?.images?.map((i) => ({ color: i.color, alt: i.alt, src: i.src })) ?? [{ color: "bg-gray-100", alt: "" }],
     specs: p?.specs ?? [],
-    highlights: p?.highlights?.map((h) => ({ ...h, mediaType: h.mediaType ?? "image" })) ?? [],
+    highlightsDesktopImage: p?.highlightsDesktopImage ?? "",
+    highlightsMobileImage: p?.highlightsMobileImage ?? "",
     seoTitle: p?.seoTitle ?? "",
     seoDescription: p?.seoDescription ?? "",
     seoKeywords: p?.seoKeywords ?? "",
@@ -100,7 +102,8 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
       images: form.images,
       variants: initial?.variants ?? [],
       specs: form.specs,
-      highlights: form.highlights,
+      highlightsDesktopImage: form.highlightsDesktopImage || undefined,
+      highlightsMobileImage: form.highlightsMobileImage || undefined,
       modelPath: initial?.modelPath,
       deliveryEstimate: initial?.deliveryEstimate ?? "3-5 business days",
       seoTitle: form.seoTitle || undefined,
@@ -375,89 +378,23 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
       </div>
 
       <div>
-        <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
-          <div className="min-w-0 flex-1">
-            <span className="text-sm font-medium text-gray-700">Product Highlights</span>
-            <p className="text-xs text-gray-400">
-              Feature blocks shown on the product page (image/gif + title + description).
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() =>
-              update("highlights", [...form.highlights, { title: "", description: "", media: "", mediaType: "image" }])
-            }
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#1b5cb8] hover:text-[#3b82f6] shrink-0"
-          >
-            <Plus size={14} strokeWidth={2} />
-            Add Highlight
-          </button>
-        </div>
-        <div className="flex flex-col gap-3">
-          {form.highlights.map((h, i) => (
-            <div key={i} className="border border-gray-100 rounded-xl p-3 flex flex-col gap-2 min-w-0">
-              <div className="flex flex-col sm:flex-row gap-2">
-                <input
-                  placeholder="Title"
-                  value={h.title}
-                  onChange={(e) => {
-                    const next = [...form.highlights];
-                    next[i] = { ...next[i], title: e.target.value };
-                    update("highlights", next);
-                  }}
-                  className={`${inputClass} mt-0 min-w-0 flex-1`}
-                />
-                <div className="flex gap-2 items-center">
-                  <select
-                    value={h.mediaType}
-                    onChange={(e) => {
-                      const next = [...form.highlights];
-                      next[i] = { ...next[i], mediaType: e.target.value as "image" | "gif" };
-                      update("highlights", next);
-                    }}
-                    className={`${inputClass} mt-0 w-full sm:w-28 shrink-0`}
-                  >
-                    <option value="image">Image</option>
-                    <option value="gif">GIF</option>
-                  </select>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      update(
-                        "highlights",
-                        form.highlights.filter((_, idx) => idx !== i)
-                      )
-                    }
-                    aria-label="Remove highlight"
-                    className="text-gray-400 hover:text-red-500 shrink-0"
-                  >
-                    <Trash2 size={16} strokeWidth={1.75} />
-                  </button>
-                </div>
-              </div>
-              <input
-                placeholder="/assets/product.jpg or https://... .gif"
-                value={h.media}
-                onChange={(e) => {
-                  const next = [...form.highlights];
-                  next[i] = { ...next[i], media: e.target.value };
-                  update("highlights", next);
-                }}
-                className={`${inputClass} mt-0`}
-              />
-              <textarea
-                placeholder="Description"
-                rows={2}
-                value={h.description}
-                onChange={(e) => {
-                  const next = [...form.highlights];
-                  next[i] = { ...next[i], description: e.target.value };
-                  update("highlights", next);
-                }}
-                className={`${inputClass} mt-0 resize-none`}
-              />
-            </div>
-          ))}
+        <span className="text-sm font-medium text-gray-700">Quick Product Highlights</span>
+        <p className="text-xs text-gray-400 mb-2">
+          Full-width banner shown on the product page. Desktop and mobile use separate images.
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input
+            placeholder="Desktop image URL (e.g. /assets/highlights-desktop.jpg)"
+            value={form.highlightsDesktopImage}
+            onChange={(e) => update("highlightsDesktopImage", e.target.value)}
+            className={`${inputClass} mt-0`}
+          />
+          <input
+            placeholder="Mobile image URL (e.g. /assets/highlights-mobile.jpg)"
+            value={form.highlightsMobileImage}
+            onChange={(e) => update("highlightsMobileImage", e.target.value)}
+            className={`${inputClass} mt-0`}
+          />
         </div>
       </div>
 

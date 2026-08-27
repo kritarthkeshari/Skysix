@@ -49,16 +49,8 @@ export const productSchema = z.object({
   images: z.array(z.object({ color: z.string(), alt: z.string(), src: z.string().optional() })).default([]),
   variants: z.array(z.object({ name: z.string(), options: z.array(productVariantOptionSchema) })).default([]),
   specs: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
-  highlights: z
-    .array(
-      z.object({
-        title: z.string().min(1),
-        description: z.string().min(1),
-        media: z.string().min(1),
-        mediaType: z.enum(["image", "gif"]).optional(),
-      })
-    )
-    .default([]),
+  highlightsDesktopImage: z.string().optional(),
+  highlightsMobileImage: z.string().optional(),
   modelPath: z.string().optional(),
   deliveryEstimate: z.string().optional(),
   seoTitle: z.string().optional(),

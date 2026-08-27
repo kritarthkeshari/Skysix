@@ -13,7 +13,7 @@ import QuantitySelector from "@/components/product/QuantitySelector";
 import ProductGallery from "@/components/product/ProductGallery";
 import RatingStars from "@/components/shared/RatingStars";
 import WishlistButton from "@/components/product/WishlistButton";
-import ProductHighlights from "@/components/product/ProductHighlights";
+import QuickProductHighlights from "@/components/product/QuickProductHighlights";
 
 const BADGE_STYLES: Record<NonNullable<Product["badge"]>, string> = {
   New: "text-[#3b82f6] bg-blue-50",
@@ -208,7 +208,10 @@ export default function ProductDetailView({ product, preview = false }: { produc
         </div>
       </div>
 
-      <ProductHighlights highlights={product.highlights} category={product.category} />
+      <QuickProductHighlights
+        desktopImage={product.highlightsDesktopImage}
+        mobileImage={product.highlightsMobileImage}
+      />
 
       <div className="pt-12 border-t border-gray-100 max-w-2xl mx-auto w-full">
         <h2 className="flex items-center gap-2 text-lg font-medium text-gray-800 mb-4">
