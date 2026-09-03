@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, Headphones, Rotate3d, Zap } from "lucide-react";
 import { ProductCategory, ProductImage } from "@/types/product";
 import ProductModelViewer from "@/components/canvas/ProductModelViewer";
+import ImageLightbox from "@/components/product/ImageLightbox";
 
 const CATEGORY_ICON = {
   Headphones: Headphones,
@@ -42,6 +43,7 @@ export default function ProductGallery({
           : { type: "image", index: 0 }
   );
   const [paused, setPaused] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const Icon = CATEGORY_ICON[category];
 
   // A variant with its own photo takes over the main view until the shopper picks something else.
@@ -71,9 +73,10 @@ export default function ProductGallery({
   return (
     <div className="flex flex-col gap-4">
       <div
-        className="relative w-full aspect-square rounded-[2rem] overflow-hidden bg-gray-50 shadow-sm"
+        className="relative w-full aspect-square rounded-[2rem] overflow-hidden bg-gray-50 shadow-sm cursor-zoom-in"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
+        onClick={() => setLightboxOpen(true)}
       >
         {/* Sliding track — every plain image sits side by side; moving it left is what makes the next
             image glide in from the right, which is the whole "auto-advancing carousel" effect. */}
@@ -125,7 +128,10 @@ export default function ProductGallery({
           <>
             <button
               type="button"
-              onClick={() => step(-1)}
+              onClick={(e) => {
+                e.stopPropagation();
+                step(-1);
+              }}
               aria-label="Previous image"
               className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center justify-center w-9 h-9 rounded-full bg-white/80 backdrop-blur-md shadow-sm hover:bg-white transition-colors focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
             >
@@ -133,7 +139,10 @@ export default function ProductGallery({
             </button>
             <button
               type="button"
-              onClick={() => step(1)}
+              onClick={(e) => {
+                e.stopPropagation();
+                step(1);
+              }}
               aria-label="Next image"
               className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center w-9 h-9 rounded-full bg-white/80 backdrop-blur-md shadow-sm hover:bg-white transition-colors focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
             >
@@ -191,6 +200,17 @@ export default function ProductGallery({
           </button>
         ))}
       </div>
+
+      {lightboxOpen && (
+        <ImageLightbox
+          images={images}
+          modelPath={modelPath}
+          variantImage={variantImage}
+          productName={productName}
+          initial={active}
+          onClose={() => setLightboxOpen(false)}
+        />
+      )}
     </div>
   );
 }
