@@ -43,9 +43,11 @@ export default function ImageLightbox({
       if (e.key === "ArrowRight") step(1);
     }
     document.addEventListener("keydown", handleKeyDown);
+    document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      document.documentElement.style.overflow = "";
       document.body.style.overflow = "";
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- step closes over stable images.length only
@@ -65,7 +67,7 @@ export default function ImageLightbox({
         type="button"
         onClick={onClose}
         aria-label="Close"
-        className="absolute top-4 right-4 flex items-center justify-center w-11 h-11 rounded-full bg-black/25 backdrop-blur-sm hover:bg-black/40 text-white transition-colors focus-visible:outline-2 focus-visible:outline-white"
+        className="absolute z-10 top-4 right-4 flex items-center justify-center w-11 h-11 rounded-full bg-black/25 backdrop-blur-sm hover:bg-black/40 text-white transition-colors focus-visible:outline-2 focus-visible:outline-white"
       >
         <X size={22} strokeWidth={1.75} />
       </button>
@@ -79,7 +81,7 @@ export default function ImageLightbox({
               step(-1);
             }}
             aria-label="Previous image"
-            className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center justify-center w-12 h-12 rounded-full bg-black/25 backdrop-blur-sm hover:bg-black/40 text-white transition-colors focus-visible:outline-2 focus-visible:outline-white"
+            className="absolute z-10 left-4 top-1/2 -translate-y-1/2 flex items-center justify-center w-12 h-12 rounded-full bg-black/25 backdrop-blur-sm hover:bg-black/40 text-white transition-colors focus-visible:outline-2 focus-visible:outline-white"
           >
             <ChevronLeft size={24} strokeWidth={2} />
           </button>
@@ -90,14 +92,14 @@ export default function ImageLightbox({
               step(1);
             }}
             aria-label="Next image"
-            className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center w-12 h-12 rounded-full bg-black/25 backdrop-blur-sm hover:bg-black/40 text-white transition-colors focus-visible:outline-2 focus-visible:outline-white"
+            className="absolute z-10 right-4 top-1/2 -translate-y-1/2 flex items-center justify-center w-12 h-12 rounded-full bg-black/25 backdrop-blur-sm hover:bg-black/40 text-white transition-colors focus-visible:outline-2 focus-visible:outline-white"
           >
             <ChevronRight size={24} strokeWidth={2} />
           </button>
         </>
       )}
 
-      <div className="relative w-[90vw] h-[85vh] max-w-4xl" onClick={(e) => e.stopPropagation()}>
+      <div className="relative z-0 w-[90vw] h-[85vh] max-w-4xl" onClick={(e) => e.stopPropagation()}>
         {active.type === "3d" && modelPath ? (
           <ProductModelViewer modelPath={modelPath} scale={2} position={[0, -0.1, 0]} />
         ) : active.type === "variant" && variantImage ? (
