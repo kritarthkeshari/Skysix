@@ -58,14 +58,14 @@ export default function ImageLightbox({
       role="dialog"
       aria-modal="true"
       aria-label={`${productName} — enlarged view`}
-      className="fixed inset-0 z-80 bg-black/95 flex items-center justify-center"
+      className="fixed inset-0 z-80 bg-black/30 backdrop-blur-2xl flex items-center justify-center"
       onClick={onClose}
     >
       <button
         type="button"
         onClick={onClose}
         aria-label="Close"
-        className="absolute top-4 right-4 flex items-center justify-center w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors focus-visible:outline-2 focus-visible:outline-white"
+        className="absolute top-4 right-4 flex items-center justify-center w-11 h-11 rounded-full bg-black/25 backdrop-blur-sm hover:bg-black/40 text-white transition-colors focus-visible:outline-2 focus-visible:outline-white"
       >
         <X size={22} strokeWidth={1.75} />
       </button>
@@ -79,7 +79,7 @@ export default function ImageLightbox({
               step(-1);
             }}
             aria-label="Previous image"
-            className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center justify-center w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors focus-visible:outline-2 focus-visible:outline-white"
+            className="absolute left-4 top-1/2 -translate-y-1/2 flex items-center justify-center w-12 h-12 rounded-full bg-black/25 backdrop-blur-sm hover:bg-black/40 text-white transition-colors focus-visible:outline-2 focus-visible:outline-white"
           >
             <ChevronLeft size={24} strokeWidth={2} />
           </button>
@@ -90,7 +90,7 @@ export default function ImageLightbox({
               step(1);
             }}
             aria-label="Next image"
-            className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors focus-visible:outline-2 focus-visible:outline-white"
+            className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center w-12 h-12 rounded-full bg-black/25 backdrop-blur-sm hover:bg-black/40 text-white transition-colors focus-visible:outline-2 focus-visible:outline-white"
           >
             <ChevronRight size={24} strokeWidth={2} />
           </button>
