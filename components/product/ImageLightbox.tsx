@@ -45,10 +45,14 @@ export default function ImageLightbox({
     document.addEventListener("keydown", handleKeyDown);
     document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
+    document.body.classList.add("lightbox-open");
+    window.__lenis?.stop();
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
       document.documentElement.style.overflow = "";
       document.body.style.overflow = "";
+      document.body.classList.remove("lightbox-open");
+      window.__lenis?.start();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- step closes over stable images.length only
   }, [onClose]);
