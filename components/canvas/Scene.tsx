@@ -1,8 +1,20 @@
 "use client";
 
+import { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
-import { Environment, Preload } from "@react-three/drei";
+import { Environment, Preload, Html } from "@react-three/drei";
 import HeadphoneModel from "./HeadphoneModel";
+
+// Shown in place of the model/HDRI while both stream in, so the hero never shows a
+// hard blank canvas — sized as a centered spinner rather than a full skeleton since
+// the canvas is `fixed` (out of document flow), so it can't cause layout shift either way.
+function SceneFallback() {
+  return (
+    <Html center>
+      <div className="w-10 h-10 rounded-full border-2 border-white/25 border-t-white/80 animate-spin" />
+    </Html>
+  );
+}
 
 export default function Scene() {
   return (
@@ -10,13 +22,15 @@ export default function Scene() {
       <Canvas
         camera={{ position: [0, 0, 5], fov: 45 }}
         gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
       >
         <ambientLight intensity={1.5} />
         <directionalLight position={[10, 10, 5]} intensity={2} />
         <directionalLight position={[-10, -10, -5]} intensity={1} />
-        <Environment preset="city" />
-        <HeadphoneModel />
+        <Suspense fallback={<SceneFallback />}>
+          <Environment preset="city" />
+          <HeadphoneModel />
+        </Suspense>
         <Preload all />
       </Canvas>
     </div>

@@ -25,6 +25,16 @@ const UserSchema = new Schema(
     avatarUrl: { type: String },
     status: { type: String, enum: ["active", "disabled"], default: "active" },
     addresses: { type: [AddressSchema], default: [] },
+    // Dev-mode email verification (OTP shown on-screen, no email provider configured — see
+    // app/api/auth/register/route.ts and app/api/auth/verify-otp/route.ts). Defaults to true so
+    // existing users aren't retroactively locked out; new registrations set this to false.
+    emailVerified: { type: Boolean, default: true },
+    otpHash: { type: String },
+    otpExpires: { type: Date },
+    // Dev-mode forgot-password (reset code shown on-screen, no email provider configured — see
+    // app/api/auth/forgot-password/route.ts).
+    resetCodeHash: { type: String },
+    resetCodeExpires: { type: Date },
   },
   { timestamps: true }
 );

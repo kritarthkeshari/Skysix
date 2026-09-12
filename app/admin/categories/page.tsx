@@ -5,6 +5,7 @@ import { Plus, Pencil, Trash2, Search } from "lucide-react";
 import { apiFetch, ApiRequestError } from "@/lib/api/client";
 import { useConfirm } from "@/components/admin/ConfirmProvider";
 import Modal from "@/components/admin/Modal";
+import ImageUploadField from "@/components/admin/ImageUploadField";
 
 interface Category {
   id: string;
@@ -184,15 +185,12 @@ export default function AdminCategoriesPage() {
                   </option>
                 ))}
               </select>
+              <span className="mt-1.5 text-xs font-normal text-gray-400">
+                Pick a parent to create this as a sub-category — it&apos;ll appear nested underneath it in the list
+                below.
+              </span>
             </label>
-            <label className="flex flex-col text-sm font-medium text-gray-700">
-              Image URL
-              <input
-                value={form.image}
-                onChange={(e) => setForm({ ...form, image: e.target.value })}
-                className={inputClass}
-              />
-            </label>
+            <ImageUploadField label="Image" value={form.image} onChange={(url) => setForm({ ...form, image: url })} />
             {error && <p className="text-red-500 text-sm">{error}</p>}
             <button
               type="submit"

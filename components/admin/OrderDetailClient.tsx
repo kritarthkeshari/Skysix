@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { FileText } from "lucide-react";
+import { FileText, ImageOff } from "lucide-react";
 import { apiFetch } from "@/lib/api/client";
 import { Order, ORDER_STAGE_FLOW, invoiceUrl } from "@/lib/orders";
 import { formatPrice } from "@/lib/format";
@@ -63,9 +63,21 @@ export default function OrderDetailClient({ order: initialOrder }: { order: Orde
             <h2 className="text-lg font-medium text-gray-800 mb-4">Items</h2>
             <div className="flex flex-col divide-y divide-gray-50">
               {order.items.map((item, i) => (
-                <div key={i} className="py-3 flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-gray-800">{item.name}</p>
+                <div key={i} className="py-3 flex items-center gap-3">
+                  {item.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- arbitrary uploaded/local paths, not an optimizable known asset
+                    <img
+                      src={item.image}
+                      alt=""
+                      className="w-12 h-12 rounded-lg object-cover bg-gray-100 border border-gray-100 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 shrink-0 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-300">
+                      <ImageOff size={18} strokeWidth={1.5} />
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-gray-800 truncate">{item.name}</p>
                     <p className="text-xs text-gray-400">
                       Qty {item.quantity} ·{" "}
                       {Object.entries(item.selectedVariants)
@@ -73,7 +85,7 @@ export default function OrderDetailClient({ order: initialOrder }: { order: Orde
                         .join(", ")}
                     </p>
                   </div>
-                  <span className="text-sm font-medium text-gray-800">{formatPrice(item.subtotal)}</span>
+                  <span className="text-sm font-medium text-gray-800 shrink-0">{formatPrice(item.subtotal)}</span>
                 </div>
               ))}
             </div>
@@ -112,6 +124,7 @@ export default function OrderDetailClient({ order: initialOrder }: { order: Orde
         </div>
 
         <div className="flex flex-col gap-6">
+          {/* ponytail: Shiprocket integration deferred — client has no API credentials yet, not building against a stub */}
           <div className="bg-white rounded-2xl shadow-sm p-6">
             <h2 className="text-lg font-medium text-gray-800 mb-4">Order Status</h2>
             <select

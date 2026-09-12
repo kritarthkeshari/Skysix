@@ -18,11 +18,17 @@ export const GET = withApiHandler(async (request: Request) => {
 
   const { page, pageSize, skip } = paginationFromSearchParams(searchParams);
   const [docs, total] = await Promise.all([
-    Product.find(query).sort({ stock: 1 }).select("slug name sku stock").skip(skip).limit(pageSize),
+    Product.find(query).sort({ stock: 1 }).select("slug name sku stock images").skip(skip).limit(pageSize),
     Product.countDocuments(query),
   ]);
   return jsonOk({
-    products: docs.map((d) => ({ slug: d.slug, name: d.name, sku: d.sku, stock: d.stock })),
+    products: docs.map((d) => ({
+      slug: d.slug,
+      name: d.name,
+      sku: d.sku,
+      stock: d.stock,
+      image: d.images?.[0]?.src ?? undefined,
+    })),
     total,
     page,
     pageSize,

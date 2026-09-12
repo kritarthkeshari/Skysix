@@ -143,41 +143,43 @@ export default function SearchOverlay() {
               loading ? (
                 <p className="text-sm text-gray-400">Searching...</p>
               ) : results.length > 0 ? (
-                <div className="flex flex-col gap-1">
-                  {results.map((p) => (
-                    <Link
-                      key={p.slug}
-                      href={`/products/${p.slug}`}
-                      onClick={() => {
-                        addRecentSearch(query.trim());
-                        close();
-                      }}
-                      className="flex items-center gap-4 px-3 py-2.5 rounded-xl hover:bg-gray-50 transition-colors"
-                    >
-                      <div
-                        className={`w-12 h-12 rounded-lg shrink-0 overflow-hidden relative ${p.images[0]?.color ?? "bg-gray-100"}`}
+                <div className="flex flex-col gap-3">
+                  <div className="bg-white rounded-2xl shadow-sm border border-gray-100 divide-y divide-gray-100 overflow-hidden">
+                    {results.map((p) => (
+                      <Link
+                        key={p.slug}
+                        href={`/products/${p.slug}`}
+                        onClick={() => {
+                          addRecentSearch(query.trim());
+                          close();
+                        }}
+                        className="flex items-center gap-4 px-4 py-3 hover:bg-gray-50 transition-colors"
                       >
-                        {p.images[0]?.src && (
-                          <Image
-                            src={p.images[0].src}
-                            alt={p.images[0].alt}
-                            fill
-                            sizes="48px"
-                            className="object-cover"
-                          />
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-gray-800 truncate">{p.name}</p>
-                        <p className="text-xs text-gray-400">{p.category}</p>
-                      </div>
-                      <span className="text-sm font-medium text-gray-800 shrink-0">{formatPrice(p.price)}</span>
-                    </Link>
-                  ))}
+                        <div
+                          className={`w-12 h-12 rounded-lg shrink-0 overflow-hidden relative ${p.images[0]?.color ?? "bg-gray-100"}`}
+                        >
+                          {p.images[0]?.src && (
+                            <Image
+                              src={p.images[0].src}
+                              alt={p.images[0].alt}
+                              fill
+                              sizes="48px"
+                              className="object-cover"
+                            />
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium text-gray-800 truncate">{p.name}</p>
+                          <p className="text-xs text-gray-400">{p.category}</p>
+                        </div>
+                        <span className="text-sm font-medium text-gray-800 shrink-0">{formatPrice(p.price)}</span>
+                      </Link>
+                    ))}
+                  </div>
                   <button
                     type="button"
                     onClick={() => runSearch(query)}
-                    className="mt-2 text-sm font-medium text-[#1b5cb8] hover:text-[#3b82f6] px-3 py-2 text-left"
+                    className="text-sm font-medium text-[#1b5cb8] hover:text-[#3b82f6] px-3 py-2 text-left"
                   >
                     See all results for &ldquo;{query}&rdquo;
                   </button>
@@ -227,15 +229,16 @@ export default function SearchOverlay() {
                     <TrendingUp size={13} strokeWidth={2} />
                     Popular Right Now
                   </h3>
-                  <div className="flex flex-col gap-1">
+                  <div className="bg-white rounded-2xl shadow-sm border border-gray-100 divide-y divide-gray-100 overflow-hidden">
                     {popular.map((p) => (
                       <Link
                         key={p.slug}
                         href={`/products/${p.slug}`}
                         onClick={close}
-                        className="text-sm text-gray-600 hover:text-[#1b5cb8] px-3 py-1.5 rounded-xl hover:bg-gray-50 transition-colors"
+                        className="flex items-center gap-3 px-4 py-3 text-sm text-gray-600 hover:text-[#1b5cb8] hover:bg-gray-50 transition-colors"
                       >
-                        {p.name}
+                        <TrendingUp size={15} className="text-gray-300 shrink-0" strokeWidth={2} />
+                        <span className="truncate">{p.name}</span>
                       </Link>
                     ))}
                   </div>

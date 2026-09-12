@@ -7,6 +7,7 @@ import { Eye, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiRequestError } from "@/lib/api/client";
 import { Product, ProductCategory } from "@/types/product";
 import Modal from "@/components/admin/Modal";
+import ImageUploadField from "@/components/admin/ImageUploadField";
 import ProductDetailView from "@/components/product/ProductDetailView";
 
 const inputClass =
@@ -284,29 +285,31 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
             Add Image
           </button>
         </div>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-3">
           {form.images.map((img, i) => (
-            <div key={i} className="flex gap-2 items-center">
-              <input
-                placeholder="/assets/product.jpg"
+            <div key={i} className="flex gap-3 items-start bg-gray-50/60 border border-gray-100 rounded-xl p-3">
+              <ImageUploadField
+                label={`Image ${i + 1}`}
                 value={img.src ?? ""}
-                onChange={(e) => {
+                onChange={(url) => {
                   const next = [...form.images];
-                  next[i] = { ...next[i], src: e.target.value };
+                  next[i] = { ...next[i], src: url };
                   update("images", next);
                 }}
-                className={`${inputClass} mt-0 flex-1`}
               />
-              <input
-                placeholder="Alt text"
-                value={img.alt}
-                onChange={(e) => {
-                  const next = [...form.images];
-                  next[i] = { ...next[i], alt: e.target.value };
-                  update("images", next);
-                }}
-                className={`${inputClass} mt-0 flex-1`}
-              />
+              <label className="flex flex-1 flex-col text-sm font-medium text-gray-700">
+                Alt text
+                <input
+                  placeholder="Alt text"
+                  value={img.alt}
+                  onChange={(e) => {
+                    const next = [...form.images];
+                    next[i] = { ...next[i], alt: e.target.value };
+                    update("images", next);
+                  }}
+                  className={`${inputClass} bg-white`}
+                />
+              </label>
               <button
                 type="button"
                 onClick={() =>
@@ -316,7 +319,7 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
                   )
                 }
                 aria-label="Remove image"
-                className="text-gray-400 hover:text-red-500 shrink-0"
+                className="text-gray-400 hover:text-red-500 shrink-0 mt-7"
               >
                 <Trash2 size={16} strokeWidth={1.75} />
               </button>
@@ -412,17 +415,16 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
                       }}
                       className={`${inputClass} mt-0 w-24 bg-white`}
                     />
-                    <input
-                      placeholder="Image URL"
+                    <ImageUploadField
+                      label="Image"
                       value={option.image ?? ""}
-                      onChange={(e) => {
+                      onChange={(url) => {
                         const next = [...form.variants];
                         const options = [...next[gi].options];
-                        options[oi] = { ...options[oi], image: e.target.value };
+                        options[oi] = { ...options[oi], image: url };
                         next[gi] = { ...next[gi], options };
                         update("variants", next);
                       }}
-                      className={`${inputClass} mt-0 flex-1 min-w-40 bg-white`}
                     />
                     <button
                       type="button"
@@ -524,18 +526,17 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
         <p className="text-xs text-gray-400 mb-2">
           Full-width banners shown stacked on the product page, in order. Add as many as you like.
         </p>
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-3">
           {form.highlightImages.map((src, i) => (
-            <div key={i} className="flex gap-2 items-center">
-              <input
-                placeholder="/assets/highlight.jpg"
+            <div key={i} className="flex gap-3 items-start bg-gray-50/60 border border-gray-100 rounded-xl p-3">
+              <ImageUploadField
+                label={`Highlight ${i + 1}`}
                 value={src}
-                onChange={(e) => {
+                onChange={(url) => {
                   const next = [...form.highlightImages];
-                  next[i] = e.target.value;
+                  next[i] = url;
                   update("highlightImages", next);
                 }}
-                className={`${inputClass} mt-0 flex-1`}
               />
               <button
                 type="button"
@@ -546,7 +547,7 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
                   )
                 }
                 aria-label="Remove highlight image"
-                className="text-gray-400 hover:text-red-500 shrink-0"
+                className="text-gray-400 hover:text-red-500 shrink-0 mt-7"
               >
                 <Trash2 size={16} strokeWidth={1.75} />
               </button>

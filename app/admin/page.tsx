@@ -40,16 +40,19 @@ export default async function AdminDashboardPage() {
     <div>
       <h1 className="text-2xl font-medium text-gray-800 mb-6">Dashboard</h1>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
         {primaryCards.map(({ key, label, value }) => {
           const { icon: Icon, tint } = STAT_STYLE[key];
           return (
-            <div key={key} className="bg-white rounded-2xl p-5 shadow-sm">
-              <div className={`w-9 h-9 rounded-full flex items-center justify-center mb-3 ${tint}`}>
-                <Icon size={16} strokeWidth={1.75} />
+            <div
+              key={key}
+              className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100/70 hover:shadow-md transition-shadow"
+            >
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 ${tint}`}>
+                <Icon size={18} strokeWidth={1.75} />
               </div>
-              <p className="text-xl md:text-2xl font-semibold text-gray-800">{value}</p>
-              <p className="text-gray-400 text-xs font-medium mt-1">{label}</p>
+              <p className="text-2xl font-semibold text-gray-800 tracking-tight">{value}</p>
+              <p className="text-gray-400 text-xs font-medium mt-1.5">{label}</p>
             </div>
           );
         })}
@@ -59,9 +62,12 @@ export default async function AdminDashboardPage() {
         {secondaryCards.map(({ key, label, value }) => {
           const { icon: Icon, tint } = STAT_STYLE[key];
           return (
-            <div key={key} className="bg-white rounded-2xl p-4 shadow-sm flex items-center gap-3">
-              <div className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center ${tint}`}>
-                <Icon size={14} strokeWidth={1.75} />
+            <div
+              key={key}
+              className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100/70 hover:shadow-md transition-shadow flex items-center gap-3"
+            >
+              <div className={`w-9 h-9 shrink-0 rounded-lg flex items-center justify-center ${tint}`}>
+                <Icon size={15} strokeWidth={1.75} />
               </div>
               <div className="min-w-0">
                 <p className="text-base font-semibold text-gray-800 truncate">{value}</p>
@@ -73,19 +79,22 @@ export default async function AdminDashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-8">
-        <div className="bg-white rounded-2xl p-5 shadow-sm lg:col-span-2">
-          <h2 className="text-sm font-medium text-gray-800 mb-4">Sales Trend (Daily)</h2>
+        <div className="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-gray-100/70 lg:col-span-2">
+          <div className="flex items-center justify-between mb-1">
+            <h2 className="text-base font-semibold text-gray-800">Sales Trend</h2>
+            <span className="text-xs font-medium text-gray-400 bg-gray-50 px-2.5 py-1 rounded-full">Daily</span>
+          </div>
           <SalesTrendChart data={stats.dailySales} periodLabel="days" ariaLabel="Daily sales trend, last 14 days" />
         </div>
-        <div className="bg-white rounded-2xl p-5 shadow-sm">
-          <h2 className="text-sm font-medium text-gray-800 mb-4">Order Status</h2>
+        <div className="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-gray-100/70">
+          <h2 className="text-base font-semibold text-gray-800 mb-5">Order Status</h2>
           <StatusBreakdownChart data={stats.orderStatusBreakdown} />
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
-        <div className="bg-white rounded-2xl p-5 shadow-sm">
-          <h2 className="text-sm font-medium text-gray-800 mb-4">Sales Trend (Monthly)</h2>
+        <div className="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-gray-100/70">
+          <h2 className="text-base font-semibold text-gray-800 mb-5">Sales Trend (Monthly)</h2>
           <SalesTrendChart
             data={stats.monthlySales}
             periodLabel="months"
@@ -93,8 +102,8 @@ export default async function AdminDashboardPage() {
             ariaLabel="Monthly sales trend, last 12 months"
           />
         </div>
-        <div className="bg-white rounded-2xl p-5 shadow-sm">
-          <h2 className="text-sm font-medium text-gray-800 mb-4">Sales Trend (Yearly)</h2>
+        <div className="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-gray-100/70">
+          <h2 className="text-base font-semibold text-gray-800 mb-5">Sales Trend (Yearly)</h2>
           <SalesTrendChart
             data={stats.yearlySales}
             periodLabel="years"
@@ -104,8 +113,8 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl p-5 shadow-sm mb-8">
-        <h2 className="text-sm font-medium text-gray-800 mb-4">Customer Growth (Monthly)</h2>
+      <div className="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-gray-100/70 mb-8">
+        <h2 className="text-base font-semibold text-gray-800 mb-5">Customer Growth (Monthly)</h2>
         <SalesTrendChart
           data={stats.customerGrowth}
           periodLabel="months"
@@ -116,12 +125,12 @@ export default async function AdminDashboardPage() {
         />
       </div>
 
-      <div className="bg-white rounded-2xl p-5 shadow-sm mb-8">
-        <h2 className="text-sm font-medium text-gray-800 mb-4">Top Products by Revenue</h2>
+      <div className="bg-white rounded-2xl p-5 md:p-6 shadow-sm border border-gray-100/70 mb-8">
+        <h2 className="text-base font-semibold text-gray-800 mb-5">Top Products by Revenue</h2>
         <TopProductsChart data={stats.topProducts} />
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100/70 overflow-hidden">
         <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
           <h2 className="text-lg font-medium text-gray-800">Recent Orders</h2>
           <Link href="/admin/orders" className="text-sm font-medium text-[#1b5cb8] hover:text-[#3b82f6]">

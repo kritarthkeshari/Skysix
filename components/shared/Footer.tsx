@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function Footer() {
   return (
@@ -102,11 +103,15 @@ export default function Footer() {
         {/* Divider */}
         <div className="w-full h-px bg-gray-900/10 mb-8" />
 
-        {/* Massive Logo */}
-        <div className="w-full flex justify-center mb-8 overflow-hidden">
-          <h1 className="text-6xl sm:text-[6rem] md:text-[12rem] lg:text-[18rem] font-bold leading-none tracking-tighter text-[#2b5ba3]/20">
-            SKYXIS
-          </h1>
+        {/* Logo */}
+        <div className="w-full flex justify-center mb-8">
+          <Image
+            src="/logo.png"
+            alt="Skyxis"
+            width={640}
+            height={640}
+            className="w-40 sm:w-52 md:w-64 lg:w-72 h-auto opacity-90"
+          />
         </div>
 
         {/* Bottom Bar */}

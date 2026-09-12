@@ -31,6 +31,11 @@ export async function comparePassword(password: string, hash: string): Promise<b
   return bcrypt.compare(password, hash);
 }
 
+/** Random 6-digit code, used for both the dev-mode OTP (register) and reset-password flows. */
+export function generateOtp(): string {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+}
+
 export function signSessionToken(payload: SessionPayload): string {
   return jwt.sign(payload, getJwtSecret(), { expiresIn: SESSION_MAX_AGE_SECONDS });
 }

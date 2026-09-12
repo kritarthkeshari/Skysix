@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { apiFetch, ApiRequestError } from "@/lib/api/client";
-import { useAuth } from "@/components/auth/AuthProvider";
+import { useAuth, AuthUser } from "@/components/auth/AuthProvider";
 
 const inputClass =
   "mt-1.5 w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30";
@@ -15,10 +15,13 @@ export default function RegisterForm() {
   const { refresh } = useAuth();
   const next = searchParams.get("next") || "/";
 
+  const [step, setStep] = useState<"form" | "otp">("form");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [devOtp, setDevOtp] = useState<string | null>(null);
+  const [otp, setOtp] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -27,18 +30,77 @@ export default function RegisterForm() {
     setSubmitting(true);
     setError(null);
     try {
-      await apiFetch("/api/auth/register", {
+      const data = await apiFetch<{ ok: boolean; devOtp?: string }>("/api/auth/register", {
         method: "POST",
         body: JSON.stringify({ name, email, phone: phone || undefined, password }),
       });
-      await refresh();
-      router.push(next);
-      router.refresh();
+      setDevOtp(data.devOtp ?? null);
+      setStep("otp");
     } catch (err) {
       setError(err instanceof ApiRequestError ? err.message : "Couldn't create your account. Please try again.");
     } finally {
       setSubmitting(false);
     }
+  }
+
+  async function handleVerify(e: React.FormEvent) {
+    e.preventDefault();
+    setSubmitting(true);
+    setError(null);
+    try {
+      const data = await apiFetch<{ user: AuthUser }>("/api/auth/verify-otp", {
+        method: "POST",
+        body: JSON.stringify({ email, otp }),
+      });
+      await refresh();
+      router.push(data.user.role === "admin" ? "/admin" : next);
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof ApiRequestError ? err.message : "Couldn't verify your code. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (step === "otp") {
+    return (
+      <form onSubmit={handleVerify} className="flex flex-col gap-4">
+        <p className="text-sm text-gray-500">
+          Enter the OTP sent to <strong className="text-gray-700">{email}</strong>.
+        </p>
+        {devOtp && (
+          <p className="text-sm bg-blue-50 text-[#1b5cb8] rounded-xl px-3 py-2.5" role="status">
+            Dev mode — your OTP is: <strong>{devOtp}</strong>. In production this would be emailed to you.
+          </p>
+        )}
+        <label className="flex flex-col text-sm font-medium text-gray-700">
+          OTP
+          <input
+            required
+            inputMode="numeric"
+            maxLength={6}
+            autoComplete="one-time-code"
+            value={otp}
+            onChange={(e) => setOtp(e.target.value)}
+            className={inputClass}
+          />
+        </label>
+
+        {error && (
+          <p className="text-red-500 text-sm" role="alert">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="mt-2 w-full bg-[#1b5cb8] hover:bg-[#3b82f6] disabled:opacity-60 text-white font-medium py-3 rounded-full transition-colors"
+        >
+          {submitting ? "Verifying..." : "Verify & Continue"}
+        </button>
+      </form>
+    );
   }
 
   return (

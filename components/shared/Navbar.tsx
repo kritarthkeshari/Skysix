@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Heart, ShoppingBag, User, Search } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
@@ -21,8 +22,12 @@ export default function Navbar() {
     <div id="site-navbar" className="fixed top-6 left-1/2 -translate-x-1/2 w-[90%] max-w-5xl z-50">
       <nav className="bg-white/70 backdrop-blur-xl border border-white/60 shadow-lg shadow-black/5 rounded-full px-6 py-3 flex items-center justify-between">
         {/* Logo */}
-        <Link href="/" className="flex items-center">
-          <span className="text-[#2b5ba3] font-bold text-2xl tracking-widest font-sans">SKYXIS</span>
+        <Link href="/" className="flex items-center gap-2">
+          <span className="relative w-9 h-9 shrink-0">
+            {/* Icon-only crop of the brand mark (the full lockup with wordmark is used in the footer) — reads cleanly at navbar size. */}
+            <Image src="/logo-mark.png" alt="" fill sizes="36px" priority className="object-contain" />
+          </span>
+          <span className="text-[#2b5ba3] font-bold text-xl tracking-widest font-sans">SKYXIS</span>
         </Link>
 
         {/* Links */}

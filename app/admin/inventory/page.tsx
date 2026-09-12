@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, History, Search } from "lucide-react";
+import { AlertTriangle, History, Search, ImageOff } from "lucide-react";
 import { apiFetch } from "@/lib/api/client";
 import Modal from "@/components/admin/Modal";
 import Pagination from "@/components/admin/Pagination";
@@ -11,6 +11,7 @@ interface InventoryProduct {
   name: string;
   sku: string;
   stock: number;
+  image?: string;
 }
 
 interface StockHistoryRow {
@@ -122,6 +123,7 @@ export default function AdminInventoryPage() {
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-gray-400 text-xs">
+              <th className="px-6 py-3 font-medium">Image</th>
               <th className="px-6 py-3 font-medium">Product</th>
               <th className="px-6 py-3 font-medium">SKU</th>
               <th className="px-6 py-3 font-medium">Stock</th>
@@ -132,6 +134,20 @@ export default function AdminInventoryPage() {
           <tbody>
             {products.map((p) => (
               <tr key={p.slug} className="border-t border-gray-50 hover:bg-gray-50 align-top">
+                <td className="px-6 py-3">
+                  {p.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- arbitrary uploaded/local paths, not an optimizable known asset
+                    <img
+                      src={p.image}
+                      alt=""
+                      className="w-10 h-10 rounded-lg object-cover bg-gray-100 border border-gray-100"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-300">
+                      <ImageOff size={16} strokeWidth={1.5} />
+                    </div>
+                  )}
+                </td>
                 <td className="px-6 py-3 font-medium text-gray-800">{p.name}</td>
                 <td className="px-6 py-3 text-gray-500 font-mono text-xs">{p.sku}</td>
                 <td className="px-6 py-3">
@@ -199,7 +215,7 @@ export default function AdminInventoryPage() {
             ))}
             {products.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-6 py-8 text-center text-gray-400">
+                <td colSpan={6} className="px-6 py-8 text-center text-gray-400">
                   No products match this filter.
                 </td>
               </tr>

@@ -14,6 +14,7 @@ export default function LoginForm() {
   const searchParams = useSearchParams();
   const { refresh } = useAuth();
   const next = searchParams.get("next") || "/";
+  const resetSuccess = searchParams.get("reset") === "success";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -41,6 +42,11 @@ export default function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      {resetSuccess && (
+        <p className="text-green-600 text-sm bg-green-50 rounded-xl px-3 py-2.5" role="status">
+          Password reset successful. Please log in with your new password.
+        </p>
+      )}
       <label className="flex flex-col text-sm font-medium text-gray-700">
         Email
         <input
@@ -63,6 +69,11 @@ export default function LoginForm() {
           className={inputClass}
         />
       </label>
+      <div className="flex justify-end -mt-2">
+        <Link href="/forgot-password" className="text-xs font-medium text-[#1b5cb8] hover:underline">
+          Forgot password?
+        </Link>
+      </div>
 
       {error && (
         <p className="text-red-500 text-sm" role="alert">

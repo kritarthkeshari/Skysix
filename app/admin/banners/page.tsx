@@ -6,6 +6,7 @@ import { apiFetch, ApiRequestError } from "@/lib/api/client";
 import { useConfirm } from "@/components/admin/ConfirmProvider";
 import Modal from "@/components/admin/Modal";
 import Pagination from "@/components/admin/Pagination";
+import ImageUploadField from "@/components/admin/ImageUploadField";
 
 interface Banner {
   id: string;
@@ -112,15 +113,7 @@ export default function AdminBannersPage() {
       {showForm && (
         <Modal title="Add Banner" onClose={() => setShowForm(false)} maxWidth="max-w-lg">
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <label className="flex flex-col text-sm font-medium text-gray-700">
-              Image URL
-              <input
-                required
-                value={form.image}
-                onChange={(e) => setForm({ ...form, image: e.target.value })}
-                className={inputClass}
-              />
-            </label>
+            <ImageUploadField label="Image" value={form.image} onChange={(url) => setForm({ ...form, image: url })} />
             <label className="flex flex-col text-sm font-medium text-gray-700">
               Title
               <input

@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { apiFetch } from "@/lib/api/client";
 import ConfirmProvider from "@/components/admin/ConfirmProvider";
+import NotificationsBell from "@/components/admin/NotificationsBell";
 
 const NAV_ITEMS = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
@@ -38,7 +39,7 @@ const NAV_ITEMS = [
   { href: "/admin/reviews", label: "Reviews", icon: Star },
   { href: "/admin/pages", label: "CMS Pages", icon: FileText },
   { href: "/admin/homepage", label: "Homepage", icon: Home },
-  { href: "/admin/contact", label: "Enquiries", icon: Mail },
+  { href: "/admin/contact", label: "Contact Us", icon: Mail },
   { href: "/admin/settings", label: "Shipping & Tax", icon: Truck },
 ];
 
@@ -117,12 +118,18 @@ export default function AdminShell({ adminName, children }: { adminName: string;
 
       {/* Main content */}
       <div className="flex-1 min-w-0">
-        <header className="lg:hidden flex items-center justify-between px-4 py-4 bg-white border-b border-gray-100">
-          <button type="button" onClick={() => setMobileOpen(true)} aria-label="Open menu" className="text-gray-500">
+        <header className="flex items-center justify-between px-4 lg:px-8 py-4 bg-white border-b border-gray-100">
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open menu"
+            className="lg:hidden text-gray-500"
+          >
             <Menu size={22} />
           </button>
-          <span className="text-[#2b5ba3] font-bold tracking-widest">SKYXIS ADMIN</span>
-          <span className="w-6" />
+          <span className="lg:hidden text-[#2b5ba3] font-bold tracking-widest">SKYXIS ADMIN</span>
+          <span className="hidden lg:block" />
+          <NotificationsBell />
         </header>
         <main className="p-4 md:p-8 max-w-7xl mx-auto">
           <ConfirmProvider>{children}</ConfirmProvider>

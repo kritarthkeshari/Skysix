@@ -24,6 +24,21 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().email("Enter a valid email"),
+});
+
+export const resetPasswordSchema = z.object({
+  email: z.string().email("Enter a valid email"),
+  code: z.string().length(6, "Enter the 6-digit code"),
+  newPassword: z.string().min(8, "Password must be at least 8 characters"),
+});
+
+export const verifyOtpSchema = z.object({
+  email: z.string().email("Enter a valid email"),
+  otp: z.string().length(6, "Enter the 6-digit code"),
+});
+
 export const productVariantOptionSchema = z.object({
   label: z.string().min(1),
   value: z.string().min(1),

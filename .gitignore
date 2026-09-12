@@ -37,6 +37,10 @@ yarn-error.log*
 # vercel
 .vercel
 
+# user-uploaded admin images (local disk storage — see app/api/upload)
+/public/uploads/*
+!/public/uploads/.gitkeep
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

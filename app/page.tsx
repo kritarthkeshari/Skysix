@@ -27,6 +27,9 @@ import { getHomepageContent } from "@/lib/server/models/HomepageContent";
 // Vercel's build environment shouldn't need live Mongo access to produce a deployable build.
 export const dynamic = "force-dynamic";
 
+// Bar heights (%) for the "Nothing less, nothing more" feature card's soundwave visual.
+const SOUNDWAVE_BARS = [35, 60, 90, 50, 100, 65, 85, 45, 75, 55, 95, 40];
+
 export default async function Home() {
   const [featured, newArrivals, bestSellers, deals, categories, banners, testimonials, content] = await Promise.all([
     getFeaturedProducts(),
@@ -99,9 +102,11 @@ export default async function Home() {
             imageOverlay={
               <>
                 <EarphoneFeatureModel />
-                <div className="absolute top-8 right-8 md:top-12 md:right-12 bg-white/80 backdrop-blur-md px-4 py-3 md:px-6 md:py-4 rounded-xl shadow-sm flex flex-col gap-2 pointer-events-none">
-                  <span className="text-gray-500 text-xs md:text-sm font-medium">For all major brands</span>
-                  <div className="flex gap-2 md:gap-4 font-bold text-gray-800 text-base md:text-xl items-center">
+                <div className="absolute top-4 right-4 sm:top-6 sm:right-6 md:top-12 md:right-12 max-w-[60%] sm:max-w-60 md:max-w-none bg-white/80 backdrop-blur-md px-3 py-2.5 sm:px-4 sm:py-3 md:px-6 md:py-4 rounded-xl shadow-sm flex flex-col gap-1.5 md:gap-2 pointer-events-none">
+                  <span className="text-gray-500 text-[10px] sm:text-xs md:text-sm font-medium">
+                    For all major brands
+                  </span>
+                  <div className="flex flex-wrap gap-x-2 gap-y-1 sm:gap-x-3 md:gap-x-4 font-bold text-gray-800 text-xs sm:text-sm md:text-xl items-center">
                     <span>Apple</span>
                     <span>SAMSUNG</span>
                     <span>Google</span>
@@ -144,9 +149,21 @@ export default async function Home() {
             tags={["ADAPTIVE ANC", "TRANSPARENCY", "REAL-TIME SENSING"]}
             imagePlaceholderColor="bg-[#d5e2f2]"
             imageOverlay={
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-full h-32 bg-gradient-to-r from-transparent via-[#3b82f6]/30 to-transparent blur-xl transform -rotate-12" />
-                <div className="absolute w-full h-8 bg-gradient-to-r from-transparent via-[#8b5cf6]/40 to-transparent blur-md transform rotate-6" />
+              <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
+                <div className="absolute w-56 h-56 md:w-80 md:h-80 bg-[#3b82f6]/20 rounded-full blur-3xl" />
+                <div className="relative flex items-end gap-1.5 sm:gap-2 md:gap-3 h-24 sm:h-32 md:h-44">
+                  {SOUNDWAVE_BARS.map((heightPct, i) => (
+                    <span
+                      key={i}
+                      className="w-2 sm:w-2.5 md:w-3 rounded-full bg-[#3b82f6]"
+                      style={{
+                        height: `${heightPct}%`,
+                        animation: `soundwave 1.4s ease-in-out ${i * 0.09}s infinite alternate`,
+                      }}
+                    />
+                  ))}
+                </div>
+                <style>{`@keyframes soundwave { 0% { transform: scaleY(0.35); opacity: 0.55; } 100% { transform: scaleY(1); opacity: 1; } }`}</style>
               </div>
             }
           />

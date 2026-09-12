@@ -26,3 +26,18 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
 
   return body as T;
 }
+
+/** Uploads a single image file to local disk storage, returns its public URL. */
+export async function uploadImage(file: File): Promise<{ url: string }> {
+  const form = new FormData();
+  form.append("file", file);
+
+  const res = await fetch("/api/upload", { method: "POST", credentials: "same-origin", body: form });
+  const body = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    throw new ApiRequestError(res.status, (body && body.error) || `Upload failed (${res.status})`);
+  }
+
+  return body as { url: string };
+}

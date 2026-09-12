@@ -27,19 +27,16 @@ function EarphoneMesh() {
 export default function EarphoneFeatureModel() {
   return (
     <div className="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing">
-      <Canvas
-        camera={{ position: [0, 0, 4], fov: 45 }}
-        gl={{ antialias: true, alpha: true }}
-      >
+      <Canvas camera={{ position: [0, 0, 4], fov: 45 }} gl={{ antialias: true, alpha: true }}>
         <ambientLight intensity={1.5} />
         <directionalLight position={[5, 10, 5]} intensity={2} />
         <directionalLight position={[-5, -10, -5]} intensity={1} />
         <Environment preset="city" />
-        <PresentationControls 
-          global 
-          snap={true} 
-          rotation={[0, 0.3, 0]} 
-          polar={[-Math.PI / 3, Math.PI / 3]} 
+        <PresentationControls
+          global
+          snap={true}
+          rotation={[0, 0.3, 0]}
+          polar={[-Math.PI / 3, Math.PI / 3]}
           azimuth={[-Math.PI / 1.4, Math.PI / 2]}
         >
           <EarphoneMesh />
@@ -48,3 +45,7 @@ export default function EarphoneFeatureModel() {
     </div>
   );
 }
+
+// Reused twice on the homepage (FeatureCard #1 and #3), so preload once up front
+// instead of re-fetching /base.glb the second time it scrolls into view.
+useGLTF.preload("/base.glb");
