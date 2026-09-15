@@ -8,17 +8,18 @@ type Params = Promise<{ id: string }>;
 export const POST = withApiHandler(async (request: Request, { params }: { params: Params }) => {
   const { id } = await params;
   const user = await getCurrentUser();
+  if (!user) throw new ApiError(401, "Log in to mark a review as helpful.");
   await connectDB();
 
   const review = await Review.findById(id);
   if (!review) throw new ApiError(404, "Review not found.");
 
-  if (user && review.helpfulBy.some((u) => u.toString() === user._id.toString())) {
+  if (review.helpfulBy.some((u) => u.toString() === user._id.toString())) {
     return jsonOk({ helpfulCount: review.helpfulCount });
   }
 
   review.helpfulCount += 1;
-  if (user) review.helpfulBy.push(user._id);
+  review.helpfulBy.push(user._id);
   await review.save();
 
   return jsonOk({ helpfulCount: review.helpfulCount });

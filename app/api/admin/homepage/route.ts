@@ -21,6 +21,10 @@ const homepageSchema = z.object({
   showBestSellers: z.boolean().optional(),
   showPromoBanner: z.boolean().optional(),
   showNewsletter: z.boolean().optional(),
+  brandStoryHeading: z.string().min(1).optional(),
+  brandStoryText: z.string().min(1).optional(),
+  brandStoryStats: z.array(z.object({ value: z.string().min(1), label: z.string().min(1) })).optional(),
+  benefits: z.array(z.object({ title: z.string().min(1), description: z.string().min(1) })).optional(),
 });
 
 export const PUT = withApiHandler(async (request: Request) => {

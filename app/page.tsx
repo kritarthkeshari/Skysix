@@ -169,7 +169,7 @@ export default async function Home() {
           />
         </div>
 
-        <CustomerBenefits />
+        <CustomerBenefits benefits={content.benefits} />
 
         <CategoryShowcase categories={categories} />
 
@@ -218,7 +218,7 @@ export default async function Home() {
 
         {content.showTestimonials && <Testimonials testimonials={testimonials} />}
 
-        <BrandStory />
+        <BrandStory heading={content.brandStoryHeading} text={content.brandStoryText} stats={content.brandStoryStats} />
 
         {content.showNewsletter && <Newsletter />}
 

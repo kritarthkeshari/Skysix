@@ -10,6 +10,73 @@ body {
   overscroll-behavior: none;
 }
 
+/* Styling for admin-authored CMS page HTML (app/policies/[slug]/page.tsx), rendered via
+   dangerouslySetInnerHTML — matches the site's gray/blue "font-light" text conventions
+   since raw HTML tags carry no Tailwind classes of their own. */
+.cms-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  color: #4b5563;
+  font-weight: 300;
+  line-height: 1.75;
+  font-size: 1rem;
+}
+
+@media (min-width: 768px) {
+  .cms-content {
+    font-size: 1.125rem;
+  }
+}
+
+.cms-content h2 {
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: #1b5cb8;
+}
+
+.cms-content h3,
+.cms-content h4 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.cms-content a {
+  color: #1b5cb8;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.cms-content ul,
+.cms-content ol {
+  padding-left: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cms-content ul {
+  list-style: disc;
+}
+
+.cms-content ol {
+  list-style: decimal;
+}
+
+.cms-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 1rem;
+}
+
+.cms-content blockquote {
+  border-left: 3px solid #dbeafe;
+  padding-left: 1rem;
+  color: #6b7280;
+  font-style: italic;
+}
+
 .scrollbar-hide {
   scrollbar-width: none;
   -ms-overflow-style: none;

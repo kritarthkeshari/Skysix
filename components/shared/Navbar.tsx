@@ -1,13 +1,14 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Heart, ShoppingBag, User, Search } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
 import { useWishlist } from "@/components/wishlist/WishlistProvider";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useSearchOverlay } from "@/components/shared/SearchProvider";
+import { getStoreSettings } from "@/lib/api/settings";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -15,6 +16,13 @@ export default function Navbar() {
   const { productIds } = useWishlist();
   const { user } = useAuth();
   const { open: openSearch } = useSearchOverlay();
+  const [logoUrl, setLogoUrl] = useState("");
+
+  useEffect(() => {
+    getStoreSettings()
+      .then((s) => setLogoUrl(s.logoUrl))
+      .catch(() => {});
+  }, []);
 
   if (pathname?.startsWith("/admin")) return null;
 
@@ -25,7 +33,8 @@ export default function Navbar() {
         <Link href="/" className="flex items-center gap-2">
           <span className="relative w-9 h-9 shrink-0">
             {/* Icon-only crop of the brand mark (the full lockup with wordmark is used in the footer) — reads cleanly at navbar size. */}
-            <Image src="/logo-mark.png" alt="" fill sizes="36px" priority className="object-contain" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- admin-uploadable path, same convention as Footer logo */}
+            <img src={logoUrl || "/logo-mark.png"} alt="" className="w-full h-full object-contain" />
           </span>
           <span className="text-[#2b5ba3] font-bold text-xl tracking-widest font-sans">SKYXIS</span>
         </Link>

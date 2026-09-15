@@ -3,10 +3,71 @@
 import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiRequestError } from "@/lib/api/client";
-import { StoreSettings, DEFAULT_SETTINGS } from "@/lib/api/settings";
+import { StoreSettings, DEFAULT_SETTINGS, FooterLink } from "@/lib/api/settings";
+import ImageUploadField from "@/components/admin/ImageUploadField";
 
 const inputClass =
   "mt-1.5 w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30";
+
+/** Add/edit/remove repeater for label+url pairs, shared by the footer nav and policy link lists. */
+function LinkListEditor({
+  title,
+  links,
+  onChange,
+}: {
+  title: string;
+  links: FooterLink[];
+  onChange: (links: FooterLink[]) => void;
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between">
+        <h3 className="text-xs font-semibold text-gray-600">{title}</h3>
+        <button
+          type="button"
+          onClick={() => onChange([...links, { label: "", url: "" }])}
+          className="inline-flex items-center gap-1 text-xs font-medium text-[#1b5cb8] hover:text-[#3b82f6]"
+        >
+          <Plus size={14} strokeWidth={2} />
+          Add Link
+        </button>
+      </div>
+      {links.map((link, i) => (
+        <div key={i} className="flex gap-2 items-center">
+          <input
+            placeholder="Label"
+            value={link.label}
+            onChange={(e) => {
+              const next = [...links];
+              next[i] = { ...next[i], label: e.target.value };
+              onChange(next);
+            }}
+            className={`${inputClass} mt-0 flex-1`}
+          />
+          <input
+            placeholder="/url or https://..."
+            value={link.url}
+            onChange={(e) => {
+              const next = [...links];
+              next[i] = { ...next[i], url: e.target.value };
+              onChange(next);
+            }}
+            className={`${inputClass} mt-0 flex-1`}
+          />
+          <button
+            type="button"
+            onClick={() => onChange(links.filter((_, idx) => idx !== i))}
+            aria-label="Remove link"
+            className="text-gray-400 hover:text-red-500 shrink-0"
+          >
+            <Trash2 size={16} strokeWidth={1.75} />
+          </button>
+        </div>
+      ))}
+      {links.length === 0 && <p className="text-xs text-gray-400">No links configured.</p>}
+    </div>
+  );
+}
 
 export default function AdminSettingsPage() {
   const [form, setForm] = useState<StoreSettings>(DEFAULT_SETTINGS);
@@ -186,6 +247,88 @@ export default function AdminSettingsPage() {
               </p>
             )}
           </div>
+        </div>
+
+        <div className="bg-white rounded-2xl p-6 shadow-sm flex flex-col gap-6">
+          <div>
+            <h2 className="text-sm font-semibold text-gray-800 mb-1">Branding &amp; Footer</h2>
+            <p className="text-xs text-gray-400">
+              Controls the site logo (navbar + footer) and the content shown in the storefront footer.
+            </p>
+          </div>
+
+          <ImageUploadField
+            label="Site Logo"
+            value={form.logoUrl}
+            onChange={(logoUrl) => setForm({ ...form, logoUrl })}
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Contact Address / Tagline
+              <textarea
+                rows={3}
+                value={form.contactAddress}
+                onChange={(e) => setForm({ ...form, contactAddress: e.target.value })}
+                className={inputClass}
+              />
+              <p className="text-xs text-gray-400 mt-1">One line per row — shown in the footer contact column.</p>
+            </label>
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Working Hours
+              <input
+                value={form.contactHours}
+                onChange={(e) => setForm({ ...form, contactHours: e.target.value })}
+                className={inputClass}
+              />
+            </label>
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Support Email
+              <input
+                type="email"
+                value={form.contactEmail}
+                onChange={(e) => setForm({ ...form, contactEmail: e.target.value })}
+                className={inputClass}
+              />
+            </label>
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Copyright Text
+              <input
+                value={form.copyrightText}
+                onChange={(e) => setForm({ ...form, copyrightText: e.target.value })}
+                className={inputClass}
+              />
+            </label>
+          </div>
+
+          <div>
+            <h3 className="text-xs font-semibold text-gray-600 mb-3">Social Links</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {(["youtube", "instagram", "facebook", "linkedin"] as const).map((key) => (
+                <label key={key} className="flex flex-col text-sm font-medium text-gray-700 capitalize">
+                  {key}
+                  <input
+                    placeholder="https://..."
+                    value={form.socialLinks[key]}
+                    onChange={(e) => setForm({ ...form, socialLinks: { ...form.socialLinks, [key]: e.target.value } })}
+                    className={`${inputClass} normal-case`}
+                  />
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <LinkListEditor
+            title="Footer Links"
+            links={form.footerLinks}
+            onChange={(footerLinks) => setForm({ ...form, footerLinks })}
+          />
+
+          <LinkListEditor
+            title="Policy Links"
+            links={form.policyLinks}
+            onChange={(policyLinks) => setForm({ ...form, policyLinks })}
+          />
         </div>
 
         {error && <p className="text-red-500 text-sm">{error}</p>}

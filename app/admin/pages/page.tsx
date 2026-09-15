@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Plus, Search, Trash2 } from "lucide-react";
-import { apiFetch, ApiRequestError } from "@/lib/api/client";
+import { useEffect, useRef, useState } from "react";
+import { Eye, ImagePlus, Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { apiFetch, ApiRequestError, uploadImage } from "@/lib/api/client";
 import { useConfirm } from "@/components/admin/ConfirmProvider";
 import Pagination from "@/components/admin/Pagination";
 
@@ -31,6 +31,30 @@ function PagesEditor() {
   const [form, setForm] = useState<CmsPage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [preview, setPreview] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const contentRef = useRef<HTMLTextAreaElement>(null);
+
+  async function handleInsertImage(file: File) {
+    setUploadingImage(true);
+    setError(null);
+    try {
+      const { url } = await uploadImage(file);
+      const tag = `<img src="${url}" alt="">`;
+      const el = contentRef.current;
+      if (form && el) {
+        const pos = el.selectionStart ?? form.content.length;
+        const next = form.content.slice(0, pos) + tag + form.content.slice(pos);
+        setForm({ ...form, content: next });
+      } else if (form) {
+        setForm({ ...form, content: form.content + tag });
+      }
+    } catch (err) {
+      setError(err instanceof ApiRequestError ? err.message : "Image upload failed.");
+    } finally {
+      setUploadingImage(false);
+    }
+  }
 
   async function load() {
     const data = await apiFetch<{ pages: CmsPage[] }>("/api/pages");
@@ -47,6 +71,7 @@ function PagesEditor() {
     setForm(page);
     setSaved(false);
     setError(null);
+    setPreview(false);
   }
 
   async function handleSave() {
@@ -97,15 +122,56 @@ function PagesEditor() {
                   className={inputClass}
                 />
               </label>
-              <label className="flex flex-col text-sm font-medium text-gray-700">
-                Content (blank line = new paragraph)
-                <textarea
-                  rows={10}
-                  value={form.content}
-                  onChange={(e) => setForm({ ...form, content: e.target.value })}
-                  className={`${inputClass} resize-y font-mono text-xs`}
-                />
-              </label>
+              <div className="flex flex-col text-sm font-medium text-gray-700">
+                <div className="flex items-center justify-between mb-1.5">
+                  <span>Content (HTML — script/style tags are stripped on save)</span>
+                  <div className="flex items-center gap-3">
+                    <label className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1b5cb8] hover:text-[#3b82f6] cursor-pointer">
+                      {uploadingImage ? (
+                        <Loader2 size={14} className="animate-spin" />
+                      ) : (
+                        <ImagePlus size={14} strokeWidth={2} />
+                      )}
+                      Insert Image
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+                        className="hidden"
+                        disabled={uploadingImage}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) handleInsertImage(file);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setPreview((v) => !v)}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-gray-700"
+                    >
+                      {preview ? <Pencil size={14} strokeWidth={2} /> : <Eye size={14} strokeWidth={2} />}
+                      {preview ? "Edit" : "Preview"}
+                    </button>
+                  </div>
+                </div>
+                {preview ? (
+                  <div className="bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 min-h-60">
+                    <p className="text-[10px] text-gray-400 mb-3 uppercase tracking-wide">
+                      Preview — sanitized on save, so scripts/styles here won&apos;t survive
+                    </p>
+                    <div className="cms-content" dangerouslySetInnerHTML={{ __html: form.content }} />
+                  </div>
+                ) : (
+                  <textarea
+                    ref={contentRef}
+                    rows={10}
+                    value={form.content}
+                    onChange={(e) => setForm({ ...form, content: e.target.value })}
+                    className={`${inputClass} resize-y font-mono text-xs`}
+                  />
+                )}
+              </div>
               <label className="flex flex-col text-sm font-medium text-gray-700">
                 SEO Title
                 <input

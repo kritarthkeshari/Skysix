@@ -14,7 +14,7 @@ export async function generateMetadata() {
   const page = await getPageBySlug("about");
   return {
     title: page?.seoTitle || "About | Skyxis",
-    description: page?.seoDescription || page?.paragraphs[0] || FALLBACK_INTRO,
+    description: page?.seoDescription || page?.excerpt || FALLBACK_INTRO,
     alternates: { canonical: "/about" },
   };
 }
@@ -22,7 +22,7 @@ export async function generateMetadata() {
 export default async function AboutPage() {
   const page = await getPageBySlug("about");
   const title = page?.title || FALLBACK_TITLE;
-  const intro = page?.paragraphs[0] || FALLBACK_INTRO;
+  const intro = page?.excerpt || FALLBACK_INTRO;
 
   return (
     <main className="relative w-full text-white pt-48 pb-16 min-h-screen">

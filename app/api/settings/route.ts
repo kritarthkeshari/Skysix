@@ -13,8 +13,18 @@ export const GET = withApiHandler(async () => {
     defaultDeliveryEstimate: settings.defaultDeliveryEstimate,
     taxRatePercent: settings.taxRatePercent,
     deliveryZones: settings.deliveryZones,
+    logoUrl: settings.logoUrl,
+    contactAddress: settings.contactAddress,
+    contactHours: settings.contactHours,
+    contactEmail: settings.contactEmail,
+    copyrightText: settings.copyrightText,
+    socialLinks: settings.socialLinks,
+    footerLinks: settings.footerLinks,
+    policyLinks: settings.policyLinks,
   });
 });
+
+const footerLinkSchema = z.object({ label: z.string().min(1), url: z.string().min(1) });
 
 const settingsSchema = z.object({
   shippingFee: z.number().min(0).optional(),
@@ -24,6 +34,21 @@ const settingsSchema = z.object({
   deliveryZones: z
     .array(z.object({ pinPrefix: z.string().min(1), label: z.string().min(1), estimatedDays: z.number().min(1) }))
     .optional(),
+  logoUrl: z.string().optional(),
+  contactAddress: z.string().optional(),
+  contactHours: z.string().optional(),
+  contactEmail: z.string().optional(),
+  copyrightText: z.string().optional(),
+  socialLinks: z
+    .object({
+      youtube: z.string().optional(),
+      instagram: z.string().optional(),
+      facebook: z.string().optional(),
+      linkedin: z.string().optional(),
+    })
+    .optional(),
+  footerLinks: z.array(footerLinkSchema).optional(),
+  policyLinks: z.array(footerLinkSchema).optional(),
 });
 
 export const PUT = withApiHandler(async (request: Request) => {

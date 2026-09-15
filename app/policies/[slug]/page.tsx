@@ -49,13 +49,8 @@ export default async function PolicyPage(props: PageProps<"/policies/[slug]">) {
 
         <div className="bg-white rounded-[2rem] p-6 md:p-12 shadow-sm">
           <h1 className="text-[#1b5cb8] text-3xl md:text-5xl font-light leading-tight mb-8">{page.title}</h1>
-          <div className="flex flex-col gap-5">
-            {page.paragraphs.map((paragraph, i) => (
-              <p key={i} className="text-gray-600 font-light leading-relaxed text-base md:text-lg">
-                {paragraph}
-              </p>
-            ))}
-          </div>
+          {/* Sanitized server-side (lib/server/htmlContent.ts) before storage and again on every read. */}
+          <div className="cms-content" dangerouslySetInnerHTML={{ __html: page.content }} />
         </div>
       </div>
 

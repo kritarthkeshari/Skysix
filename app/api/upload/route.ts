@@ -1,10 +1,11 @@
 import { randomUUID } from "crypto";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
-import { requireAdmin } from "@/lib/server/auth";
+import { requireUser } from "@/lib/server/auth";
 import { ApiError, jsonOk, withApiHandler } from "@/lib/server/api-helpers";
 
-// Local-disk image upload for admin forms (categories, products, coupons, banners).
+// Local-disk image upload, open to any logged-in user: admin forms (categories, products,
+// coupons, banners) and customer-submitted content (review photos) both go through this.
 // No external storage provider is configured yet — swap this for Cloudinary/S3 later
 // by changing only this route; every caller just does `POST /api/upload` and gets `{ url }`.
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -18,7 +19,7 @@ const EXT_BY_TYPE: Record<string, string> = {
 };
 
 export const POST = withApiHandler(async (request: Request) => {
-  await requireAdmin();
+  await requireUser();
 
   const form = await request.formData();
   const file = form.get("file");

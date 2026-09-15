@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { MessageSquare, ShieldCheck, ThumbsUp, Star, Plus, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { MessageSquare, ShieldCheck, ThumbsUp, Star, ImagePlus, Loader2, X } from "lucide-react";
 import RatingStars from "@/components/shared/RatingStars";
 import EmptyState from "@/components/shared/EmptyState";
 import { reviewsService, Review, ReviewsSummary } from "@/lib/reviews";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { ApiRequestError } from "@/lib/api/client";
+import { ApiRequestError, uploadImage } from "@/lib/api/client";
 
 const PAGE_SIZE = 3;
 
@@ -17,9 +17,23 @@ function WriteReviewForm({ productId, onSubmitted }: { productId: string; onSubm
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [images, setImages] = useState<string[]>([]);
-  const [imageInput, setImageInput] = useState("");
+  const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  async function handleAddPhoto(file: File) {
+    setUploading(true);
+    setError(null);
+    try {
+      const { url } = await uploadImage(file);
+      setImages((prev) => [...prev, url]);
+    } catch (err) {
+      setError(err instanceof ApiRequestError ? err.message : "Photo upload failed.");
+    } finally {
+      setUploading(false);
+    }
+  }
 
   if (!user) {
     return (
@@ -56,7 +70,6 @@ function WriteReviewForm({ productId, onSubmitted }: { productId: string; onSubm
       setBody("");
       setRating(5);
       setImages([]);
-      setImageInput("");
     } catch (err) {
       setError(err instanceof ApiRequestError ? err.message : "Couldn't submit your review. Please try again.");
     } finally {
@@ -104,45 +117,42 @@ function WriteReviewForm({ productId, onSubmitted }: { productId: string; onSubm
       />
 
       <div>
-        <div className="flex gap-2">
-          <input
-            type="text"
-            value={imageInput}
-            onChange={(e) => setImageInput(e.target.value)}
-            placeholder="Image URL (optional)"
-            className="flex-1 bg-white border border-gray-100 rounded-xl px-4 py-2 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30"
-          />
+        <div className="flex gap-2 flex-wrap items-center">
+          {images.map((src, i) => (
+            <div key={i} className="relative w-14 h-14 rounded-lg overflow-hidden bg-gray-100">
+              {/* eslint-disable-next-line @next/next/no-img-element -- uploaded local path, not a static import */}
+              <img src={src} alt="" className="w-full h-full object-cover" />
+              <button
+                type="button"
+                onClick={() => setImages((prev) => prev.filter((_, idx) => idx !== i))}
+                aria-label="Remove image"
+                className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/60 text-white flex items-center justify-center"
+              >
+                <X size={10} />
+              </button>
+            </div>
+          ))}
           <button
             type="button"
-            onClick={() => {
-              if (!imageInput.trim()) return;
-              setImages((prev) => [...prev, imageInput.trim()]);
-              setImageInput("");
-            }}
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#1b5cb8] hover:text-[#3b82f6] px-3"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading}
+            className="inline-flex items-center gap-1.5 bg-white hover:bg-gray-100 border border-gray-100 rounded-lg px-3 py-2 text-xs font-medium text-gray-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <Plus size={14} strokeWidth={2} />
-            Add
+            {uploading ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />}
+            {uploading ? "Uploading…" : "Add Photo"}
           </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) handleAddPhoto(file);
+              e.target.value = "";
+            }}
+          />
         </div>
-        {images.length > 0 && (
-          <div className="flex gap-2 mt-2 flex-wrap">
-            {images.map((src, i) => (
-              <div key={i} className="relative w-14 h-14 rounded-lg overflow-hidden bg-gray-100">
-                {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary admin/customer-entered URL, not a static import */}
-                <img src={src} alt="" className="w-full h-full object-cover" />
-                <button
-                  type="button"
-                  onClick={() => setImages((prev) => prev.filter((_, idx) => idx !== i))}
-                  aria-label="Remove image"
-                  className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/60 text-white flex items-center justify-center"
-                >
-                  <X size={10} />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
 
       {error && (
@@ -207,6 +217,7 @@ function DistributionBars({ summary }: { summary: ReviewsSummary }) {
 }
 
 function ReviewCard({ review, onMarkHelpful }: { review: Review; onMarkHelpful: (id: string) => void }) {
+  const { user } = useAuth();
   const [marked, setMarked] = useState(false);
 
   return (
@@ -247,7 +258,12 @@ function ReviewCard({ review, onMarkHelpful }: { review: Review; onMarkHelpful: 
       <button
         type="button"
         disabled={marked}
+        title={user ? undefined : "Log in to mark a review as helpful"}
         onClick={() => {
+          if (!user) {
+            window.location.href = "/login";
+            return;
+          }
           setMarked(true);
           onMarkHelpful(review.id);
         }}

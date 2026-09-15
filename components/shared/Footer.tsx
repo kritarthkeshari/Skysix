@@ -1,8 +1,20 @@
-import React from "react";
+"use client";
+
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import { getStoreSettings, DEFAULT_SETTINGS, StoreSettings } from "@/lib/api/settings";
 
 export default function Footer() {
+  // Seeded with the same defaults the DB starts with, so first paint matches the
+  // eventual admin-configured content instead of flashing empty state.
+  const [settings, setSettings] = useState<StoreSettings>(DEFAULT_SETTINGS);
+
+  useEffect(() => {
+    getStoreSettings()
+      .then(setSettings)
+      .catch(() => {});
+  }, []);
+
   return (
     <footer
       id="site-footer"
@@ -15,13 +27,14 @@ export default function Footer() {
           <div className="col-span-1 md:col-span-2 flex flex-col gap-4">
             <h4 className="font-bold text-lg mb-2">Contact Us</h4>
             <p className="font-light text-sm leading-relaxed max-w-sm">
-              Remote-first team,
-              <br />
-              Worldwide shipping,
-              <br />
-              Support in English
+              {settings.contactAddress.split("\n").map((line, i, arr) => (
+                <React.Fragment key={i}>
+                  {line}
+                  {i < arr.length - 1 && <br />}
+                </React.Fragment>
+              ))}
             </p>
-            <p className="font-light text-sm mt-2">Working hours: Mon&ndash;Fri, 9am&ndash;6pm EST</p>
+            <p className="font-light text-sm mt-2">{settings.contactHours}</p>
             <Link
               href="/support"
               className="font-light text-sm mt-4 underline underline-offset-4 flex items-center gap-2"
@@ -32,7 +45,7 @@ export default function Footer() {
               Message us
             </Link>
             <a
-              href="mailto:support@skyxis.com"
+              href={`mailto:${settings.contactEmail}`}
               className="font-light text-sm underline underline-offset-4 flex items-center gap-2 mt-1"
             >
               <svg
@@ -49,54 +62,28 @@ export default function Footer() {
                   d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
                 />
               </svg>
-              support@skyxis.com
+              {settings.contactEmail}
             </a>
           </div>
 
           {/* Links Column */}
           <div className="flex flex-col gap-4">
             <h4 className="font-bold text-lg mb-2 hidden md:block opacity-0">Links</h4>
-            <Link href="/" className="font-light text-sm hover:underline">
-              Home
-            </Link>
-            <Link href="/products" className="font-light text-sm hover:underline">
-              Products
-            </Link>
-            <Link href="/about" className="font-light text-sm hover:underline">
-              About Us
-            </Link>
-            <Link href="/support" className="font-light text-sm hover:underline">
-              Contact Us
-            </Link>
-            <Link href="/support" className="font-light text-sm hover:underline">
-              Support
-            </Link>
-            <Link href="/blog" className="font-light text-sm hover:underline">
-              Blogs
-            </Link>
+            {settings.footerLinks.map((link, i) => (
+              <Link key={i} href={link.url} className="font-light text-sm hover:underline">
+                {link.label}
+              </Link>
+            ))}
           </div>
 
           {/* Policies Column */}
           <div className="flex flex-col gap-4 mt-8 md:mt-0">
             <h4 className="font-bold text-lg mb-2">Policies</h4>
-            <Link href="/policies/shipping" className="font-light text-sm hover:underline">
-              Shipping
-            </Link>
-            <Link href="/policies/return" className="font-light text-sm hover:underline">
-              Return
-            </Link>
-            <Link href="/policies/privacy-policy" className="font-light text-sm hover:underline">
-              Privacy Policy
-            </Link>
-            <Link href="/policies/terms-conditions" className="font-light text-sm hover:underline">
-              Terms &amp; Conditions
-            </Link>
-            <Link href="/policies/battery-replacement" className="font-light text-sm hover:underline">
-              Battery Replacement
-            </Link>
-            <Link href="/policies/warranty-information" className="font-light text-sm hover:underline">
-              Warranty Information
-            </Link>
+            {settings.policyLinks.map((link, i) => (
+              <Link key={i} href={link.url} className="font-light text-sm hover:underline">
+                {link.label}
+              </Link>
+            ))}
           </div>
         </div>
 
@@ -105,22 +92,19 @@ export default function Footer() {
 
         {/* Logo */}
         <div className="w-full flex justify-center mb-8">
-          <Image
-            src="/logo.png"
+          {/* eslint-disable-next-line @next/next/no-img-element -- admin-uploaded path, same convention as Banner images */}
+          <img
+            src={settings.logoUrl || "/logo.png"}
             alt="Skyxis"
-            width={640}
-            height={640}
             className="w-40 sm:w-52 md:w-64 lg:w-72 h-auto opacity-90"
           />
         </div>
 
         {/* Bottom Bar */}
         <div className="flex flex-col md:flex-row justify-between items-center gap-6 mt-8">
-          <p className="font-bold text-xs text-center md:text-left">
-            Copyright © 2026, Skyxis Labs. All Rights Reserved.
-          </p>
+          <p className="font-bold text-xs text-center md:text-left">{settings.copyrightText}</p>
           <div className="flex gap-6">
-            <a href="#" className="hover:opacity-80">
+            <a href={settings.socialLinks.youtube || "#"} className="hover:opacity-80">
               {/* YouTube */}
               <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -130,7 +114,7 @@ export default function Footer() {
                 />
               </svg>
             </a>
-            <a href="#" className="hover:opacity-80">
+            <a href={settings.socialLinks.instagram || "#"} className="hover:opacity-80">
               {/* Instagram */}
               <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -140,7 +124,7 @@ export default function Footer() {
                 />
               </svg>
             </a>
-            <a href="#" className="hover:opacity-80">
+            <a href={settings.socialLinks.facebook || "#"} className="hover:opacity-80">
               {/* Facebook */}
               <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -150,7 +134,7 @@ export default function Footer() {
                 />
               </svg>
             </a>
-            <a href="#" className="hover:opacity-80">
+            <a href={settings.socialLinks.linkedin || "#"} className="hover:opacity-80">
               {/* LinkedIn */}
               <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path

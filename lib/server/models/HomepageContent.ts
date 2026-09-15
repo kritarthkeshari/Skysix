@@ -6,6 +6,33 @@ import { connectDB } from "@/lib/server/db";
  * homepage — hero copy plus which optional sections are switched on — so an
  * admin can tweak the landing page without a redeploy.
  */
+const StatSchema = new Schema(
+  { value: { type: String, required: true }, label: { type: String, required: true } },
+  { _id: false }
+);
+const BenefitSchema = new Schema(
+  { title: { type: String, required: true }, description: { type: String, required: true } },
+  { _id: false }
+);
+
+const DEFAULT_STATS = [
+  { value: "2026", label: "Year founded" },
+  { value: "100%", label: "Engineered in-house" },
+  { value: "1", label: "Team, one standard" },
+];
+
+const DEFAULT_BENEFITS = [
+  {
+    title: "Secure Payment",
+    description: "Every transaction is encrypted end-to-end, so your payment details stay yours.",
+  },
+  { title: "Quality Guarantee", description: "Every unit is tested before it ships, backed by a 2-year warranty." },
+  {
+    title: "Easy Delivery",
+    description: "Free delivery on orders over ₹1,500, with tracking from the moment it ships.",
+  },
+];
+
 const HomepageContentSchema = new Schema({
   _id: { type: String, default: "home" },
   heroTitle: { type: String, default: "Silence, engineered.\nSound, perfected." },
@@ -24,6 +51,22 @@ const HomepageContentSchema = new Schema({
   showBestSellers: { type: Boolean, default: true },
   showPromoBanner: { type: Boolean, default: true },
   showNewsletter: { type: Boolean, default: true },
+
+  // Brand Story section (components/home/BrandStory.tsx)
+  brandStoryHeading: {
+    type: String,
+    default: "Founded in 2026 on a simple idea: audio technology should feel invisible, not intrusive.",
+  },
+  brandStoryText: {
+    type: String,
+    default:
+      "Every Skyxis product is engineered in-house, from the driver tuning to the ANC firmware — so the sound, the fit, and the feel all come from one team with one standard.",
+  },
+  brandStoryStats: { type: [StatSchema], default: DEFAULT_STATS },
+
+  // Customer Benefits section (components/home/CustomerBenefits.tsx) — icons are fixed
+  // per slot (shield/badge/truck) so only the copy for the 3 existing slots is editable.
+  benefits: { type: [BenefitSchema], default: DEFAULT_BENEFITS },
 });
 
 export type HomepageContentDoc = InferSchemaType<typeof HomepageContentSchema> & { _id: string };

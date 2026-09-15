@@ -1,7 +1,5 @@
 import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGODB_URI;
-
 /**
  * Cached across hot reloads / route handler invocations so we don't open a new
  * connection per request in dev, and reuse the pool in production.
@@ -19,6 +17,7 @@ const cache: MongooseCache = global.__skyxisMongoose ?? { conn: null, promise: n
 global.__skyxisMongoose = cache;
 
 export async function connectDB(): Promise<typeof mongoose> {
+  const MONGODB_URI = process.env.MONGODB_URI;
   if (!MONGODB_URI) {
     throw new Error("MONGODB_URI is not set. Add it to your environment (see .env.example).");
   }

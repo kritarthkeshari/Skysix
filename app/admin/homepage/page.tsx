@@ -6,6 +6,16 @@ import { apiFetch, ApiRequestError } from "@/lib/api/client";
 const inputClass =
   "mt-1.5 w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30";
 
+interface Stat {
+  value: string;
+  label: string;
+}
+
+interface Benefit {
+  title: string;
+  description: string;
+}
+
 interface HomepageContent {
   heroTitle: string;
   heroSubtitle: string;
@@ -16,7 +26,13 @@ interface HomepageContent {
   showBestSellers: boolean;
   showPromoBanner: boolean;
   showNewsletter: boolean;
+  brandStoryHeading: string;
+  brandStoryText: string;
+  brandStoryStats: Stat[];
+  benefits: Benefit[];
 }
+
+const BENEFIT_LABELS = ["Secure Payment slot", "Quality Guarantee slot", "Easy Delivery slot"];
 
 const SECTION_TOGGLES: { key: keyof HomepageContent; label: string }[] = [
   { key: "showDeals", label: "Deals / Discounts" },
@@ -91,7 +107,93 @@ export default function AdminHomepagePage() {
           />
         </label>
 
-        <div>
+        <div className="border-t border-gray-100 pt-5">
+          <span className="block text-sm font-semibold text-gray-800 mb-3">Brand Story Section</span>
+          <div className="flex flex-col gap-4">
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Heading
+              <textarea
+                required
+                rows={2}
+                value={form.brandStoryHeading}
+                onChange={(e) => setForm({ ...form, brandStoryHeading: e.target.value })}
+                className={`${inputClass} resize-none`}
+              />
+            </label>
+            <label className="flex flex-col text-sm font-medium text-gray-700">
+              Body Text
+              <textarea
+                required
+                rows={3}
+                value={form.brandStoryText}
+                onChange={(e) => setForm({ ...form, brandStoryText: e.target.value })}
+                className={`${inputClass} resize-none`}
+              />
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {form.brandStoryStats.map((stat, i) => (
+                <div key={i} className="flex flex-col gap-1.5">
+                  <input
+                    placeholder="Value (e.g. 2026)"
+                    value={stat.value}
+                    onChange={(e) => {
+                      const next = [...form.brandStoryStats];
+                      next[i] = { ...next[i], value: e.target.value };
+                      setForm({ ...form, brandStoryStats: next });
+                    }}
+                    className={`${inputClass} mt-0`}
+                  />
+                  <input
+                    placeholder="Label"
+                    value={stat.label}
+                    onChange={(e) => {
+                      const next = [...form.brandStoryStats];
+                      next[i] = { ...next[i], label: e.target.value };
+                      setForm({ ...form, brandStoryStats: next });
+                    }}
+                    className={`${inputClass} mt-0`}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="border-t border-gray-100 pt-5">
+          <span className="block text-sm font-semibold text-gray-800 mb-1">Customer Benefits Section</span>
+          <p className="text-xs text-gray-400 mb-3">Icons are fixed per slot; only the copy is editable.</p>
+          <div className="flex flex-col gap-4">
+            {form.benefits.map((benefit, i) => (
+              <div key={i} className="bg-gray-50/60 border border-gray-100 rounded-xl p-3 flex flex-col gap-2">
+                <span className="text-[10px] font-medium text-gray-400 uppercase tracking-wide">
+                  {BENEFIT_LABELS[i] ?? `Benefit ${i + 1}`}
+                </span>
+                <input
+                  placeholder="Title"
+                  value={benefit.title}
+                  onChange={(e) => {
+                    const next = [...form.benefits];
+                    next[i] = { ...next[i], title: e.target.value };
+                    setForm({ ...form, benefits: next });
+                  }}
+                  className={`${inputClass} mt-0 bg-white`}
+                />
+                <input
+                  placeholder="Description"
+                  value={benefit.description}
+                  onChange={(e) => {
+                    const next = [...form.benefits];
+                    next[i] = { ...next[i], description: e.target.value };
+                    setForm({ ...form, benefits: next });
+                  }}
+                  className={`${inputClass} mt-0 bg-white`}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="border-t border-gray-100 pt-5">
           <span className="block text-sm font-medium text-gray-700 mb-2">Sections</span>
           <div className="flex flex-col gap-2">
             {SECTION_TOGGLES.map(({ key, label }) => (

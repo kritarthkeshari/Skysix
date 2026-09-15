@@ -34,6 +34,7 @@ export const metadata: Metadata = {
 
 import Navbar from "@/components/shared/Navbar";
 import MobileNav from "@/components/shared/MobileNav";
+import BackToTop from "@/components/shared/BackToTop";
 
 export default function RootLayout({
   children,
@@ -53,6 +54,7 @@ export default function RootLayout({
                 <Navbar />
                 <SmoothScroll>{children}</SmoothScroll>
                 <MobileNav />
+                <BackToTop />
                 <CartDrawer />
                 <SearchOverlay />
               </SearchProvider>

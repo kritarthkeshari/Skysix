@@ -24,18 +24,18 @@ export default function ScrollContainer() {
       },
     });
 
-    // 0 to 20%: Fade out title
-    tl.to(titleRef.current, { opacity: 0, y: -50, duration: 20 });
+    // Fade out title
+    tl.to(titleRef.current, { opacity: 0, y: -50, duration: 15 });
 
-    // 20% to 40%: Fade in Feature 1
-    tl.fromTo(feature1Ref.current, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 20 });
-    // 40% to 60%: Fade out Feature 1
-    tl.to(feature1Ref.current, { opacity: 0, y: -50, duration: 20 });
+    // Fade in Feature 1, hold so it's actually readable, then fade out
+    tl.fromTo(feature1Ref.current, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 15 });
+    tl.to(feature1Ref.current, { opacity: 1, y: 0, duration: 15 });
+    tl.to(feature1Ref.current, { opacity: 0, y: -50, duration: 15 });
 
-    // 60% to 80%: Fade in Feature 2
-    tl.fromTo(feature2Ref.current, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 20 });
-    // 80% to 100%: Fade out Feature 2
-    tl.to(feature2Ref.current, { opacity: 0, y: -50, duration: 20 });
+    // Fade in Feature 2, hold, then fade out
+    tl.fromTo(feature2Ref.current, { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 15 });
+    tl.to(feature2Ref.current, { opacity: 1, y: 0, duration: 15 });
+    tl.to(feature2Ref.current, { opacity: 0, y: -50, duration: 15 });
 
     return () => {
       ScrollTrigger.getAll().forEach((t) => t.kill());

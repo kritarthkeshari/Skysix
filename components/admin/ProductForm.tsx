@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Eye, Plus, Star, Trash2 } from "lucide-react";
 import { apiFetch, ApiRequestError } from "@/lib/api/client";
 import { Product, ProductCategory } from "@/types/product";
 import Modal from "@/components/admin/Modal";
@@ -285,9 +285,64 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
             Add Image
           </button>
         </div>
+        <p className="text-xs text-gray-400 mb-3">
+          The first image is the product&apos;s cover photo shown in listings. Reorder with the arrows to change it.
+        </p>
         <div className="flex flex-col gap-3">
           {form.images.map((img, i) => (
             <div key={i} className="flex gap-3 items-start bg-gray-50/60 border border-gray-100 rounded-xl p-3">
+              <div className="flex flex-col items-center gap-1 shrink-0 mt-7">
+                {i === 0 ? (
+                  <span
+                    className="inline-flex items-center gap-1 text-[10px] font-medium text-[#f59e0b]"
+                    title="Cover image"
+                  >
+                    <Star size={12} strokeWidth={2} fill="currentColor" />
+                    Cover
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = [...form.images];
+                      const [moved] = next.splice(i, 1);
+                      next.unshift(moved);
+                      update("images", next);
+                    }}
+                    className="text-[10px] font-medium text-gray-400 hover:text-[#1b5cb8]"
+                  >
+                    Make cover
+                  </button>
+                )}
+                <div className="flex gap-1">
+                  <button
+                    type="button"
+                    disabled={i === 0}
+                    onClick={() => {
+                      const next = [...form.images];
+                      [next[i - 1], next[i]] = [next[i], next[i - 1]];
+                      update("images", next);
+                    }}
+                    aria-label="Move image up"
+                    className="text-gray-400 hover:text-[#1b5cb8] disabled:opacity-30 disabled:cursor-not-allowed"
+                  >
+                    <ChevronUp size={16} strokeWidth={1.75} />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={i === form.images.length - 1}
+                    onClick={() => {
+                      const next = [...form.images];
+                      [next[i], next[i + 1]] = [next[i + 1], next[i]];
+                      update("images", next);
+                    }}
+                    aria-label="Move image down"
+                    className="text-gray-400 hover:text-[#1b5cb8] disabled:opacity-30 disabled:cursor-not-allowed"
+                  >
+                    <ChevronDown size={16} strokeWidth={1.75} />
+                  </button>
+                </div>
+              </div>
               <ImageUploadField
                 label={`Image ${i + 1}`}
                 value={img.src ?? ""}
