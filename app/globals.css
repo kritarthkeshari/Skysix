@@ -142,3 +142,26 @@ input[type="button"]:not(:disabled) {
     animation: none;
   }
 }
+
+/* Only animates Y-offset/scale via `transform` — horizontal centering is the separate
+   `translate` CSS property (Tailwind v4's -translate-x-1/2), so the two never combine. */
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-popover-in {
+  animation: popover-in 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-popover-in {
+    animation: none;
+  }
+}

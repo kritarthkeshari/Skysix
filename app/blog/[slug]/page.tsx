@@ -3,22 +3,22 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import Footer from "@/components/shared/Footer";
-import { getAllPosts, getPostBySlug } from "@/lib/blog";
+import { getPostBySlug } from "@/lib/server/blog";
 
-export function generateStaticParams() {
-  return getAllPosts().map((post) => ({ slug: post.slug }));
-}
+// Rendered on-demand rather than pre-generated: blog posts are admin-editable and
+// Vercel's build environment shouldn't need live Mongo access to produce a deployable build.
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata(props: PageProps<"/blog/[slug]">) {
   const { slug } = await props.params;
-  const post = getPostBySlug(slug);
+  const post = await getPostBySlug(slug);
   if (!post) return { title: "Post not found | Skyxis" };
   return { title: `${post.title} | Skyxis`, description: post.excerpt };
 }
 
 export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
   const { slug } = await props.params;
-  const post = getPostBySlug(slug);
+  const post = await getPostBySlug(slug);
 
   if (!post) notFound();
 
@@ -57,13 +57,8 @@ export default async function BlogPostPage(props: PageProps<"/blog/[slug]">) {
 
           <h1 className="text-[#1b5cb8] text-3xl md:text-5xl font-light leading-tight mb-8">{post.title}</h1>
 
-          <div className="flex flex-col gap-5">
-            {post.content.map((paragraph, i) => (
-              <p key={i} className="text-gray-600 font-light leading-relaxed text-base md:text-lg">
-                {paragraph}
-              </p>
-            ))}
-          </div>
+          {/* Sanitized server-side (lib/server/htmlContent.ts) before storage and again on every read. */}
+          <div className="cms-content" dangerouslySetInnerHTML={{ __html: post.content }} />
         </div>
       </div>
 

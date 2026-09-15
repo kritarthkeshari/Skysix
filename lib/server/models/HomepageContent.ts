@@ -75,9 +75,34 @@ export const HomepageContent =
   (mongoose.models.HomepageContent as Model<HomepageContentDoc>) ??
   mongoose.model<HomepageContentDoc>("HomepageContent", HomepageContentSchema);
 
+// Plain-object fallback for any doc saved before a field below existed — `.lean()` (see
+// getHomepageContent()) returns the document exactly as stored, so it does NOT backfill
+// schema defaults for missing fields the way a hydrated Mongoose document would.
+const FIELD_DEFAULTS = {
+  heroTitle: "Silence, engineered.\nSound, perfected.",
+  heroSubtitle:
+    "Skyxis builds premium headphones, earbuds, and accessories designed around one standard: uncompromising audio, invisible technology.",
+  statementText: "Engineered with the\nindustry's most advanced\nAdaptive ANC for\nuncompromising silence",
+  showDeals: true,
+  showTestimonials: true,
+  showNewArrivals: true,
+  showBestSellers: true,
+  showPromoBanner: true,
+  showNewsletter: true,
+  brandStoryHeading: "Founded in 2026 on a simple idea: audio technology should feel invisible, not intrusive.",
+  brandStoryText:
+    "Every Skyxis product is engineered in-house, from the driver tuning to the ANC firmware — so the sound, the fit, and the feel all come from one team with one standard.",
+  brandStoryStats: DEFAULT_STATS,
+  benefits: DEFAULT_BENEFITS,
+};
+
+// Returns a plain object (not a live Mongoose document): its array fields (brandStoryStats,
+// benefits) get passed straight into client components, and a live document's internal
+// circular refs make React's Server Component serializer recurse until the stack overflows.
 export async function getHomepageContent(): Promise<HomepageContentDoc> {
   await connectDB();
-  const existing = await HomepageContent.findById("home");
-  if (existing) return existing;
-  return HomepageContent.create({ _id: "home" });
+  const existing = await HomepageContent.findById("home").lean();
+  if (existing) return { ...FIELD_DEFAULTS, ...existing } as HomepageContentDoc;
+  const created = await HomepageContent.create({ _id: "home" });
+  return created.toObject() as HomepageContentDoc;
 }

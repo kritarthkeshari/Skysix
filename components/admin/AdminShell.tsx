@@ -21,6 +21,8 @@ import {
   Menu,
   X,
   Home,
+  Info,
+  Newspaper,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api/client";
 import ConfirmProvider from "@/components/admin/ConfirmProvider";
@@ -38,7 +40,9 @@ const NAV_ITEMS = [
   { href: "/admin/banners", label: "Banners", icon: ImageIcon },
   { href: "/admin/reviews", label: "Reviews", icon: Star },
   { href: "/admin/pages", label: "CMS Pages", icon: FileText },
+  { href: "/admin/blog", label: "Blog", icon: Newspaper },
   { href: "/admin/homepage", label: "Homepage", icon: Home },
+  { href: "/admin/about", label: "About Page", icon: Info },
   { href: "/admin/contact", label: "Contact Us", icon: Mail },
   { href: "/admin/settings", label: "Shipping & Tax", icon: Truck },
 ];

@@ -102,43 +102,43 @@ export default function SearchOverlay() {
         type="button"
         aria-label="Close search"
         onClick={close}
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        className="absolute inset-0 bg-black/30 backdrop-blur-sm"
       />
 
       <div
         role="dialog"
         aria-modal="true"
         aria-label="Search products"
-        className="absolute top-0 left-0 right-0 bg-white shadow-2xl max-h-[85vh] overflow-y-auto"
+        className="animate-popover-in fixed top-24 left-1/2 -translate-x-1/2 w-[92%] max-w-lg bg-white/95 backdrop-blur-xl border border-white/60 rounded-[2rem] shadow-2xl max-h-[75vh] overflow-y-auto"
       >
-        <div className="w-full max-w-2xl mx-auto px-4 pt-6 pb-10">
+        <div className="w-full px-5 pt-5 pb-6">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               runSearch(query);
             }}
-            className="flex items-center gap-3"
+            className="flex items-center gap-2 bg-gray-50 border border-gray-100 rounded-full px-4 py-2.5 focus-within:ring-2 focus-within:ring-[#3b82f6]/30"
           >
-            <Search size={20} className="text-gray-400 shrink-0" strokeWidth={1.75} />
+            <Search size={18} className="text-gray-400 shrink-0" strokeWidth={1.75} />
             <input
               ref={inputRef}
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search products, SKU, brand..."
-              className="flex-1 text-lg text-gray-800 placeholder:text-gray-300 focus:outline-none py-2"
+              className="flex-1 min-w-0 text-sm text-gray-800 placeholder:text-gray-400 focus:outline-none bg-transparent"
             />
             <button
               type="button"
               onClick={close}
               aria-label="Close search"
-              className="text-gray-400 hover:text-gray-700 p-2 rounded-full hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
+              className="text-gray-400 hover:text-gray-700 p-1 rounded-full hover:bg-gray-200/60 focus-visible:outline-2 focus-visible:outline-[#3b82f6] shrink-0"
             >
-              <X size={20} />
+              <X size={16} />
             </button>
           </form>
 
-          <div className="mt-6">
+          <div className="mt-5">
             {query.trim() ? (
               loading ? (
                 <p className="text-sm text-gray-400">Searching...</p>

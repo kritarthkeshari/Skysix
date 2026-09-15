@@ -51,7 +51,33 @@ You flagged a review's "Helpful (2)" button sitting under an empty gray box. The
 
 Built one shared component (`components/shared/FallbackImage.tsx`) that catches the load error and shows a small icon instead, and swapped it into every place in the codebase with the same gap: review photos (both the card and the write-review preview), the admin `ImageUploadField` used everywhere (banners/products/categories/settings/logo), admin product/inventory table thumbnails, admin order quick-view + order detail images, the promotional banner image, product variant swatch images, the site logo (navbar + footer), user avatars (navbar + account page), and product highlight images. Verified live with Playwright: created a real review with a deliberately broken image path, confirmed the fallback icon renders exactly where the blank box was, then deleted the test data.
 
+## Bonus fix #3 — Cloudinary confusion
+
+I don't have Cloudinary credentials to give you — nothing was ever integrated (that's why it's still 🚫 above). You need to create a Cloudinary account yourself and send me the cloud name + API key + API secret from your dashboard.
+
+## Bonus fix #4 — production Banner creation confirmed broken
+
+While seeding data on prod (skysix-new-main.vercel.app) via the admin UI, creating a banner failed with a real `500` from `/api/upload` — confirmed via network log, not speculation. This is the local-disk storage limitation from #11/#26 actually triggering in production: Vercel's serverless filesystem is read-only outside `/tmp`, so every image upload on prod (banners, products, categories, reviews, logo) is currently broken until Cloudinary is wired in. This makes Cloudinary the highest-priority credential to send.
+
+## Bonus fix #5 — search redesigned as a popover
+
+The search overlay was a full-width bar spanning edge-to-edge under the navbar — redesigned as a centered floating popover (`components/shared/SearchOverlay.tsx`) matching the site's rounded/backdrop-blur look, with an entrance animation (`.animate-popover-in` in `globals.css`). Also fixed a real bug this introduced: the popover visibly jumped from the left edge to center on open — Tailwind v4 moved `-translate-x-1/2` to a separate `translate` CSS property from `transform`, and the animation keyframe was setting `transform: translate(-50%, ...)` too, so both applied simultaneously and briefly overshot to -100%. Fixed by keeping the keyframe on `transform` (Y-offset/scale only) and letting the Tailwind utility own horizontal centering.
+
+## Bonus fix #6 — About page redesigned, made fully admin-editable
+
+Redesigned end to end: hero (unchanged, CMS-driven), then alternating image/content story blocks (row 1: content left/image right, row 2 flipped, ...), a mission statement, and a values grid — all with GSAP scroll-reveal animation (reusing the already-installed library, no new dependency). New `AboutContent` model backs the mission text, story blocks (image/heading/text, reorderable), and values (icon/title/description) — admin UI at `/admin/about`. Real product photography used throughout (`/assets/skyxis-*.jpg`), verified they're genuine Skyxis assets before using them (there were some unrelated competitor-brand reference images sitting in `public/assets/image/` — did not use those).
+
+## Bonus fix #7 — real RSC-serialization bug found and fixed (affects all future CMS fields)
+
+Building the About page surfaced a genuine crash: `getHomepageContent()`/`getAboutContent()` returned live Mongoose documents, and passing their array fields (stats, benefits, story blocks) as props into a "use client" component made React's server-component serializer recurse into Mongoose's internal circular references until the stack overflowed. Fixed by returning plain objects (`.lean()`/`.toObject()`) instead.
+
+That fix then surfaced a second, subtler bug: `.lean()` returns a document exactly as stored in MongoDB — it does **not** backfill Mongoose schema defaults for fields that didn't exist when the document was first created. Any doc saved before a new field was added would read that field back as `undefined` and crash the page. Fixed properly (not just for my local dev data) by merging a plain-object `FIELD_DEFAULTS` constant under whatever the database returns, in both `getHomepageContent()` and `getAboutContent()`. This is a real fragility class worth knowing about: it'll bite again if new fields get added to `Settings` or other singleton models later without the same defaults-merge pattern.
+
+## Bonus fix #8 — Blog is now fully admin-managed
+
+Blog posts were 100% hardcoded in `lib/blog.ts` (3 static posts, no database, no admin). Built: `BlogPost` model, public API routes (`/api/blog`, `/api/blog/[slug]`), and an admin editor at `/admin/blog` — reuses the same rich-HTML-with-sanitization + Insert Image + Preview pattern already built for CMS Pages. Migrated the 3 existing posts into the database with zero content loss, updated the storefront list/detail pages and the sitemap to read from the database, and deleted the old static file. Verified live: post list renders, individual post pages render sanitized HTML correctly, and the admin editor loads/edits a migrated post correctly.
+
 ## Still open / waiting on you
 
-1. **Credentials** — Cloudinary, Shiprocket, SMTP. Send these and I'll wire all three in immediately.
+1. **Credentials** — Cloudinary (now confirmed actively broken on prod, see above), Shiprocket, SMTP. Send these and I'll wire all three in immediately.
 2. **Clarification** — items #2, #3, #15, #19 (vague design/spacing complaints) need a specific page or screenshot.
