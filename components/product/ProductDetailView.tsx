@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { PackageCheck, RotateCcw, Truck, Share2, Check, ShieldCheck } from "lucide-react";
 import { Product } from "@/types/product";
 import { useCart } from "@/components/cart/CartProvider";
+import FallbackImage from "@/components/shared/FallbackImage";
 import { getEffectivePrice, getStockStatus, resolveVariantImage, resolveVariantLabels } from "@/lib/products";
 import { formatPrice } from "@/lib/format";
 import PriceDisplay from "@/components/product/PriceDisplay";
@@ -157,8 +158,7 @@ export default function ProductDetailView({ product, preview = false }: { produc
                     }`}
                   >
                     {option.image && (
-                      // eslint-disable-next-line @next/next/no-img-element -- swatch thumbnail, next/image overhead not worth it
-                      <img src={option.image} alt="" className="w-14 h-14 rounded-xl object-cover" />
+                      <FallbackImage src={option.image} alt="" className="w-14 h-14 rounded-xl object-cover" />
                     )}
                     <span className="text-xs font-medium text-gray-700 leading-tight">
                       {option.label}

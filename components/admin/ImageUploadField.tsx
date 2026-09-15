@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { ImagePlus, Loader2, X } from "lucide-react";
 import { uploadImage, ApiRequestError } from "@/lib/api/client";
+import FallbackImage from "@/components/shared/FallbackImage";
 
 /** Labeled file picker that uploads to local disk storage and reports back the resulting URL. */
 export default function ImageUploadField({
@@ -37,8 +38,7 @@ export default function ImageUploadField({
       <div className="mt-1.5 flex items-center gap-3">
         {value ? (
           <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-gray-100 border border-gray-100 shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary uploaded/local paths, not an optimizable known asset */}
-            <img src={value} alt="" className="w-full h-full object-cover" />
+            <FallbackImage src={value} alt="" className="w-full h-full object-cover" />
             <button
               type="button"
               onClick={() => onChange("")}

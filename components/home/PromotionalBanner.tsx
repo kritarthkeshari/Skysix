@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CreditCard, Headphones, MessageCircle, Truck } from "lucide-react";
+import FallbackImage from "@/components/shared/FallbackImage";
 
 interface BannerData {
   id: string;
@@ -62,8 +63,12 @@ export default function PromotionalBanner({ banners = [] }: { banners?: BannerDa
         {/* Product image, anchored to the right, never overlapping the text */}
         <div className="relative z-10 shrink-0 w-40 h-40 sm:w-52 sm:h-52 md:w-64 md:h-64 flex items-center justify-center">
           {banner?.image ? (
-            // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded banner, dimensions unknown ahead of time
-            <img src={banner.image} alt={title} className="w-full h-full object-contain drop-shadow-2xl" />
+            <FallbackImage
+              src={banner.image}
+              alt={title}
+              className="w-full h-full object-contain drop-shadow-2xl"
+              iconSize={48}
+            />
           ) : (
             <>
               <div className="absolute inset-0 bg-white/10 rounded-full blur-xl" aria-hidden="true" />

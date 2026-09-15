@@ -7,6 +7,7 @@ import EmptyState from "@/components/shared/EmptyState";
 import { reviewsService, Review, ReviewsSummary } from "@/lib/reviews";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ApiRequestError, uploadImage } from "@/lib/api/client";
+import FallbackImage from "@/components/shared/FallbackImage";
 
 const PAGE_SIZE = 3;
 
@@ -120,8 +121,7 @@ function WriteReviewForm({ productId, onSubmitted }: { productId: string; onSubm
         <div className="flex gap-2 flex-wrap items-center">
           {images.map((src, i) => (
             <div key={i} className="relative w-14 h-14 rounded-lg overflow-hidden bg-gray-100">
-              {/* eslint-disable-next-line @next/next/no-img-element -- uploaded local path, not a static import */}
-              <img src={src} alt="" className="w-full h-full object-cover" />
+              <FallbackImage src={src} alt="" className="w-full h-full object-cover" iconSize={16} />
               <button
                 type="button"
                 onClick={() => setImages((prev) => prev.filter((_, idx) => idx !== i))}
@@ -249,8 +249,7 @@ function ReviewCard({ review, onMarkHelpful }: { review: Review; onMarkHelpful: 
       {review.images.length > 0 && (
         <div className="flex gap-2 mt-3 flex-wrap">
           {review.images.map((src, i) => (
-            // eslint-disable-next-line @next/next/no-img-element -- arbitrary customer-submitted URL
-            <img key={i} src={src} alt="" className="w-16 h-16 rounded-lg object-cover bg-gray-100" />
+            <FallbackImage key={i} src={src} alt="" className="w-16 h-16 rounded-lg object-cover bg-gray-100" />
           ))}
         </div>
       )}

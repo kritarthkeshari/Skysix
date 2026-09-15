@@ -45,6 +45,12 @@ Legend: ✅ Fixed &nbsp; ✔️ Verified already working (no code change needed)
 | Review "Helpful" button — anonymous vote spam | ✅ | Logged-out users could inflate the count with no dedup. Now requires login, same as review submission. |
 | Review form had no real photo upload | ✅ | Was a URL-paste box. Now uploads via `/api/upload` (which was admin-only — loosened to any logged-in user, since it just returns a stored file URL). |
 
+## Bonus fix #2 — broken images showing as blank boxes
+
+You flagged a review's "Helpful (2)" button sitting under an empty gray box. The Helpful button itself is correct and working (see #17 above) — the bug was the image above it: local-disk uploaded files (see #11/#26) can go missing, and every place in the app that rendered one used a plain `<img>` with no error handling, so a missing file just showed as blank.
+
+Built one shared component (`components/shared/FallbackImage.tsx`) that catches the load error and shows a small icon instead, and swapped it into every place in the codebase with the same gap: review photos (both the card and the write-review preview), the admin `ImageUploadField` used everywhere (banners/products/categories/settings/logo), admin product/inventory table thumbnails, admin order quick-view + order detail images, the promotional banner image, product variant swatch images, the site logo (navbar + footer), user avatars (navbar + account page), and product highlight images. Verified live with Playwright: created a real review with a deliberately broken image path, confirmed the fallback icon renders exactly where the blank box was, then deleted the test data.
+
 ## Still open / waiting on you
 
 1. **Credentials** — Cloudinary, Shiprocket, SMTP. Send these and I'll wire all three in immediately.

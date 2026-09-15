@@ -9,6 +9,7 @@ import { useWishlist } from "@/components/wishlist/WishlistProvider";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useSearchOverlay } from "@/components/shared/SearchProvider";
 import { getStoreSettings } from "@/lib/api/settings";
+import FallbackImage from "@/components/shared/FallbackImage";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -33,8 +34,12 @@ export default function Navbar() {
         <Link href="/" className="flex items-center gap-2">
           <span className="relative w-9 h-9 shrink-0">
             {/* Icon-only crop of the brand mark (the full lockup with wordmark is used in the footer) — reads cleanly at navbar size. */}
-            {/* eslint-disable-next-line @next/next/no-img-element -- admin-uploadable path, same convention as Footer logo */}
-            <img src={logoUrl || "/logo-mark.png"} alt="" className="w-full h-full object-contain" />
+            <FallbackImage
+              src={logoUrl || "/logo-mark.png"}
+              alt=""
+              className="w-full h-full object-contain"
+              iconSize={16}
+            />
           </span>
           <span className="text-[#2b5ba3] font-bold text-xl tracking-widest font-sans">SKYXIS</span>
         </Link>
@@ -71,8 +76,13 @@ export default function Navbar() {
             className="relative text-gray-500 hover:text-gray-800 transition-colors p-1 focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
           >
             {user?.avatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element -- arbitrary customer-submitted URL
-              <img src={user.avatarUrl} alt="" className="w-5 h-5 rounded-full object-cover" />
+              <FallbackImage
+                src={user.avatarUrl}
+                alt=""
+                className="w-5 h-5 rounded-full object-cover"
+                iconSize={12}
+                iconClassName="text-gray-500"
+              />
             ) : (
               <User size={20} strokeWidth={1.5} />
             )}

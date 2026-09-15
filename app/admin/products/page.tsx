@@ -2,11 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Plus, Pencil, Trash2, Search, ImageOff, ExternalLink } from "lucide-react";
+import { Plus, Pencil, Trash2, Search, ExternalLink } from "lucide-react";
 import { apiFetch } from "@/lib/api/client";
 import { formatPrice } from "@/lib/format";
 import { useConfirm } from "@/components/admin/ConfirmProvider";
 import Pagination from "@/components/admin/Pagination";
+import FallbackImage from "@/components/shared/FallbackImage";
 
 const PAGE_SIZE = 20;
 
@@ -108,18 +109,12 @@ export default function AdminProductsPage() {
             {products.map((p) => (
               <tr key={p.slug} className="border-t border-gray-50 hover:bg-gray-50">
                 <td className="px-6 py-3">
-                  {p.images?.[0]?.src ? (
-                    // eslint-disable-next-line @next/next/no-img-element -- arbitrary uploaded/local paths, not an optimizable known asset
-                    <img
-                      src={p.images[0].src}
-                      alt=""
-                      className="w-10 h-10 rounded-lg object-cover bg-gray-100 border border-gray-100"
-                    />
-                  ) : (
-                    <div className="w-10 h-10 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center text-gray-300">
-                      <ImageOff size={16} strokeWidth={1.5} />
-                    </div>
-                  )}
+                  <FallbackImage
+                    src={p.images?.[0]?.src}
+                    alt=""
+                    className="w-10 h-10 rounded-lg object-cover bg-gray-100 border border-gray-100"
+                    iconSize={16}
+                  />
                 </td>
                 <td className="px-6 py-3 font-medium text-gray-800">{p.name}</td>
                 <td className="px-6 py-3 text-gray-500 font-mono text-xs">{p.sku}</td>

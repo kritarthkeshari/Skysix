@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { getStoreSettings, DEFAULT_SETTINGS, StoreSettings } from "@/lib/api/settings";
+import FallbackImage from "@/components/shared/FallbackImage";
 
 export default function Footer() {
   // Seeded with the same defaults the DB starts with, so first paint matches the
@@ -92,11 +93,11 @@ export default function Footer() {
 
         {/* Logo */}
         <div className="w-full flex justify-center mb-8">
-          {/* eslint-disable-next-line @next/next/no-img-element -- admin-uploaded path, same convention as Banner images */}
-          <img
+          <FallbackImage
             src={settings.logoUrl || "/logo.png"}
             alt="Skyxis"
             className="w-40 sm:w-52 md:w-64 lg:w-72 h-auto opacity-90"
+            iconSize={40}
           />
         </div>
 

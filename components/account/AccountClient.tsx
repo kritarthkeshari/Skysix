@@ -445,6 +445,7 @@ function ProfileTab({ user }: { user: { name: string; email: string; phone: stri
   const [name, setName] = useState(user.name);
   const [phone, setPhone] = useState(user.phone);
   const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl);
+  const [avatarBroken, setAvatarBroken] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -471,9 +472,14 @@ function ProfileTab({ user }: { user: { name: string; email: string; phone: stri
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 max-w-md">
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 rounded-full bg-blue-50 overflow-hidden shrink-0 flex items-center justify-center text-[#1b5cb8] font-medium text-xl">
-            {avatarUrl ? (
+            {avatarUrl && !avatarBroken ? (
               // eslint-disable-next-line @next/next/no-img-element -- arbitrary customer-submitted URL
-              <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
+              <img
+                src={avatarUrl}
+                alt=""
+                className="w-full h-full object-cover"
+                onError={() => setAvatarBroken(true)}
+              />
             ) : (
               name.charAt(0).toUpperCase()
             )}
