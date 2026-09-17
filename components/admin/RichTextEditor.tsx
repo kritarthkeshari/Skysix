@@ -16,6 +16,11 @@ export default function RichTextEditor({
   minHeight = "180px",
 }: RichTextEditorProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const editorRef = useRef<{
+    root: HTMLElement;
+    on: (event: string, handler: () => void) => void;
+    off: (event: string, handler: () => void) => void;
+  } | null>(null);
   const valueRef = useRef(value);
   const onChangeRef = useRef(onChange);
 
@@ -29,16 +34,15 @@ export default function RichTextEditor({
 
   useEffect(() => {
     let cancelled = false;
-    let editor: {
-      root: HTMLElement;
-      on: (event: string, handler: () => void) => void;
-      off: (event: string, handler: () => void) => void;
-    } | null = null;
     let handleChange: (() => void) | null = null;
 
     import("quill").then(({ default: Quill }) => {
       const container = containerRef.current;
-      if (cancelled || !container || container.querySelector(".ql-toolbar")) return;
+      if (cancelled || !container || editorRef.current) return;
+
+      // Quill appends its toolbar to the container. Clear stale generated nodes
+      // before creating the single instance owned by this component.
+      container.replaceChildren();
 
       const instance = new Quill(container, {
         theme: "snow",
@@ -54,7 +58,7 @@ export default function RichTextEditor({
         },
       });
 
-      editor = instance;
+      editorRef.current = instance;
       instance.root.innerHTML = valueRef.current;
       instance.root.style.minHeight = minHeight;
       handleChange = () => {
@@ -67,7 +71,8 @@ export default function RichTextEditor({
     const container = containerRef.current;
     return () => {
       cancelled = true;
-      if (editor && handleChange) editor.off("text-change", handleChange);
+      if (editorRef.current && handleChange) editorRef.current.off("text-change", handleChange);
+      editorRef.current = null;
       if (container) container.replaceChildren();
     };
   }, [minHeight, placeholder]);
