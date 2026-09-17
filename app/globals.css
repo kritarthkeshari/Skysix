@@ -83,6 +83,11 @@ body {
   border-radius: 0.75rem 0.75rem 0 0;
 }
 
+/* Keep a stale HMR/remount toolbar from becoming visible more than once. */
+.admin-rich-text > .ql-toolbar.ql-snow ~ .ql-toolbar.ql-snow {
+  display: none;
+}
+
 .admin-rich-text .ql-container.ql-snow {
   border-color: #f3f4f6;
   border-radius: 0 0 0.75rem 0.75rem;
