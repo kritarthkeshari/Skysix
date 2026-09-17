@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { ProductImage } from "@/types/product";
@@ -27,6 +28,10 @@ export default function ImageLightbox({
   onClose,
 }: ImageLightboxProps) {
   const [active, setActive] = useState<LightboxView>(initial);
+  const [mounted, setMounted] = useState(false);
+
+  /* eslint-disable-next-line react-hooks/set-state-in-effect -- standard portal-mount guard: document.body isn't available during SSR */
+  useEffect(() => setMounted(true), []);
 
   function step(delta: number) {
     if (images.length < 2) return;
@@ -59,12 +64,17 @@ export default function ImageLightbox({
 
   const activeImage = active.type === "image" ? images[active.index] : undefined;
 
-  return (
+  // Portaled to <body>: rendered inline, an ancestor's `relative z-*` (the product page's own
+  // section wrappers) traps this fixed overlay inside its stacking context, letting normal-flow
+  // page content (e.g. the rating stars) paint above it despite z-80.
+  if (!mounted) return null;
+
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={`${productName} — enlarged view`}
-      className="fixed inset-0 z-80 bg-black/30 backdrop-blur-2xl flex items-center justify-center"
+      className="fixed inset-0 z-[9999] bg-black/30 backdrop-blur-2xl flex items-center justify-center"
       onClick={onClose}
     >
       <button
@@ -118,6 +128,7 @@ export default function ImageLightbox({
           <Image src={activeImage.src} alt={activeImage.alt} fill sizes="90vw" className="object-contain" />
         ) : null}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
