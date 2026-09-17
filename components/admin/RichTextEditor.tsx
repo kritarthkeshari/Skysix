@@ -37,9 +37,10 @@ export default function RichTextEditor({
     let handleChange: (() => void) | null = null;
 
     import("quill").then(({ default: Quill }) => {
-      if (cancelled || !containerRef.current) return;
+      const container = containerRef.current;
+      if (cancelled || !container || container.querySelector(".ql-toolbar")) return;
 
-      const instance = new Quill(containerRef.current, {
+      const instance = new Quill(container, {
         theme: "snow",
         placeholder,
         modules: {
@@ -67,7 +68,7 @@ export default function RichTextEditor({
     return () => {
       cancelled = true;
       if (editor && handleChange) editor.off("text-change", handleChange);
-      if (container) container.innerHTML = "";
+      if (container) container.replaceChildren();
     };
   }, [minHeight, placeholder]);
 
