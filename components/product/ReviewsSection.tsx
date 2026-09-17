@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MessageSquare, ShieldCheck, ThumbsUp, Star, ImagePlus, Loader2, X } from "lucide-react";
+import { MessageSquare, ShieldCheck, Star, ImagePlus, Loader2, X } from "lucide-react";
 import RatingStars from "@/components/shared/RatingStars";
 import EmptyState from "@/components/shared/EmptyState";
 import { reviewsService, Review, ReviewsSummary } from "@/lib/reviews";
@@ -216,10 +216,7 @@ function DistributionBars({ summary }: { summary: ReviewsSummary }) {
   );
 }
 
-function ReviewCard({ review, onMarkHelpful }: { review: Review; onMarkHelpful: (id: string) => void }) {
-  const { user } = useAuth();
-  const [marked, setMarked] = useState(false);
-
+function ReviewCard({ review }: { review: Review }) {
   return (
     <div className="py-6 border-b border-gray-100 last:border-0">
       <div className="flex items-center gap-3 mb-3">
@@ -253,24 +250,6 @@ function ReviewCard({ review, onMarkHelpful }: { review: Review; onMarkHelpful: 
           ))}
         </div>
       )}
-
-      <button
-        type="button"
-        disabled={marked}
-        title={user ? undefined : "Log in to mark a review as helpful"}
-        onClick={() => {
-          if (!user) {
-            window.location.href = "/login";
-            return;
-          }
-          setMarked(true);
-          onMarkHelpful(review.id);
-        }}
-        className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-[#1b5cb8] disabled:text-[#1b5cb8] disabled:cursor-default transition-colors rounded focus-visible:outline-2 focus-visible:outline-[#3b82f6]"
-      >
-        <ThumbsUp size={14} strokeWidth={1.75} />
-        Helpful{review.helpfulCount > 0 ? ` (${review.helpfulCount})` : ""}
-      </button>
     </div>
   );
 }
@@ -328,12 +307,6 @@ export default function ReviewsSection({
     });
   }
 
-  function handleMarkHelpful(reviewId: string) {
-    reviewsService.markHelpful(reviewId).then(({ helpfulCount }) => {
-      setReviews((prev) => prev.map((r) => (r.id === reviewId ? { ...r, helpfulCount } : r)));
-    });
-  }
-
   return (
     <div id="reviews" className="scroll-mt-32">
       <h2 className="flex items-center gap-2 text-lg font-medium text-gray-800 mb-6">
@@ -377,7 +350,7 @@ export default function ReviewsSection({
         <>
           <div className="flex flex-col">
             {reviews.map((review) => (
-              <ReviewCard key={review.id} review={review} onMarkHelpful={handleMarkHelpful} />
+              <ReviewCard key={review.id} review={review} />
             ))}
           </div>
           {hasMore && (
