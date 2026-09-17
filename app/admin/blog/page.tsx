@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Eye, ImagePlus, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
-import { apiFetch, ApiRequestError, uploadImage } from "@/lib/api/client";
+import { useEffect, useState } from "react";
+import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
+import { apiFetch, ApiRequestError } from "@/lib/api/client";
 import { useConfirm } from "@/components/admin/ConfirmProvider";
 import ImageUploadField from "@/components/admin/ImageUploadField";
+import RichTextEditor from "@/components/admin/RichTextEditor";
 
 interface BlogPost {
   slug: string;
@@ -47,8 +48,6 @@ export default function AdminBlogPage() {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [preview, setPreview] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(false);
-  const contentRef = useRef<HTMLTextAreaElement>(null);
   const confirm = useConfirm();
 
   async function load() {
@@ -117,27 +116,6 @@ export default function AdminBlogPage() {
       setForm(null);
     }
     load();
-  }
-
-  async function handleInsertImage(file: File) {
-    setUploadingImage(true);
-    setError(null);
-    try {
-      const { url } = await uploadImage(file);
-      const tag = `<img src="${url}" alt="">`;
-      const el = contentRef.current;
-      if (form && el) {
-        const pos = el.selectionStart ?? form.content.length;
-        const next = form.content.slice(0, pos) + tag + form.content.slice(pos);
-        setForm({ ...form, content: next });
-      } else if (form) {
-        setForm({ ...form, content: form.content + tag });
-      }
-    } catch (err) {
-      setError(err instanceof ApiRequestError ? err.message : "Image upload failed.");
-    } finally {
-      setUploadingImage(false);
-    }
   }
 
   return (
@@ -255,25 +233,6 @@ export default function AdminBlogPage() {
                 <div className="flex items-center justify-between mb-1.5">
                   <span>Content (HTML — script/style tags are stripped on save)</span>
                   <div className="flex items-center gap-3">
-                    <label className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1b5cb8] hover:text-[#3b82f6] cursor-pointer">
-                      {uploadingImage ? (
-                        <Loader2 size={14} className="animate-spin" />
-                      ) : (
-                        <ImagePlus size={14} strokeWidth={2} />
-                      )}
-                      Insert Image
-                      <input
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
-                        className="hidden"
-                        disabled={uploadingImage}
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) handleInsertImage(file);
-                          e.target.value = "";
-                        }}
-                      />
-                    </label>
                     <button
                       type="button"
                       onClick={() => setPreview((v) => !v)}
@@ -292,12 +251,11 @@ export default function AdminBlogPage() {
                     <div className="cms-content" dangerouslySetInnerHTML={{ __html: form.content }} />
                   </div>
                 ) : (
-                  <textarea
-                    ref={contentRef}
-                    rows={12}
+                  <RichTextEditor
                     value={form.content}
-                    onChange={(e) => setForm({ ...form, content: e.target.value })}
-                    className={`${inputClass} resize-y font-mono text-xs`}
+                    onChange={(content) => setForm({ ...form, content })}
+                    placeholder="Write the blog post content"
+                    minHeight="300px"
                   />
                 )}
               </div>

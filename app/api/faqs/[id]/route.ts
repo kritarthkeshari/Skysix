@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/server/db";
 import { FaqItem } from "@/lib/server/models/FaqItem";
 import { requireAdmin } from "@/lib/server/auth";
 import { ApiError, jsonOk, parseBody, withApiHandler } from "@/lib/server/api-helpers";
+import { sanitizePageHtml } from "@/lib/server/htmlContent";
 
 type Params = Promise<{ id: string }>;
 
@@ -17,6 +18,7 @@ export const PUT = withApiHandler(async (request: Request, { params }: { params:
   await requireAdmin();
   const { id } = await params;
   const data = await parseBody(request, faqUpdateSchema);
+  if (data.answer) data.answer = sanitizePageHtml(data.answer);
   await connectDB();
   const doc = await FaqItem.findByIdAndUpdate(id, { $set: data }, { new: true });
   if (!doc) throw new ApiError(404, "FAQ not found.");

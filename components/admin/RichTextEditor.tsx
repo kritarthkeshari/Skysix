@@ -1,0 +1,75 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+interface RichTextEditorProps {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  minHeight?: string;
+}
+
+export default function RichTextEditor({
+  value,
+  onChange,
+  placeholder = "Write something...",
+  minHeight = "180px",
+}: RichTextEditorProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const valueRef = useRef(value);
+  const onChangeRef = useRef(onChange);
+
+  useEffect(() => {
+    valueRef.current = value;
+  }, [value]);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
+  useEffect(() => {
+    let cancelled = false;
+    let editor: {
+      root: HTMLElement;
+      on: (event: string, handler: () => void) => void;
+      off: (event: string, handler: () => void) => void;
+    } | null = null;
+    let handleChange: (() => void) | null = null;
+
+    import("quill").then(({ default: Quill }) => {
+      if (cancelled || !containerRef.current) return;
+
+      const instance = new Quill(containerRef.current, {
+        theme: "snow",
+        placeholder,
+        modules: {
+          toolbar: [
+            [{ header: [2, 3, false] }],
+            ["bold", "italic", "underline"],
+            [{ list: "ordered" }, { list: "bullet" }],
+            ["blockquote", "link"],
+            ["clean"],
+          ],
+        },
+      });
+
+      editor = instance;
+      instance.root.innerHTML = valueRef.current;
+      instance.root.style.minHeight = minHeight;
+      handleChange = () => {
+        const html = instance.root.innerHTML;
+        onChangeRef.current(html === "<p><br></p>" ? "" : html);
+      };
+      instance.on("text-change", handleChange);
+    });
+
+    const container = containerRef.current;
+    return () => {
+      cancelled = true;
+      if (editor && handleChange) editor.off("text-change", handleChange);
+      if (container) container.innerHTML = "";
+    };
+  }, [minHeight, placeholder]);
+
+  return <div ref={containerRef} className="admin-rich-text bg-white text-sm" />;
+}

@@ -43,7 +43,12 @@ export default function FaqAccordion() {
                 className={`text-gray-400 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
               />
             </button>
-            {isOpen && <p className="px-6 pb-4 text-gray-500 text-sm font-light leading-relaxed">{faq.answer}</p>}
+            {isOpen && (
+              <div
+                className="rich-content px-6 pb-4 text-gray-500 text-sm font-light leading-relaxed"
+                dangerouslySetInnerHTML={{ __html: faq.answer }}
+              />
+            )}
           </div>
         );
       })}

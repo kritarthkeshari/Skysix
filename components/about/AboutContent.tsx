@@ -100,7 +100,10 @@ export default function AboutContent({
                 </div>
                 <div className={`md:col-span-2 ${imageOnRight ? "md:order-1" : "md:order-2"}`}>
                   <h3 className="text-2xl md:text-3xl font-light text-gray-800 leading-tight mb-4">{block.heading}</h3>
-                  <p className="text-gray-500 font-light leading-relaxed">{block.text}</p>
+                  <div
+                    className="rich-content text-gray-500 font-light leading-relaxed"
+                    dangerouslySetInnerHTML={{ __html: block.text }}
+                  />
                 </div>
               </div>
             );
@@ -112,7 +115,10 @@ export default function AboutContent({
       <div className="reveal w-full max-w-5xl mx-auto px-4 md:px-12 mb-24 md:mb-32 relative z-20">
         <div className="bg-white/40 backdrop-blur-3xl rounded-[3rem] p-8 md:p-16 border border-white/50 shadow-sm">
           <h2 className="text-[#1b5cb8] text-sm font-bold tracking-widest uppercase mb-4">Our Mission</h2>
-          <h3 className="text-2xl md:text-4xl lg:text-5xl font-light text-gray-800 leading-tight">{missionHeading}</h3>
+          <div
+            className="rich-content text-2xl md:text-4xl lg:text-5xl font-light text-gray-800 leading-tight"
+            dangerouslySetInnerHTML={{ __html: missionHeading }}
+          />
         </div>
       </div>
 
@@ -134,7 +140,10 @@ export default function AboutContent({
                     <Icon size={22} strokeWidth={1.75} />
                   </div>
                   <h4 className="text-2xl font-light text-[#1b5cb8] mb-4">{value.title}</h4>
-                  <p className="text-gray-500 font-light leading-relaxed">{value.description}</p>
+                  <div
+                    className="rich-content text-gray-500 font-light leading-relaxed"
+                    dangerouslySetInnerHTML={{ __html: value.description }}
+                  />
                 </div>
               );
             })}

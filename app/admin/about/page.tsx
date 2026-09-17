@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
 import { apiFetch, ApiRequestError } from "@/lib/api/client";
 import ImageUploadField from "@/components/admin/ImageUploadField";
+import RichTextEditor from "@/components/admin/RichTextEditor";
 
 const inputClass =
   "mt-1.5 w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30";
@@ -68,12 +69,11 @@ export default function AdminAboutPage() {
       <form onSubmit={handleSubmit} className="max-w-3xl flex flex-col gap-6">
         <div className="bg-white rounded-2xl p-6 shadow-sm">
           <h2 className="text-sm font-semibold text-gray-800 mb-3">Mission Statement</h2>
-          <textarea
-            required
-            rows={3}
+          <RichTextEditor
             value={form.missionHeading}
-            onChange={(e) => setForm({ ...form, missionHeading: e.target.value })}
-            className={`${inputClass} resize-none`}
+            onChange={(missionHeading) => setForm({ ...form, missionHeading })}
+            placeholder="Describe the company's mission"
+            minHeight="110px"
           />
         </div>
 
@@ -166,16 +166,15 @@ export default function AdminAboutPage() {
                   </label>
                   <label className="flex flex-col text-sm font-medium text-gray-700">
                     Text
-                    <textarea
-                      placeholder="Body text"
-                      rows={2}
+                    <RichTextEditor
                       value={block.text}
-                      onChange={(e) => {
+                      onChange={(text) => {
                         const next = [...form.storyBlocks];
-                        next[i] = { ...next[i], text: e.target.value };
+                        next[i] = { ...next[i], text };
                         setForm({ ...form, storyBlocks: next });
                       }}
-                      className={`${inputClass} bg-white resize-none`}
+                      placeholder="Body text"
+                      minHeight="100px"
                     />
                   </label>
                 </div>
@@ -247,16 +246,15 @@ export default function AdminAboutPage() {
                     <Trash2 size={16} strokeWidth={1.75} />
                   </button>
                 </div>
-                <textarea
-                  placeholder="Description"
-                  rows={2}
+                <RichTextEditor
                   value={value.description}
-                  onChange={(e) => {
+                  onChange={(description) => {
                     const next = [...form.values];
-                    next[i] = { ...next[i], description: e.target.value };
+                    next[i] = { ...next[i], description };
                     setForm({ ...form, values: next });
                   }}
-                  className={`${inputClass} mt-0 bg-white resize-none`}
+                  placeholder="Description"
+                  minHeight="100px"
                 />
               </div>
             ))}

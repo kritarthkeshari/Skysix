@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Eye, ImagePlus, Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
-import { apiFetch, ApiRequestError, uploadImage } from "@/lib/api/client";
+import { useEffect, useState } from "react";
+import { Eye, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { apiFetch, ApiRequestError } from "@/lib/api/client";
 import { useConfirm } from "@/components/admin/ConfirmProvider";
 import Pagination from "@/components/admin/Pagination";
+import RichTextEditor from "@/components/admin/RichTextEditor";
 
 interface CmsPage {
   slug: string;
@@ -32,30 +33,6 @@ function PagesEditor() {
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [preview, setPreview] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(false);
-  const contentRef = useRef<HTMLTextAreaElement>(null);
-
-  async function handleInsertImage(file: File) {
-    setUploadingImage(true);
-    setError(null);
-    try {
-      const { url } = await uploadImage(file);
-      const tag = `<img src="${url}" alt="">`;
-      const el = contentRef.current;
-      if (form && el) {
-        const pos = el.selectionStart ?? form.content.length;
-        const next = form.content.slice(0, pos) + tag + form.content.slice(pos);
-        setForm({ ...form, content: next });
-      } else if (form) {
-        setForm({ ...form, content: form.content + tag });
-      }
-    } catch (err) {
-      setError(err instanceof ApiRequestError ? err.message : "Image upload failed.");
-    } finally {
-      setUploadingImage(false);
-    }
-  }
-
   async function load() {
     const data = await apiFetch<{ pages: CmsPage[] }>("/api/pages");
     setPages(data.pages);
@@ -126,25 +103,6 @@ function PagesEditor() {
                 <div className="flex items-center justify-between mb-1.5">
                   <span>Content (HTML — script/style tags are stripped on save)</span>
                   <div className="flex items-center gap-3">
-                    <label className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1b5cb8] hover:text-[#3b82f6] cursor-pointer">
-                      {uploadingImage ? (
-                        <Loader2 size={14} className="animate-spin" />
-                      ) : (
-                        <ImagePlus size={14} strokeWidth={2} />
-                      )}
-                      Insert Image
-                      <input
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
-                        className="hidden"
-                        disabled={uploadingImage}
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) handleInsertImage(file);
-                          e.target.value = "";
-                        }}
-                      />
-                    </label>
                     <button
                       type="button"
                       onClick={() => setPreview((v) => !v)}
@@ -163,12 +121,11 @@ function PagesEditor() {
                     <div className="cms-content" dangerouslySetInnerHTML={{ __html: form.content }} />
                   </div>
                 ) : (
-                  <textarea
-                    ref={contentRef}
-                    rows={10}
+                  <RichTextEditor
                     value={form.content}
-                    onChange={(e) => setForm({ ...form, content: e.target.value })}
-                    className={`${inputClass} resize-y font-mono text-xs`}
+                    onChange={(content) => setForm({ ...form, content })}
+                    placeholder="Write the page content"
+                    minHeight="300px"
                   />
                 )}
               </div>
@@ -291,16 +248,15 @@ function FaqEditor() {
               className={inputClass}
             />
           </label>
-          <label className="flex flex-col text-sm font-medium text-gray-700">
-            Answer
-            <textarea
-              required
-              rows={3}
+          <div className="flex flex-col text-sm font-medium text-gray-700">
+            <span>Answer</span>
+            <RichTextEditor
               value={form.answer}
-              onChange={(e) => setForm({ ...form, answer: e.target.value })}
-              className={`${inputClass} resize-none`}
+              onChange={(answer) => setForm({ ...form, answer })}
+              placeholder="Write the answer"
+              minHeight="130px"
             />
-          </label>
+          </div>
           <label className="flex flex-col text-sm font-medium text-gray-700">
             Order
             <input

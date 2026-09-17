@@ -2,6 +2,7 @@ import Footer from "@/components/shared/Footer";
 import AboutContent from "@/components/about/AboutContent";
 import { getPageBySlug } from "@/lib/server/pages";
 import { getAboutContent } from "@/lib/server/models/AboutContent";
+import { sanitizePageHtml } from "@/lib/server/htmlContent";
 
 const FALLBACK_TITLE = "Designing the sound of silence.";
 const FALLBACK_INTRO =
@@ -24,15 +25,21 @@ export default async function AboutPage() {
   const [page, about] = await Promise.all([getPageBySlug("about"), getAboutContent()]);
   const title = page?.title || FALLBACK_TITLE;
   const intro = page?.excerpt || FALLBACK_INTRO;
+  const sanitizedAbout = {
+    ...about,
+    missionHeading: sanitizePageHtml(about.missionHeading),
+    storyBlocks: about.storyBlocks.map((block) => ({ ...block, text: sanitizePageHtml(block.text) })),
+    values: about.values.map((value) => ({ ...value, description: sanitizePageHtml(value.description) })),
+  };
 
   return (
     <main className="relative w-full text-white pt-48 pb-16 min-h-screen">
       <AboutContent
         title={title}
         intro={intro}
-        missionHeading={about.missionHeading}
-        storyBlocks={about.storyBlocks}
-        values={about.values}
+        missionHeading={sanitizedAbout.missionHeading}
+        storyBlocks={sanitizedAbout.storyBlocks}
+        values={sanitizedAbout.values}
       />
       <Footer />
     </main>
