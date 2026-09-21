@@ -36,6 +36,7 @@ export default function RichTextEditor({
       on: (event: string, handler: () => void) => void;
       off: (event: string, handler: () => void) => void;
       getModule: (name: string) => unknown;
+      clipboard: { dangerouslyPasteHTML: (html: string) => void };
     } | null = null;
     let handleChange: (() => void) | null = null;
     let toolbarEl: HTMLElement | null = null;
@@ -67,7 +68,10 @@ export default function RichTextEditor({
 
       editor = instance;
       toolbarEl = (instance.getModule("toolbar") as { container: HTMLElement }).container;
-      instance.root.innerHTML = valueRef.current;
+      // Assigning root.innerHTML directly leaves Quill's internal Delta/Parchment
+      // tree out of sync with the DOM, which breaks selection and editing.
+      // Route initial content through the clipboard so Quill builds its model.
+      instance.clipboard.dangerouslyPasteHTML(valueRef.current);
       instance.root.style.minHeight = minHeight;
       handleChange = () => {
         const html = instance.root.innerHTML;
