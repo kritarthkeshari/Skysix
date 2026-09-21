@@ -11,6 +11,14 @@ interface RichTextEditorProps {
   minHeight?: string;
 }
 
+interface QuillInstance {
+  root: HTMLElement;
+  on: (event: string, handler: () => void) => void;
+  off: (event: string, handler: () => void) => void;
+  getModule: (name: string) => unknown;
+  clipboard: { dangerouslyPasteHTML: (html: string) => void };
+}
+
 export default function RichTextEditor({
   value,
   onChange,
@@ -20,6 +28,11 @@ export default function RichTextEditor({
   const containerRef = useRef<HTMLDivElement>(null);
   const valueRef = useRef(value);
   const onChangeRef = useRef(onChange);
+  const quillRef = useRef<QuillInstance | null>(null);
+  // Tracks the HTML currently reflected in the editor, so external value
+  // changes (e.g. switching which item is being edited) can be told apart
+  // from the editor echoing back the user's own typing.
+  const syncedValueRef = useRef(value);
 
   useEffect(() => {
     valueRef.current = value;
@@ -29,15 +42,18 @@ export default function RichTextEditor({
     onChangeRef.current = onChange;
   }, [onChange]);
 
+  // Re-sync content when `value` changes for a reason other than the
+  // editor's own text-change handler (e.g. the admin selects a different
+  // page/post while this component stays mounted).
+  useEffect(() => {
+    if (value === syncedValueRef.current) return;
+    syncedValueRef.current = value;
+    quillRef.current?.clipboard.dangerouslyPasteHTML(value);
+  }, [value]);
+
   useEffect(() => {
     let cancelled = false;
-    let editor: {
-      root: HTMLElement;
-      on: (event: string, handler: () => void) => void;
-      off: (event: string, handler: () => void) => void;
-      getModule: (name: string) => unknown;
-      clipboard: { dangerouslyPasteHTML: (html: string) => void };
-    } | null = null;
+    let editor: QuillInstance | null = null;
     let handleChange: (() => void) | null = null;
     let toolbarEl: HTMLElement | null = null;
 
@@ -67,15 +83,19 @@ export default function RichTextEditor({
       });
 
       editor = instance;
+      quillRef.current = instance;
       toolbarEl = (instance.getModule("toolbar") as { container: HTMLElement }).container;
       // Assigning root.innerHTML directly leaves Quill's internal Delta/Parchment
       // tree out of sync with the DOM, which breaks selection and editing.
       // Route initial content through the clipboard so Quill builds its model.
       instance.clipboard.dangerouslyPasteHTML(valueRef.current);
+      syncedValueRef.current = valueRef.current;
       instance.root.style.minHeight = minHeight;
       handleChange = () => {
         const html = instance.root.innerHTML;
-        onChangeRef.current(html === "<p><br></p>" ? "" : html);
+        const normalized = html === "<p><br></p>" ? "" : html;
+        syncedValueRef.current = normalized;
+        onChangeRef.current(normalized);
       };
       instance.on("text-change", handleChange);
     });
@@ -84,6 +104,7 @@ export default function RichTextEditor({
     return () => {
       cancelled = true;
       if (editor && handleChange) editor.off("text-change", handleChange);
+      quillRef.current = null;
       toolbarEl?.remove();
       if (container) container.replaceChildren();
     };
