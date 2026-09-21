@@ -35,15 +35,20 @@ export default function RichTextEditor({
       root: HTMLElement;
       on: (event: string, handler: () => void) => void;
       off: (event: string, handler: () => void) => void;
+      getModule: (name: string) => unknown;
     } | null = null;
     let handleChange: (() => void) | null = null;
+    let toolbarEl: HTMLElement | null = null;
 
     quillModulePromise.then(({ default: Quill }) => {
       const container = containerRef.current;
       if (cancelled || !container) return;
 
-      // Quill appends its toolbar to the container. Clear stale generated nodes
+      // Quill inserts the toolbar as a sibling before the container (in
+      // container.parentNode), not as a child, so clearing the container
+      // alone leaves stale toolbars behind on remount. Remove any leftovers
       // before creating the single instance owned by this component.
+      container.parentElement?.querySelectorAll(":scope > .ql-toolbar").forEach((el) => el.remove());
       container.replaceChildren();
 
       const instance = new Quill(container, {
@@ -61,6 +66,7 @@ export default function RichTextEditor({
       });
 
       editor = instance;
+      toolbarEl = (instance.getModule("toolbar") as { container: HTMLElement }).container;
       instance.root.innerHTML = valueRef.current;
       instance.root.style.minHeight = minHeight;
       handleChange = () => {
@@ -74,6 +80,7 @@ export default function RichTextEditor({
     return () => {
       cancelled = true;
       if (editor && handleChange) editor.off("text-change", handleChange);
+      toolbarEl?.remove();
       if (container) container.replaceChildren();
     };
   }, [minHeight, placeholder]);
