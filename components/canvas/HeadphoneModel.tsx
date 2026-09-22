@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useLayoutEffect, useState, useEffect } from "react";
+import { useRef, useState, useEffect } from "react";
 import { Group } from "three";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
@@ -43,6 +43,7 @@ export default function HeadphoneModel() {
   const [scale, setScale] = useState(1.2);
   const [tooltipPos, setTooltipPos] = useState({ left: -1.2, right: 1.2 });
   const mousePos = useRef({ x: 0, y: 0 });
+  const timelineRef = useRef<gsap.core.Timeline | null>(null);
 
   useEffect(() => {
     const handleResize = () => {
@@ -84,7 +85,7 @@ export default function HeadphoneModel() {
     innerGroup.current.rotation.y = THREE.MathUtils.lerp(innerGroup.current.rotation.y, targetY, 0.1);
   });
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
 
     if (!outerGroup.current) return;
@@ -92,51 +93,60 @@ export default function HeadphoneModel() {
     // Reset initial rotation to face slightly right
     outerGroup.current.rotation.set(0, -Math.PI / 4, 0);
 
-    const tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: "body",
-        start: "top top",
-        end: "bottom bottom",
-        scrub: true,
-      },
-    });
+    // R3F's <Html> portals .tooltip-element into the DOM on its own frame
+    // loop, outside React's commit — not guaranteed to exist yet this tick.
+    const raf = requestAnimationFrame(() => {
+      if (!outerGroup.current) return;
 
-    // Phase 1: Rotate to side profile
-    tl.to(outerGroup.current.rotation, {
-      y: -Math.PI / 2,
-      duration: 1,
-      ease: "power1.inOut",
-    });
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: "body",
+          start: "top top",
+          end: "bottom bottom",
+          scrub: true,
+        },
+      });
 
-    // Phase 2: Fade in tooltips
-    tl.to(".tooltip-element", {
-      opacity: 1,
-      duration: 0.5,
-      ease: "none",
-    });
+      // Phase 1: Rotate to side profile
+      tl.to(outerGroup.current!.rotation, {
+        y: -Math.PI / 2,
+        duration: 1,
+        ease: "power1.inOut",
+      });
 
-    // Keep it there for a bit
-    tl.to(outerGroup.current.rotation, {
-      y: -Math.PI / 2 - 0.2, // slight drift
-      duration: 1,
-      ease: "none",
-    });
+      // Phase 2: Fade in tooltips
+      tl.to(".tooltip-element", {
+        opacity: 1,
+        duration: 0.5,
+        ease: "none",
+      });
 
-    // Phase 3: Fade out tooltips and rotate to back
-    tl.to(".tooltip-element", {
-      opacity: 0,
-      duration: 0.5,
-      ease: "none",
-    });
+      // Keep it there for a bit
+      tl.to(outerGroup.current!.rotation, {
+        y: -Math.PI / 2 - 0.2, // slight drift
+        duration: 1,
+        ease: "none",
+      });
 
-    tl.to(outerGroup.current.rotation, {
-      y: -Math.PI,
-      duration: 1,
-      ease: "power1.inOut",
+      // Phase 3: Fade out tooltips and rotate to back
+      tl.to(".tooltip-element", {
+        opacity: 0,
+        duration: 0.5,
+        ease: "none",
+      });
+
+      tl.to(outerGroup.current!.rotation, {
+        y: -Math.PI,
+        duration: 1,
+        ease: "power1.inOut",
+      });
+
+      timelineRef.current = tl;
     });
 
     return () => {
-      tl.kill();
+      cancelAnimationFrame(raf);
+      timelineRef.current?.kill();
     };
   }, []);
 

@@ -31,7 +31,7 @@ export default function EarphoneFeatureModel() {
         <ambientLight intensity={1.5} />
         <directionalLight position={[5, 10, 5]} intensity={2} />
         <directionalLight position={[-5, -10, -5]} intensity={1} />
-        <Environment preset="city" />
+        <Environment files="/hdri/potsdamer_platz_1k.hdr" />
         <PresentationControls
           global
           snap={true}

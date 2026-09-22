@@ -26,9 +26,9 @@ function DynamicMesh({ modelPath, scale = 1, position = [0, 0, 0] }: MeshProps) 
     };
 
     handleResize(); // Initial check
-    window.addEventListener('resize', handleResize);
-    
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
+
+    return () => window.removeEventListener("resize", handleResize);
   }, [scale]);
 
   useFrame((state) => {
@@ -54,19 +54,16 @@ export default function ProductModelViewer({ modelPath, scale = 1, position = [0
 
   return (
     <div className="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing">
-      <Canvas
-        camera={{ position: [0, 0, 4], fov: 45 }}
-        gl={{ antialias: true, alpha: true }}
-      >
+      <Canvas camera={{ position: [0, 0, 4], fov: 45 }} gl={{ antialias: true, alpha: true }}>
         <ambientLight intensity={1.5} />
         <directionalLight position={[5, 10, 5]} intensity={2} />
         <directionalLight position={[-5, -10, -5]} intensity={1} />
-        <Environment preset="city" />
-        <PresentationControls 
-          global 
-          snap={true} 
-          rotation={[0, 0.3, 0]} 
-          polar={[-Math.PI / 3, Math.PI / 3]} 
+        <Environment files="/hdri/potsdamer_platz_1k.hdr" />
+        <PresentationControls
+          global
+          snap={true}
+          rotation={[0, 0.3, 0]}
+          polar={[-Math.PI / 3, Math.PI / 3]}
           azimuth={[-Math.PI / 1.4, Math.PI / 2]}
         >
           <DynamicMesh key={modelPath} modelPath={modelPath} scale={scale} position={position} />

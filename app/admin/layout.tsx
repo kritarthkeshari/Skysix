@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/server/auth";
 import AdminShell from "@/components/admin/AdminShell";
 
 export const metadata = { title: "Admin | Skyxis" };
+export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();

@@ -28,7 +28,7 @@ export default function Scene() {
         <directionalLight position={[10, 10, 5]} intensity={2} />
         <directionalLight position={[-10, -10, -5]} intensity={1} />
         <Suspense fallback={<SceneFallback />}>
-          <Environment preset="city" />
+          <Environment files="/hdri/potsdamer_platz_1k.hdr" />
           <HeadphoneModel />
         </Suspense>
         <Preload all />
