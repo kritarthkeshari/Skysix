@@ -2,6 +2,7 @@ import { connectDB } from "@/lib/server/db";
 import { Review } from "@/lib/server/models/Review";
 import { Contact } from "@/lib/server/models/Contact";
 import { Product } from "@/lib/server/models/Product";
+import { WarrantyClaim } from "@/lib/server/models/WarrantyClaim";
 import { requireAdmin } from "@/lib/server/auth";
 import { jsonOk, withApiHandler } from "@/lib/server/api-helpers";
 
@@ -9,9 +10,10 @@ export const GET = withApiHandler(async () => {
   await requireAdmin();
   await connectDB();
 
-  const [pendingReviews, newEnquiries, lowStockProducts] = await Promise.all([
+  const [pendingReviews, newEnquiries, newClaims, lowStockProducts] = await Promise.all([
     Review.countDocuments({ status: "pending" }),
     Contact.countDocuments({ status: "new" }),
+    WarrantyClaim.countDocuments({ status: "submitted" }),
     Product.find({ stock: { $lte: 10, $gt: 0 } })
       .select("name stock")
       .limit(5),
@@ -30,6 +32,13 @@ export const GET = withApiHandler(async () => {
       id: "contact",
       message: `${newEnquiries} new contact ${newEnquiries === 1 ? "enquiry" : "enquiries"}`,
       href: "/admin/contact",
+    });
+  }
+  if (newClaims > 0) {
+    items.push({
+      id: "warranty",
+      message: `${newClaims} new warranty claim${newClaims === 1 ? "" : "s"}`,
+      href: "/admin/warranty-claims",
     });
   }
   for (const p of lowStockProducts) {

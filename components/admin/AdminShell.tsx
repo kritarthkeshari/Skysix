@@ -23,6 +23,7 @@ import {
   Home,
   Info,
   Newspaper,
+  ShieldCheck,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api/client";
 import ConfirmProvider from "@/components/admin/ConfirmProvider";
@@ -39,6 +40,7 @@ const NAV_ITEMS = [
   { href: "/admin/coupons", label: "Coupons", icon: Ticket },
   { href: "/admin/banners", label: "Banners", icon: ImageIcon },
   { href: "/admin/reviews", label: "Reviews", icon: Star },
+  { href: "/admin/warranty-claims", label: "Warranty Claims", icon: ShieldCheck },
   { href: "/admin/pages", label: "CMS Pages", icon: FileText },
   { href: "/admin/blog", label: "Blog", icon: Newspaper },
   { href: "/admin/homepage", label: "Homepage", icon: Home },

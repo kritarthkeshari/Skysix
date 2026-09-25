@@ -59,6 +59,8 @@ const ProductSchema = new Schema(
     modelPath: { type: String },
     deliveryEstimate: { type: String, default: "3-5 business days" },
     warranty: { type: String, default: "" },
+    // Coverage length used for warranty-claim eligibility; 0 = no warranty. `warranty` stays the display label.
+    warrantyMonths: { type: Number, default: 0, min: 0 },
     rating: { type: Number, default: 0 },
     reviewCount: { type: Number, default: 0 },
     popularity: { type: Number, default: 0 },

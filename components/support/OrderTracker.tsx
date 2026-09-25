@@ -14,6 +14,7 @@ import {
 } from "@/lib/orders";
 import { ApiRequestError } from "@/lib/api/client";
 import { formatPrice } from "@/lib/format";
+import OrderWarrantySection from "@/components/support/WarrantyClaims";
 
 const CANCELLABLE_STATUSES = ["placed", "confirmed", "processing"];
 
@@ -215,6 +216,8 @@ export default function OrderTracker() {
               </div>
             </form>
           )}
+
+          {result.status === "delivered" && <OrderWarrantySection order={result} />}
         </div>
       )}
     </div>

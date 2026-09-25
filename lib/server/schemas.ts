@@ -69,6 +69,7 @@ export const productSchema = z.object({
   modelPath: z.string().optional(),
   deliveryEstimate: z.string().optional(),
   warranty: z.string().optional(),
+  warrantyMonths: z.number().int().min(0).max(120).optional(),
   seoTitle: z.string().optional(),
   seoDescription: z.string().optional(),
   seoKeywords: z.string().optional(),

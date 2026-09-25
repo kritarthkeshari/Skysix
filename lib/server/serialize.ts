@@ -4,6 +4,8 @@ import { CategoryDoc } from "@/lib/server/models/Category";
 import { ReviewDoc } from "@/lib/server/models/Review";
 import { CouponDoc } from "@/lib/server/models/Coupon";
 import { BannerDoc } from "@/lib/server/models/Banner";
+import { WarrantyClaimDoc } from "@/lib/server/models/WarrantyClaim";
+import type { WarrantyClaim, WarrantyClaimStatus, WarrantyResolution } from "@/lib/warranty";
 import { Product, ProductBadge, ProductCategory } from "@/types/product";
 
 /** Maps a Mongoose Product document onto the frontend's Product shape (id === slug). */
@@ -42,6 +44,7 @@ export function serializeProduct(doc: ProductDoc): Product {
     modelPath: doc.modelPath ?? undefined,
     deliveryEstimate: doc.deliveryEstimate ?? "3-5 business days",
     warranty: doc.warranty ?? undefined,
+    warrantyMonths: doc.warrantyMonths ?? 0,
     seoTitle: doc.seoTitle ?? undefined,
     seoDescription: doc.seoDescription ?? undefined,
     seoKeywords: doc.seoKeywords ?? undefined,
@@ -90,8 +93,19 @@ export function serializeOrder(doc: OrderDoc) {
       quantity: i.quantity,
       selectedVariants: (i.selectedVariants ?? {}) as Record<string, string>,
       subtotal: i.subtotal,
+      warrantyMonths: i.warrantyMonths ?? undefined,
     })),
-    address: doc.address,
+    // Plain copy: a hydrated Mongoose subdoc is circular and blows the stack when passed to a client component.
+    address: {
+      name: doc.address.name,
+      mobile: doc.address.mobile,
+      house: doc.address.house,
+      street: doc.address.street,
+      city: doc.address.city,
+      state: doc.address.state,
+      country: doc.address.country,
+      pinCode: doc.address.pinCode,
+    },
     subtotal: doc.subtotal,
     discount: doc.discount ?? 0,
     couponCode: doc.couponCode ?? undefined,
@@ -159,5 +173,36 @@ export function serializeBanner(doc: BannerDoc) {
     startDate: doc.startDate ? (doc.startDate as unknown as Date).toISOString() : undefined,
     endDate: doc.endDate ? (doc.endDate as unknown as Date).toISOString() : undefined,
     status: doc.status,
+  };
+}
+
+export function serializeWarrantyClaim(
+  doc: WarrantyClaimDoc,
+  customer?: { name: string; email: string }
+): WarrantyClaim {
+  return {
+    id: doc._id.toString(),
+    claimNumber: doc.claimNumber,
+    orderNumber: doc.orderNumber,
+    itemIndex: doc.itemIndex,
+    productSlug: doc.productSlug,
+    productName: doc.productName,
+    productImage: doc.productImage ?? undefined,
+    selectedVariants: (doc.selectedVariants ?? {}) as Record<string, string>,
+    issue: doc.issue,
+    images: doc.images ?? [],
+    status: doc.status as WarrantyClaimStatus,
+    resolution: (doc.resolution as WarrantyResolution | null) ?? undefined,
+    refundAmount: doc.refundAmount ?? undefined,
+    adminNote: doc.adminNote ?? undefined,
+    warrantyExpiresAt: (doc.warrantyExpiresAt as unknown as Date).toISOString(),
+    history: (doc.history ?? []).map((h) => ({
+      status: (h.status ?? doc.status) as WarrantyClaimStatus,
+      note: h.note ?? undefined,
+      at: (h.at as unknown as Date).toISOString(),
+    })),
+    createdAt: (doc.createdAt as unknown as Date).toISOString(),
+    customerName: customer?.name,
+    customerEmail: customer?.email,
   };
 }

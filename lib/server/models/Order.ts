@@ -9,6 +9,9 @@ const OrderItemSchema = new Schema(
     quantity: { type: Number, required: true },
     selectedVariants: { type: Schema.Types.Mixed, default: {} },
     subtotal: { type: Number, required: true },
+    // Snapshot of the product's warrantyMonths at purchase, so later product edits don't change
+    // coverage already sold. No default: older orders lack it and fall back to the product's value.
+    warrantyMonths: { type: Number },
   },
   { _id: false }
 );

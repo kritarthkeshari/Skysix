@@ -58,6 +58,8 @@ export interface Product {
   deliveryEstimate: string;
   /** admin-configurable warranty text, e.g. "1 Year Manufacturer Warranty" */
   warranty?: string;
+  /** warranty coverage in months from delivery; 0/undefined = no warranty claims */
+  warrantyMonths?: number;
   seoTitle?: string;
   seoDescription?: string;
   seoKeywords?: string;

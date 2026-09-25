@@ -54,6 +54,7 @@ export const SEED_PRODUCTS = [
     modelPath: "/headphone.glb",
     deliveryEstimate: "3-5 business days",
     warranty: "2-Year Manufacturer Warranty",
+    warrantyMonths: 24,
   },
   {
     slug: "skyxis-pulse-mini",
@@ -102,6 +103,7 @@ export const SEED_PRODUCTS = [
     ],
     deliveryEstimate: "3-5 business days",
     warranty: "2-Year Manufacturer Warranty",
+    warrantyMonths: 24,
   },
   {
     slug: "skyxis-buds",
@@ -154,6 +156,7 @@ export const SEED_PRODUCTS = [
     modelPath: "/base.glb",
     deliveryEstimate: "2-4 business days",
     warranty: "1-Year Manufacturer Warranty",
+    warrantyMonths: 12,
   },
   {
     slug: "skyxis-buds-pro",
@@ -199,6 +202,7 @@ export const SEED_PRODUCTS = [
     ],
     deliveryEstimate: "2-4 business days",
     warranty: "1-Year Manufacturer Warranty",
+    warrantyMonths: 12,
   },
   {
     slug: "skyxis-buds-air",
@@ -238,6 +242,7 @@ export const SEED_PRODUCTS = [
     ],
     deliveryEstimate: "2-4 business days",
     warranty: "1-Year Manufacturer Warranty",
+    warrantyMonths: 12,
   },
   {
     slug: "skyxis-power",
@@ -275,6 +280,7 @@ export const SEED_PRODUCTS = [
     ],
     deliveryEstimate: "3-5 business days",
     warranty: "2-Year Manufacturer Warranty",
+    warrantyMonths: 24,
   },
   {
     slug: "skyxis-carry-case",
@@ -307,6 +313,7 @@ export const SEED_PRODUCTS = [
     ],
     deliveryEstimate: "3-5 business days",
     warranty: "2-Year Manufacturer Warranty",
+    warrantyMonths: 24,
   },
   {
     slug: "skyxis-cable-kit",
@@ -331,6 +338,7 @@ export const SEED_PRODUCTS = [
     ],
     deliveryEstimate: "3-5 business days",
     warranty: "2-Year Manufacturer Warranty",
+    warrantyMonths: 24,
   },
 ];
 

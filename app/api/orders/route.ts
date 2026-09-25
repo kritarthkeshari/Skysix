@@ -91,6 +91,7 @@ export const POST = withApiHandler(async (request: Request) => {
     selectedVariants: Record<string, string>;
     subtotal: number;
     taxRatePercent: number;
+    warrantyMonths: number;
   }[] = [];
   const couponLineItems: CouponLineItem[] = [];
 
@@ -113,6 +114,7 @@ export const POST = withApiHandler(async (request: Request) => {
       subtotal: lineSubtotal,
       // A product-level tax rate overrides the store default; 0 means "use the store rate".
       taxRatePercent: productDoc.tax && productDoc.tax > 0 ? productDoc.tax : settings.taxRatePercent,
+      warrantyMonths: productDoc.warrantyMonths ?? 0,
     });
     couponLineItems.push({ slug: product.slug, category: product.category, subtotal: lineSubtotal });
   }

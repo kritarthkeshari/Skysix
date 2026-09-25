@@ -8,6 +8,7 @@ export interface OrderItem {
   quantity: number;
   selectedVariants: Record<string, string>;
   subtotal: number;
+  warrantyMonths?: number;
 }
 
 export interface OrderAddress {

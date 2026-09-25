@@ -34,6 +34,7 @@ export interface AdminProductFormValues {
   specs: { label: string; value: string }[];
   highlightImages: string[];
   warranty: string;
+  warrantyMonths: number;
   seoTitle: string;
   seoDescription: string;
   seoKeywords: string;
@@ -69,6 +70,7 @@ function toFormValues(p?: AdminProduct): AdminProductFormValues {
     specs: p?.specs ?? [],
     highlightImages: p?.highlightImages ?? [],
     warranty: p?.warranty ?? "",
+    warrantyMonths: p?.warrantyMonths ?? 0,
     seoTitle: p?.seoTitle ?? "",
     seoDescription: p?.seoDescription ?? "",
     seoKeywords: p?.seoKeywords ?? "",
@@ -109,6 +111,7 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
       modelPath: initial?.modelPath,
       deliveryEstimate: initial?.deliveryEstimate ?? "3-5 business days",
       warranty: form.warranty || undefined,
+      warrantyMonths: form.warrantyMonths,
       seoTitle: form.seoTitle || undefined,
       seoDescription: form.seoDescription || undefined,
       seoKeywords: form.seoKeywords || undefined,
@@ -611,15 +614,30 @@ export default function ProductForm({ initial, mode }: { initial?: AdminProduct;
         </div>
       </div>
 
-      <label className="flex flex-col text-sm font-medium text-gray-700">
-        Warranty
-        <input
-          placeholder="e.g. 1 Year Manufacturer Warranty"
-          value={form.warranty}
-          onChange={(e) => update("warranty", e.target.value)}
-          className={inputClass}
-        />
-      </label>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <label className="flex flex-col text-sm font-medium text-gray-700 sm:col-span-2">
+          Warranty
+          <input
+            placeholder="e.g. 1 Year Manufacturer Warranty"
+            value={form.warranty}
+            onChange={(e) => update("warranty", e.target.value)}
+            className={inputClass}
+          />
+        </label>
+        <label className="flex flex-col text-sm font-medium text-gray-700">
+          Warranty Period (months)
+          <input
+            type="number"
+            min={0}
+            max={120}
+            step={1}
+            value={form.warrantyMonths}
+            onChange={(e) => update("warrantyMonths", Math.max(0, Math.floor(Number(e.target.value) || 0)))}
+            className={inputClass}
+          />
+          <span className="text-xs font-normal text-gray-400 mt-1">0 = no warranty claims</span>
+        </label>
+      </div>
 
       <div>
         <span className="block text-sm font-medium text-gray-700 mb-2">SEO</span>

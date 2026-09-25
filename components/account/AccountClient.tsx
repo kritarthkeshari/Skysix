@@ -17,6 +17,7 @@ import {
   Ticket,
   Copy,
   Check,
+  ShieldCheck,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Order } from "@/lib/orders";
@@ -29,6 +30,8 @@ import RatingStars from "@/components/shared/RatingStars";
 import Footer from "@/components/shared/Footer";
 import SectionHeading from "@/components/shared/SectionHeading";
 import EmptyState from "@/components/shared/EmptyState";
+import { ClaimCard } from "@/components/support/WarrantyClaims";
+import { WarrantyClaim, getMyWarrantyClaims } from "@/lib/warranty";
 
 const inputClass =
   "mt-1.5 w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30";
@@ -54,6 +57,7 @@ const STATUS_COLORS: Record<string, string> = {
 const TABS = [
   { key: "orders", label: "My Orders", icon: Package },
   { key: "addresses", label: "Addresses", icon: MapPin },
+  { key: "warranty", label: "Warranty Claims", icon: ShieldCheck },
   { key: "reviews", label: "My Reviews", icon: Star },
   { key: "coupons", label: "Coupons", icon: Ticket },
   { key: "profile", label: "Profile", icon: User },
@@ -106,6 +110,7 @@ export default function AccountClient({
           <div className="lg:col-span-3 bg-white rounded-[2rem] p-6 md:p-8 shadow-sm">
             {tab === "orders" && <OrdersTab orders={initialOrders} />}
             {tab === "addresses" && <AddressesTab initialAddresses={initialAddresses} />}
+            {tab === "warranty" && <WarrantyTab />}
             {tab === "reviews" && <ReviewsTab />}
             {tab === "coupons" && <CouponsTab />}
             {tab === "profile" && <ProfileTab user={user} />}
@@ -366,6 +371,36 @@ function ReviewsTab() {
           <h4 className="text-sm font-medium text-gray-800 mt-2">{r.title}</h4>
           <p className="text-sm text-gray-500 mt-0.5">{r.body}</p>
         </div>
+      ))}
+    </div>
+  );
+}
+
+function WarrantyTab() {
+  const [claims, setClaims] = useState<WarrantyClaim[] | null>(null);
+
+  useEffect(() => {
+    getMyWarrantyClaims()
+      .then(setClaims)
+      .catch(() => setClaims([]));
+  }, []);
+
+  if (claims === null) return <p className="text-gray-400 text-sm">Loading...</p>;
+
+  if (claims.length === 0) {
+    return (
+      <EmptyState
+        icon={ShieldCheck}
+        title="No warranty claims"
+        description="Open a delivered order from My Orders and choose Claim Warranty on the item that needs service."
+      />
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      {claims.map((c) => (
+        <ClaimCard key={c.id} claim={c} />
       ))}
     </div>
   );
