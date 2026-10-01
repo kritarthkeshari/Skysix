@@ -39,8 +39,7 @@ export default async function Home() {
   let categories: ProductCategory[] = [];
   let banners: Awaited<ReturnType<typeof getActiveBanners>> = [];
   let testimonials: Testimonial[] = [];
-  let content: HomepageContentDoc = { _id: "home", ...FIELD_DEFAULTS };
-
+  let content: HomepageContentDoc = { _id: "home", ...FIELD_DEFAULTS } as unknown as HomepageContentDoc;
   try {
     [featured, newArrivals, bestSellers, deals, categories, banners, testimonials, content] = await Promise.all([
       getFeaturedProducts(),
