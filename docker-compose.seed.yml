@@ -1,0 +1,10 @@
+services:
+  seed:
+    build:
+      context: .
+      target: builder
+    entrypoint: ["npx", "tsx", "scripts/seed.ts"]
+    environment:
+      MONGODB_URI: ${MONGODB_URI:-mongodb://root:hO5JrVpzukv1kZGXdoGodgx7l0rGMseWDs7jvQhGAvE8GhOX21OzDxOIiECK1ui4@72.62.192.34:3659/skyxis?directConnection=true}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@skyxis.com}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-Admin@12345}
