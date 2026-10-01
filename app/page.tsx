@@ -59,7 +59,6 @@ export default async function Home() {
   const statementLines = content.statementText.split("\n");
 
   return (
-  return (
     <main className="relative w-full selection:bg-blue-500 selection:text-white bg-[#f8fbff]">
       <div className="relative z-10 w-full pt-[72px]">
         {/* NEW HERO SECTION */}
