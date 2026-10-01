@@ -28,9 +28,7 @@ export default function RatingStars({ rating, reviewCount, size = 14, showCount 
           );
         })}
       </div>
-      {showCount && reviewCount !== undefined && (
-        <span className="text-gray-400 text-xs">({reviewCount})</span>
-      )}
+      {showCount && reviewCount !== undefined && <span className="text-gray-400 text-xs">({reviewCount})</span>}
     </div>
   );
 }

@@ -28,7 +28,10 @@ export default function CartItem({ item }: { item: CartItemType }) {
       <div className="flex-1 min-w-0">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <Link href={`/products/${item.slug}`} className="text-gray-800 font-medium hover:text-[#3b82f6] transition-colors line-clamp-1">
+            <Link
+              href={`/products/${item.slug}`}
+              className="text-gray-800 font-medium hover:text-[#3b82f6] transition-colors line-clamp-1"
+            >
               {item.name}
             </Link>
             {variantLabel && <p className="text-gray-400 text-xs mt-0.5">{variantLabel}</p>}

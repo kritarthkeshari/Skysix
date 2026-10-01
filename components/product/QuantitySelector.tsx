@@ -5,12 +5,7 @@ interface QuantitySelectorProps {
   max?: number;
 }
 
-export default function QuantitySelector({
-  quantity,
-  onChange,
-  min = 1,
-  max = 99,
-}: QuantitySelectorProps) {
+export default function QuantitySelector({ quantity, onChange, min = 1, max = 99 }: QuantitySelectorProps) {
   return (
     <div
       className="inline-flex items-center bg-gray-50 border border-gray-100 rounded-full"

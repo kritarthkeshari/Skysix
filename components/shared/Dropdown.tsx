@@ -54,7 +54,12 @@ export default function Dropdown({ label, options, value, onChange, className = 
   }, [open, highlighted, options, onChange]);
 
   function openMenu() {
-    setHighlighted(Math.max(0, options.findIndex((o) => o.value === value)));
+    setHighlighted(
+      Math.max(
+        0,
+        options.findIndex((o) => o.value === value)
+      )
+    );
     setOpen(true);
   }
 

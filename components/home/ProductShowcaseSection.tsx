@@ -9,12 +9,7 @@ interface ProductShowcaseSectionProps {
   products: Product[];
 }
 
-export default function ProductShowcaseSection({
-  eyebrow,
-  title,
-  description,
-  products,
-}: ProductShowcaseSectionProps) {
+export default function ProductShowcaseSection({ eyebrow, title, description, products }: ProductShowcaseSectionProps) {
   return (
     <div className="w-full max-w-7xl mx-auto px-4 md:px-12 py-16 md:py-24 relative z-20">
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
@@ -24,9 +19,7 @@ export default function ProductShowcaseSection({
             {title}
           </h2>
           {description && (
-            <p className="text-gray-500 text-base md:text-lg font-light mt-4 max-w-xl leading-relaxed">
-              {description}
-            </p>
+            <p className="text-gray-500 text-base md:text-lg font-light mt-4 max-w-xl leading-relaxed">{description}</p>
           )}
         </div>
         <Link

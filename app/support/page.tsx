@@ -15,7 +15,6 @@ export default function SupportPage() {
 
   return (
     <main className="relative w-full text-white pt-48 pb-16 min-h-screen">
-
       {/* Hero Section */}
       <div className="w-full flex flex-col items-center justify-center px-4 mb-24 relative z-20">
         <h1 className="text-[#1b5cb8] text-5xl md:text-7xl lg:text-[8rem] font-light leading-tight tracking-tight text-center">
@@ -27,7 +26,6 @@ export default function SupportPage() {
       </div>
 
       <div className="w-full max-w-7xl mx-auto px-4 md:px-12 grid grid-cols-1 lg:grid-cols-2 gap-8 relative z-20 mb-32">
-
         {/* Cart & Orders Section */}
         <div className="bg-white rounded-[2rem] p-8 md:p-12 shadow-sm flex flex-col">
           <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center mb-6">
@@ -89,7 +87,6 @@ export default function SupportPage() {
 
           <ContactForm />
         </div>
-
       </div>
 
       {/* FAQ Quick Links */}
