@@ -60,8 +60,7 @@ export default async function Home() {
 
   return (
     <main className="relative w-full text-white selection:bg-blue-500 selection:text-white">
-      {/* Fixed Background 3D Canvas */}
-      <Scene />
+
 
       {/* Main Scrollable Content */}
       <div className="relative z-10 w-full">

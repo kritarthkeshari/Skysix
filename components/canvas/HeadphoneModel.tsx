@@ -100,7 +100,7 @@ export default function HeadphoneModel() {
 
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: "body",
+          trigger: "#hero-scroll-container",
           start: "top top",
           end: "bottom bottom",
           scrub: true,
