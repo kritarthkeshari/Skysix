@@ -22,8 +22,8 @@ export const POST = withApiHandler(async (request: Request) => {
   await requireUser();
 
   const form = await request.formData();
-  const file = form.get("file");
-  if (!(file instanceof File)) throw new ApiError(400, "No file provided.");
+  const file = form.get("file") as Blob | null;
+  if (!file || typeof file === "string" || !("name" in file)) throw new ApiError(400, "No file provided.");
   if (!ALLOWED_TYPES.has(file.type)) throw new ApiError(400, "Unsupported file type. Use PNG, JPG, WEBP, GIF, or SVG.");
   if (file.size > MAX_BYTES) throw new ApiError(400, "File too large. Max 5MB.");
 
