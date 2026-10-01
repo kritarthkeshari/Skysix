@@ -90,15 +90,17 @@ export default async function Home() {
         </div>
 
         {/* Typographic Statement */}
-        <div className="w-full flex items-center justify-center py-16 md:py-32 px-4 relative z-20">
-          <h2 className="text-[#1b5cb8] text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-light text-center max-w-5xl leading-tight">
-            {statementLines.map((line, i) => (
-              <span key={i}>
-                {line}
-                {i < statementLines.length - 1 && <br />}
-              </span>
-            ))}
-          </h2>
+        <div className="w-full flex items-center justify-center min-h-[80vh] py-16 px-4 relative z-20 pointer-events-none">
+          <div className="bg-white/30 backdrop-blur-2xl border border-white/50 p-8 md:p-16 rounded-[2.5rem] shadow-[0_8px_32px_rgba(0,0,0,0.08)] max-w-5xl text-center">
+            <h2 className="text-[#1a4a98] text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-semibold leading-tight drop-shadow-sm">
+              {statementLines.map((line, i) => (
+                <span key={i}>
+                  {line}
+                  {i < statementLines.length - 1 && <br />}
+                </span>
+              ))}
+            </h2>
+          </div>
         </div>
 
         {/* Feature Cards */}
