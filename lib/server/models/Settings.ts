@@ -50,6 +50,22 @@ const DEFAULT_POLICY_LINKS = [
   { label: "Warranty Information", url: "/policies/warranty-information" },
 ];
 
+export const DEFAULT_SETTINGS = {
+  shippingFee: 99,
+  freeShippingThreshold: 1500,
+  defaultDeliveryEstimate: "3-5 business days",
+  taxRatePercent: 0,
+  deliveryZones: [] as { pinPrefix: string; label: string; estimatedDays: number }[],
+  logoUrl: "",
+  contactAddress: "Remote-first team,\nWorldwide shipping,\nSupport in English",
+  contactHours: "Working hours: Mon–Fri, 9am–6pm EST",
+  contactEmail: "support@skyxis.com",
+  copyrightText: "Copyright © 2026, Skyxis Labs. All Rights Reserved.",
+  socialLinks: { youtube: "", instagram: "", facebook: "", linkedin: "" },
+  footerLinks: DEFAULT_FOOTER_LINKS,
+  policyLinks: DEFAULT_POLICY_LINKS,
+};
+
 const SettingsSchema = new Schema({
   _id: { type: String, default: "store" },
   shippingFee: { type: Number, default: 99 },

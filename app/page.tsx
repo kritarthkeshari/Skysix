@@ -20,8 +20,9 @@ import {
   getDealsProducts,
 } from "@/lib/server/products";
 import { getActiveBanners } from "@/lib/server/banners";
-import { getTopTestimonials } from "@/lib/server/testimonials";
-import { getHomepageContent } from "@/lib/server/models/HomepageContent";
+import { getTopTestimonials, Testimonial } from "@/lib/server/testimonials";
+import { getHomepageContent, FIELD_DEFAULTS, HomepageContentDoc } from "@/lib/server/models/HomepageContent";
+import { Product, ProductCategory } from "@/types/product";
 
 // Rendered on-demand rather than pre-generated: homepage content is admin-editable and
 // Vercel's build environment shouldn't need live Mongo access to produce a deployable build.
@@ -31,16 +32,29 @@ export const dynamic = "force-dynamic";
 const SOUNDWAVE_BARS = [35, 60, 90, 50, 100, 65, 85, 45, 75, 55, 95, 40];
 
 export default async function Home() {
-  const [featured, newArrivals, bestSellers, deals, categories, banners, testimonials, content] = await Promise.all([
-    getFeaturedProducts(),
-    getNewArrivals(),
-    getBestSellers(),
-    getDealsProducts(),
-    getCategories(),
-    getActiveBanners(),
-    getTopTestimonials(),
-    getHomepageContent(),
-  ]);
+  let featured: Product[] = [];
+  let newArrivals: Product[] = [];
+  let bestSellers: Product[] = [];
+  let deals: Product[] = [];
+  let categories: ProductCategory[] = [];
+  let banners: Awaited<ReturnType<typeof getActiveBanners>> = [];
+  let testimonials: Testimonial[] = [];
+  let content: HomepageContentDoc = { _id: "home", ...FIELD_DEFAULTS };
+
+  try {
+    [featured, newArrivals, bestSellers, deals, categories, banners, testimonials, content] = await Promise.all([
+      getFeaturedProducts(),
+      getNewArrivals(),
+      getBestSellers(),
+      getDealsProducts(),
+      getCategories(),
+      getActiveBanners(),
+      getTopTestimonials(),
+      getHomepageContent(),
+    ]);
+  } catch (err) {
+    console.error("Database unavailable on homepage load, using defaults:", (err as Error)?.message || err);
+  }
 
   const heroTitleLines = content.heroTitle.split("\n");
   const statementLines = content.statementText.split("\n");

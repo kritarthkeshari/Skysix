@@ -78,7 +78,7 @@ export const HomepageContent =
 // Plain-object fallback for any doc saved before a field below existed — `.lean()` (see
 // getHomepageContent()) returns the document exactly as stored, so it does NOT backfill
 // schema defaults for missing fields the way a hydrated Mongoose document would.
-const FIELD_DEFAULTS = {
+export const FIELD_DEFAULTS = {
   heroTitle: "Silence, engineered.\nSound, perfected.",
   heroSubtitle:
     "Skyxis builds premium headphones, earbuds, and accessories designed around one standard: uncompromising audio, invisible technology.",

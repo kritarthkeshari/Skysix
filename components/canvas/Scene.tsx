@@ -24,11 +24,12 @@ export default function Scene() {
         gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }}
         dpr={[1, 1.5]}
       >
-        <ambientLight intensity={1.5} />
-        <directionalLight position={[10, 10, 5]} intensity={2} />
-        <directionalLight position={[-10, -10, -5]} intensity={1} />
+        <ambientLight intensity={1.2} />
+        <directionalLight position={[5, 8, 5]} intensity={2.5} />
+        <directionalLight position={[-5, 5, -5]} intensity={1.5} />
+        <directionalLight position={[0, -5, 2]} intensity={0.8} />
+        <pointLight position={[0, 2, 3]} intensity={1.5} />
         <Suspense fallback={<SceneFallback />}>
-          <Environment files="/hdri/potsdamer_platz_1k.hdr" />
           <HeadphoneModel />
         </Suspense>
         <Preload all />

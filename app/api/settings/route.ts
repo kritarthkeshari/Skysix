@@ -1,27 +1,32 @@
 import { z } from "zod";
 import { connectDB } from "@/lib/server/db";
-import { getSettings, Settings } from "@/lib/server/models/Settings";
+import { getSettings, Settings, DEFAULT_SETTINGS } from "@/lib/server/models/Settings";
 import { requireAdmin } from "@/lib/server/auth";
 import { jsonOk, parseBody, withApiHandler } from "@/lib/server/api-helpers";
 
 export const GET = withApiHandler(async () => {
-  await connectDB();
-  const settings = await getSettings();
-  return jsonOk({
-    shippingFee: settings.shippingFee,
-    freeShippingThreshold: settings.freeShippingThreshold,
-    defaultDeliveryEstimate: settings.defaultDeliveryEstimate,
-    taxRatePercent: settings.taxRatePercent,
-    deliveryZones: settings.deliveryZones,
-    logoUrl: settings.logoUrl,
-    contactAddress: settings.contactAddress,
-    contactHours: settings.contactHours,
-    contactEmail: settings.contactEmail,
-    copyrightText: settings.copyrightText,
-    socialLinks: settings.socialLinks,
-    footerLinks: settings.footerLinks,
-    policyLinks: settings.policyLinks,
-  });
+  try {
+    await connectDB();
+    const settings = await getSettings();
+    return jsonOk({
+      shippingFee: settings.shippingFee,
+      freeShippingThreshold: settings.freeShippingThreshold,
+      defaultDeliveryEstimate: settings.defaultDeliveryEstimate,
+      taxRatePercent: settings.taxRatePercent,
+      deliveryZones: settings.deliveryZones,
+      logoUrl: settings.logoUrl,
+      contactAddress: settings.contactAddress,
+      contactHours: settings.contactHours,
+      contactEmail: settings.contactEmail,
+      copyrightText: settings.copyrightText,
+      socialLinks: settings.socialLinks,
+      footerLinks: settings.footerLinks,
+      policyLinks: settings.policyLinks,
+    });
+  } catch (err) {
+    console.warn("DB connection error in /api/settings, returning defaults:", (err as Error)?.message);
+    return jsonOk(DEFAULT_SETTINGS);
+  }
 });
 
 const footerLinkSchema = z.object({ label: z.string().min(1), url: z.string().min(1) });

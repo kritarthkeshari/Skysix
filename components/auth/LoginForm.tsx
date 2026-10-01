@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { Eye, EyeOff } from "lucide-react";
 import { apiFetch, ApiRequestError } from "@/lib/api/client";
 import { useAuth, AuthUser } from "@/components/auth/AuthProvider";
 
@@ -18,6 +19,7 @@ export default function LoginForm() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -58,17 +60,28 @@ export default function LoginForm() {
           className={inputClass}
         />
       </label>
-      <label className="flex flex-col text-sm font-medium text-gray-700">
-        Password
-        <input
-          type="password"
-          required
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className={inputClass}
-        />
-      </label>
+      <div className="flex flex-col text-sm font-medium text-gray-700">
+        <label htmlFor="password-input">Password</label>
+        <div className="relative mt-1.5">
+          <input
+            id="password-input"
+            type={showPassword ? "text" : "password"}
+            required
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full bg-gray-50 border border-gray-100 rounded-xl pl-4 pr-11 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30"
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none p-1 transition-colors"
+            aria-label={showPassword ? "Hide password" : "Show password"}
+          >
+            {showPassword ? <EyeOff size={18} strokeWidth={1.75} /> : <Eye size={18} strokeWidth={1.75} />}
+          </button>
+        </div>
+      </div>
       <div className="flex justify-end -mt-2">
         <Link href="/forgot-password" className="text-xs font-medium text-[#1b5cb8] hover:underline">
           Forgot password?

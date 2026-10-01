@@ -56,9 +56,9 @@ export default function ProductModelViewer({ modelPath, scale = 1, position = [0
     <div className="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing">
       <Canvas camera={{ position: [0, 0, 4], fov: 45 }} gl={{ antialias: true, alpha: true }}>
         <ambientLight intensity={1.5} />
-        <directionalLight position={[5, 10, 5]} intensity={2} />
-        <directionalLight position={[-5, -10, -5]} intensity={1} />
-        <Environment files="/hdri/potsdamer_platz_1k.hdr" />
+        <directionalLight position={[5, 10, 5]} intensity={2.5} />
+        <directionalLight position={[-5, -10, -5]} intensity={1.5} />
+        <pointLight position={[0, 2, 2]} intensity={1.2} />
         <PresentationControls
           global
           snap={true}

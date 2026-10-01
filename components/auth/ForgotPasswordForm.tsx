@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Eye, EyeOff } from "lucide-react";
 import { apiFetch, ApiRequestError } from "@/lib/api/client";
 
 const inputClass =
@@ -17,6 +18,7 @@ export default function ForgotPasswordForm() {
   const [requested, setRequested] = useState(false);
   const [code, setCode] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -82,18 +84,29 @@ export default function ForgotPasswordForm() {
             className={inputClass}
           />
         </label>
-        <label className="flex flex-col text-sm font-medium text-gray-700">
-          New Password
-          <input
-            type="password"
-            required
-            minLength={8}
-            autoComplete="new-password"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            className={inputClass}
-          />
-        </label>
+        <div className="flex flex-col text-sm font-medium text-gray-700">
+          <label htmlFor="reset-password-input">New Password</label>
+          <div className="relative mt-1.5">
+            <input
+              id="reset-password-input"
+              type={showPassword ? "text" : "password"}
+              required
+              minLength={8}
+              autoComplete="new-password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              className="w-full bg-gray-50 border border-gray-100 rounded-xl pl-4 pr-11 py-3 text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none p-1 transition-colors"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <EyeOff size={18} strokeWidth={1.75} /> : <Eye size={18} strokeWidth={1.75} />}
+            </button>
+          </div>
+        </div>
 
         {error && (
           <p className="text-red-500 text-sm" role="alert">

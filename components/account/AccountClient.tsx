@@ -18,6 +18,8 @@ import {
   Copy,
   Check,
   ShieldCheck,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Order } from "@/lib/orders";
