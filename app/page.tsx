@@ -69,8 +69,8 @@ export default async function Home() {
         <ScrollContainer />
 
         {/* Hero CTA */}
-        <div className="w-full flex flex-col items-center justify-center text-center px-4 py-16 md:py-24 relative z-20">
-          <h1 className="font-serif text-white text-4xl sm:text-5xl md:text-6xl font-light leading-tight max-w-3xl">
+        <div className="w-full min-h-[90vh] flex flex-col items-center justify-center text-center px-4 py-16 md:py-24 relative z-20 pointer-events-none">
+          <h1 className="font-serif text-white text-4xl sm:text-5xl md:text-7xl font-semibold leading-tight max-w-4xl drop-shadow-[0_4px_16px_rgba(0,0,0,0.6)]">
             {heroTitleLines.map((line, i) => (
               <span key={i}>
                 {line}
@@ -78,13 +78,15 @@ export default async function Home() {
               </span>
             ))}
           </h1>
-          <p className="text-gray-200 font-light text-base md:text-lg mt-6 max-w-xl">{content.heroSubtitle}</p>
-          <Link
-            href="/products"
-            className="mt-8 bg-[#3b82f6] hover:bg-[#1b5cb8] text-white font-medium px-8 py-3.5 rounded-full transition-colors"
-          >
-            Shop Now
-          </Link>
+          <p className="text-white/95 font-medium text-lg md:text-2xl mt-6 max-w-2xl drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">{content.heroSubtitle}</p>
+          <div className="pointer-events-auto">
+            <Link
+              href="/products"
+              className="mt-10 inline-block bg-white text-blue-600 hover:bg-gray-100 font-bold px-10 py-4 rounded-full transition-all duration-300 shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.4)] hover:-translate-y-1"
+            >
+              Shop Now
+            </Link>
+          </div>
         </div>
 
         {/* Typographic Statement */}
