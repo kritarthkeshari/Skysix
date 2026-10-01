@@ -26,7 +26,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ orderN
     <main className="min-h-screen bg-white text-gray-900 py-10 px-4 print:py-0">
       <div className="w-full max-w-2xl mx-auto">
         <div className="flex items-center justify-between mb-8 print:hidden">
-          <span className="text-[#2b5ba3] font-bold text-xl tracking-widest">SKYXIS</span>
+          <img src="/logo.png" alt="SKYXIS" className="h-8 object-contain" />
           <PrintButton />
         </div>
 

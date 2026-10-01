@@ -69,8 +69,8 @@ export default function AdminShell({ adminName, children }: { adminName: string;
         }`}
       >
         <div className="flex items-center justify-between px-6 py-6">
-          <Link href="/admin" className="text-[#2b5ba3] font-bold text-xl tracking-widest">
-            SKYXIS
+          <Link href="/admin" className="flex items-center">
+            <img src="/logo.png" alt="SKYXIS" className="h-8 object-contain" />
           </Link>
           <button
             type="button"
@@ -133,7 +133,9 @@ export default function AdminShell({ adminName, children }: { adminName: string;
           >
             <Menu size={22} />
           </button>
-          <span className="lg:hidden text-[#2b5ba3] font-bold tracking-widest">SKYXIS ADMIN</span>
+          <div className="lg:hidden flex items-center">
+            <img src="/logo.png" alt="SKYXIS ADMIN" className="h-6 object-contain" />
+          </div>
           <span className="hidden lg:block" />
           <NotificationsBell />
         </header>
