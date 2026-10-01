@@ -4,7 +4,7 @@ services:
     ports:
       - "6398:3000"
     environment:
-      MONGODB_URI: ${MONGODB_URI:-mongodb://root:hO5JrVpzukv1kZGXdoGodgx7l0rGMseWDs7jvQhGAvE8GhOX21OzDxOIiECK1ui4@72.62.192.34:3659/skyxis?directConnection=true}
+      MONGODB_URI: ${MONGODB_URI:-mongodb://root:hO5JrVpzukv1kZGXdoGodgx7l0rGMseWDs7jvQhGAvE8GhOX21OzDxOIiECK1ui4@72.62.192.34:3659/skyxis?directConnection=true&authSource=admin}
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
       RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
       RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
