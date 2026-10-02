@@ -66,7 +66,7 @@ export default async function Home() {
         <ScrollContainer />
 
         {/* Hero CTA */}
-        <div className="w-full min-h-[90vh] flex flex-col items-center justify-center text-center px-4 py-16 md:py-24 relative z-20 pointer-events-none">
+        <div className="w-full flex flex-col items-center justify-center text-center px-4 pt-16 pb-8 md:pt-24 md:pb-12 relative z-20 pointer-events-none">
           <h1 className="font-serif text-white text-4xl sm:text-5xl md:text-7xl font-semibold leading-tight max-w-4xl drop-shadow-[0_4px_16px_rgba(0,0,0,0.6)]">
             {heroTitleLines.map((line, i) => (
               <span key={i}>
@@ -81,7 +81,7 @@ export default async function Home() {
           <div className="pointer-events-auto">
             <Link
               href="/products"
-              className="mt-10 inline-block bg-white text-blue-600 hover:bg-gray-100 font-bold px-10 py-4 rounded-full transition-all duration-300 shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.4)] hover:-translate-y-1"
+              className="mt-8 inline-block bg-white text-blue-600 hover:bg-gray-100 font-bold px-10 py-4 rounded-full transition-all duration-300 shadow-[0_0_20px_rgba(255,255,255,0.2)] hover:shadow-[0_0_30px_rgba(255,255,255,0.4)] hover:-translate-y-1"
             >
               Shop Now
             </Link>
@@ -89,7 +89,7 @@ export default async function Home() {
         </div>
 
         {/* Typographic Statement */}
-        <div className="w-full flex items-center justify-center min-h-[80vh] py-16 px-4 relative z-20 pointer-events-none">
+        <div className="w-full flex items-center justify-center pt-4 pb-16 md:pt-6 md:pb-24 px-4 relative z-20 pointer-events-none">
           <div className="bg-white/30 backdrop-blur-2xl border border-white/50 p-8 md:p-16 rounded-[2.5rem] shadow-[0_8px_32px_rgba(0,0,0,0.08)] max-w-5xl text-center">
             <h2 className="text-[#1a4a98] text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-semibold leading-tight drop-shadow-sm">
               {statementLines.map((line, i) => (
@@ -114,19 +114,48 @@ export default async function Home() {
             }
             description="From iPhones to Samsung and other Android devices. From MacBook Pro to PC laptops. Seamlessly connect to all your devices without pairing anxiety."
             tags={["ONE FOR ALL", "DUAL CONNECT", "BLUETOOTH 5.3"]}
-            imagePlaceholderColor="bg-[#f0eadd]"
+            imagePlaceholderColor="bg-gradient-to-b from-[#f7f3ec] via-[#eee4d6] to-[#e4d6c2]"
             imageOverlay={
               <>
+                {/* Subtle soft backdrop glow for studio product feel */}
+                <div className="absolute w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-white/60 blur-3xl pointer-events-none" />
+
                 <EarphoneFeatureModel />
-                <div className="absolute top-4 right-4 sm:top-6 sm:right-6 md:top-12 md:right-12 max-w-[60%] sm:max-w-60 md:max-w-none bg-white/80 backdrop-blur-md px-3 py-2.5 sm:px-4 sm:py-3 md:px-6 md:py-4 rounded-xl shadow-sm flex flex-col gap-1.5 md:gap-2 pointer-events-none">
-                  <span className="text-gray-500 text-[10px] sm:text-xs md:text-sm font-medium">
-                    For all major brands
+
+                {/* Compatibility Badge in Top Right */}
+                <div className="absolute top-4 right-4 sm:top-6 sm:right-6 md:top-8 md:right-8 bg-white/90 backdrop-blur-md px-4 py-2.5 sm:px-5 sm:py-3 rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-white/70 flex flex-col gap-1 pointer-events-none z-10">
+                  <span className="text-gray-400 text-[10px] sm:text-xs font-semibold tracking-wider uppercase">
+                    Universal Compatibility
                   </span>
-                  <div className="flex flex-wrap gap-x-2 gap-y-1 sm:gap-x-3 md:gap-x-4 font-bold text-gray-800 text-xs sm:text-sm md:text-xl items-center">
-                    <span>Apple</span>
-                    <span>SAMSUNG</span>
-                    <span>Google</span>
+                  <div className="flex items-center gap-3 sm:gap-4 font-bold text-gray-800 text-xs sm:text-sm">
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Apple
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Samsung
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Google & PC
+                    </span>
                   </div>
+                </div>
+
+                {/* Subtle 3D Interaction Hint in Bottom Left */}
+                <div className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 md:bottom-8 md:left-8 bg-white/80 backdrop-blur-md px-3.5 py-1.5 rounded-full shadow-sm border border-white/60 flex items-center gap-2 pointer-events-none text-gray-600 text-xs font-medium z-10">
+                  <svg
+                    className="w-3.5 h-3.5 text-[#1b5cb8] animate-pulse"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122"
+                    />
+                  </svg>
+                  <span>Interactive 3D • Drag to rotate</span>
                 </div>
               </>
             }
