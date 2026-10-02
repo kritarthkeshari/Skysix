@@ -11,5 +11,8 @@ services:
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@skyxis.com}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-Admin@12345}
       SITE_URL: ${SITE_URL:-http://localhost:3000}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-dsyvkgopd}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-682143592138176}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-yKviE29DkciGPsoaHeIc3TT12Zs}
       NODE_ENV: production
     restart: unless-stopped
