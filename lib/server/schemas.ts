@@ -149,7 +149,7 @@ export const orderCreateSchema = z.object({
     })
   ),
   couponCode: z.string().optional(),
-  paymentMethod: z.enum(["razorpay", "cod"]),
+  paymentMethod: z.enum(["cashfree", "cod"]),
 });
 
 export const reviewCreateSchema = z.object({

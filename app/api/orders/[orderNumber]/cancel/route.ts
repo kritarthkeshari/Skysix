@@ -4,7 +4,9 @@ import { requireUser } from "@/lib/server/auth";
 import { ApiError, jsonOk, withApiHandler } from "@/lib/server/api-helpers";
 import { serializeOrder } from "@/lib/server/serialize";
 import { adjustStock } from "@/lib/server/stock";
-import { refundRazorpayPayment } from "@/lib/server/razorpay";
+import { applyOrderRefund } from "@/lib/server/order-refund";
+import { notifyOrderStatusChange } from "@/lib/server/order-notify";
+import { getShippingProvider } from "@/lib/server/shipping";
 
 const CANCELLABLE_STATUSES = ["placed", "confirmed", "processing"];
 
@@ -24,18 +26,31 @@ export const POST = withApiHandler(async (request: Request, { params }: { params
 
   order.status = "cancelled";
   order.statusHistory.push({ status: "cancelled", at: new Date() });
-  if (order.paymentStatus === "successful" && order.paymentMethod === "razorpay" && order.razorpayPaymentId) {
+
+  // Cancel the carrier shipment if one was already created. Best-effort: a carrier failure is
+  // recorded on the shipment but doesn't block the order cancellation or refund.
+  if (order.shipment?.shipmentId && order.shipment.status !== "cancelled") {
     try {
-      await refundRazorpayPayment(order.razorpayPaymentId, order.total);
-      order.paymentStatus = "refunded";
+      await getShippingProvider().cancelShipment({
+        shipmentId: order.shipment.shipmentId,
+        carrierOrderId: order.shipment.carrierOrderId ?? undefined,
+        awb: order.shipment.awb ?? undefined,
+      });
+      order.shipment.status = "cancelled";
+      order.shipment.trackingHistory.push({ status: "cancelled", rawStatus: "Order cancelled", at: new Date() });
     } catch (err) {
-      // Refund can be retried from the Razorpay dashboard; don't block cancellation on gateway failure.
-      console.error(`Razorpay refund failed for order ${order.orderNumber}:`, err);
+      order.shipment.error = err instanceof Error ? err.message : String(err);
+      console.error(`Shipment cancellation failed for order ${order.orderNumber}:`, err);
     }
-  } else if (order.paymentStatus === "successful") {
-    order.paymentStatus = "refunded";
   }
+
+  // Refund if paid; a gateway failure is recorded on the order (refundStatus "failed") rather than
+  // blocking the cancellation, so the owed refund stays visible and retryable.
+  await applyOrderRefund(order);
   await order.save();
+
+  // Tell the customer it's cancelled (and, if applicable, that a refund is on the way).
+  await notifyOrderStatusChange(order);
 
   // Restock cancelled items.
   for (const item of order.items) {

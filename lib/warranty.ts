@@ -103,9 +103,16 @@ export interface WarrantyClaim {
   adminNote?: string;
   warrantyExpiresAt: string;
   history: { status: WarrantyClaimStatus; note?: string; at: string }[];
+  messages: ClaimMessage[];
   createdAt: string;
   customerName?: string;
   customerEmail?: string;
+}
+
+export interface ClaimMessage {
+  sender: "customer" | "admin";
+  body: string;
+  at: string;
 }
 
 export function isClaimOpen(claim: Pick<WarrantyClaim, "status">): boolean {
@@ -127,5 +134,19 @@ export async function submitWarrantyClaim(input: {
     method: "POST",
     body: JSON.stringify(input),
   });
+  return data.claim;
+}
+
+/** Post a reply on a claim's conversation thread. `mode` picks the customer vs admin endpoint. */
+export async function postClaimMessage(
+  claimId: string,
+  body: string,
+  mode: "customer" | "admin"
+): Promise<WarrantyClaim> {
+  const path =
+    mode === "admin"
+      ? `/api/admin/warranty-claims/${encodeURIComponent(claimId)}/messages`
+      : `/api/warranty-claims/${encodeURIComponent(claimId)}/messages`;
+  const data = await apiFetch<{ claim: WarrantyClaim }>(path, { method: "POST", body: JSON.stringify({ body }) });
   return data.claim;
 }

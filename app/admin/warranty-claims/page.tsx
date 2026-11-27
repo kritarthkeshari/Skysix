@@ -94,7 +94,7 @@ export default function AdminWarrantyClaimsPage() {
       <div className="flex flex-col gap-4">
         {claims.map((c) => (
           <div key={c.id} className="bg-white rounded-2xl shadow-sm">
-            <ClaimCard claim={c}>
+            <ClaimCard claim={c} reply={{ mode: "admin", onUpdated: load }}>
               <p className="text-xs text-gray-500 mt-3">
                 Customer: {c.customerName} ({c.customerEmail}) ·{" "}
                 <Link

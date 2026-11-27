@@ -9,7 +9,10 @@ import { serializeOrder, serializeProduct } from "@/lib/server/serialize";
 import { orderCreateSchema } from "@/lib/server/schemas";
 import { validateCouponForOrder, CouponLineItem } from "@/lib/server/coupon-validate";
 import { generateOrderNumber } from "@/lib/server/order-number";
-import { getRazorpayClient } from "@/lib/server/razorpay";
+import { cashfreeMode, createCashfreeOrder, isCashfreeConfigured, toCashfreePhone } from "@/lib/server/cashfree";
+import { getShippingProvider, isCarrierLive, shippingConfig } from "@/lib/server/shipping";
+import { parseWeightKg } from "@/lib/server/shipping/package";
+import { estimateDeliveryDate } from "@/lib/server/shipping/estimate";
 import { getEffectivePrice, resolveVariantLabels } from "@/lib/products";
 import { getDeliveryFee } from "@/lib/cart";
 import { adjustStock } from "@/lib/server/stock";
@@ -28,7 +31,11 @@ export const GET = withApiHandler(async (request: Request) => {
     const paymentStatus = searchParams.get("paymentStatus");
     if (paymentStatus) filter.paymentStatus = paymentStatus;
     const search = searchParams.get("search");
-    if (search) filter.$or = [{ orderNumber: new RegExp(search, "i") }, { email: new RegExp(search, "i") }];
+    if (search) {
+      // Escape regex metacharacters: match the term literally, no injection/ReDoS.
+      const term = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filter.$or = [{ orderNumber: new RegExp(term, "i") }, { email: new RegExp(term, "i") }];
+    }
     const dateFrom = searchParams.get("dateFrom");
     const dateTo = searchParams.get("dateTo");
     if (dateFrom || dateTo) {
@@ -65,7 +72,7 @@ export const POST = withApiHandler(async (request: Request) => {
 
   if (data.items.length === 0) throw new ApiError(400, "Your cart is empty.");
 
-  if (data.paymentMethod === "razorpay" && (!process.env.RAZORPAY_KEY_ID || !process.env.RAZORPAY_KEY_SECRET)) {
+  if (data.paymentMethod === "cashfree" && !isCashfreeConfigured()) {
     throw new ApiError(503, "Online payment is temporarily unavailable. Please choose Cash on Delivery.");
   }
 
@@ -94,6 +101,7 @@ export const POST = withApiHandler(async (request: Request) => {
     warrantyMonths: number;
   }[] = [];
   const couponLineItems: CouponLineItem[] = [];
+  let totalWeightKg = 0;
 
   for (const item of data.items) {
     const productDoc = await Product.findOne({ slug: item.slug, status: "active" });
@@ -117,6 +125,7 @@ export const POST = withApiHandler(async (request: Request) => {
       warrantyMonths: productDoc.warrantyMonths ?? 0,
     });
     couponLineItems.push({ slug: product.slug, category: product.category, subtotal: lineSubtotal });
+    totalWeightKg += (parseWeightKg(productDoc.weight) ?? shippingConfig().defaultWeightKg) * item.quantity;
   }
 
   const subtotal = orderItems.reduce((sum, i) => sum + i.subtotal, 0);
@@ -139,9 +148,28 @@ export const POST = withApiHandler(async (request: Request) => {
     }, 0)
   );
 
-  const deliveryFee = getDeliveryFee(subtotal - discount, settings.shippingFee, settings.freeShippingThreshold);
+  let deliveryFee = getDeliveryFee(subtotal - discount, settings.shippingFee, settings.freeShippingThreshold);
+  // Free-shipping promo (deliveryFee === 0) always wins. Otherwise, when a live carrier is
+  // configured, quote the real freight for this destination and weight; fall back to the flat fee
+  // if the carrier is unreachable or doesn't service the pin, so checkout never hard-fails on it.
+  if (deliveryFee > 0 && isCarrierLive()) {
+    try {
+      const cfg = shippingConfig();
+      const quote = await getShippingProvider().getRate(
+        cfg.originPinCode,
+        address.pinCode,
+        totalWeightKg,
+        data.paymentMethod === "cod",
+        subtotal - discount
+      );
+      if (quote.available) deliveryFee = quote.amount;
+    } catch (err) {
+      console.error("Shipping rate lookup failed; using flat fee:", err);
+    }
+  }
   const total = subtotal - discount + deliveryFee + tax;
   const orderNumber = generateOrderNumber();
+  const estimatedDeliveryAt = estimateDeliveryDate(settings, address.pinCode);
 
   // Reserve stock now, at order placement (not deferred to payment success).
   for (const item of orderItems) {
@@ -177,24 +205,35 @@ export const POST = withApiHandler(async (request: Request) => {
     paymentStatus: "pending",
     status: "placed",
     statusHistory: [{ status: "placed", at: new Date() }],
+    estimatedDeliveryAt,
   });
 
   if (data.paymentMethod === "cod") {
     return jsonOk({ order: serializeOrder(order) }, 201);
   }
 
-  // Razorpay: create the gateway order and hand the client what it needs to open checkout.
-  const razorpay = getRazorpayClient();
-  const razorpayOrder = await razorpay.orders.create({
-    amount: Math.round(total * 100),
-    currency: "INR",
-    receipt: orderNumber,
+  // Cashfree: create the gateway order and hand the client the payment_session_id to open checkout.
+  // The Cashfree order_id is unique per attempt so retries don't collide with a used/expired one.
+  const cashfreeOrderId = `${orderNumber}-${Date.now().toString(36).toUpperCase()}`;
+  const siteUrl = process.env.SITE_URL?.replace(/\/$/, "");
+  const cfOrder = await createCashfreeOrder({
+    orderId: cashfreeOrderId,
+    amount: total,
+    customer: {
+      id: user._id.toString(),
+      name: address.name,
+      email: user.email,
+      phone: toCashfreePhone(address.mobile),
+    },
+    returnUrl: siteUrl ? `${siteUrl}/orders/${orderNumber}` : undefined,
+    notifyUrl: siteUrl ? `${siteUrl}/api/payments/cashfree/webhook` : undefined,
   });
-  order.razorpayOrderId = razorpayOrder.id;
+  order.cashfreeOrderId = cashfreeOrderId;
+  order.cfOrderId = cfOrder.cf_order_id;
   await order.save();
 
   return jsonOk(
-    { order: serializeOrder(order), razorpayOrderId: razorpayOrder.id, keyId: process.env.RAZORPAY_KEY_ID },
+    { order: serializeOrder(order), paymentSessionId: cfOrder.payment_session_id, paymentMode: cashfreeMode() },
     201
   );
 });

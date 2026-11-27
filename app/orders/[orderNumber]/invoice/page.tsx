@@ -52,7 +52,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ orderN
           <div>
             <p className="text-gray-400 uppercase text-xs font-medium mb-1">Payment</p>
             <p className="text-gray-600">
-              Method: {order.paymentMethod === "cod" ? "Cash on Delivery" : "Online (Razorpay)"}
+              Method: {order.paymentMethod === "cod" ? "Cash on Delivery" : "Online (Cashfree)"}
             </p>
             <p className="text-gray-600 capitalize">Status: {order.paymentStatus}</p>
             <p className="text-gray-400 uppercase text-xs font-medium mt-3 mb-1">Email</p>

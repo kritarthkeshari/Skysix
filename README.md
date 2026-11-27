@@ -9,7 +9,7 @@ and a complete admin panel for products/orders/coupons/reviews/etc.
 - **Frontend**: Next.js 16 (App Router, React 19), Tailwind CSS 4, TypeScript
 - **Backend**: Next.js Route Handlers (`app/api/**`), Mongoose / MongoDB
 - **Auth**: JWT in an httpOnly cookie, bcrypt password hashing, role-based (`customer` / `admin`)
-- **Payments**: Razorpay (test-mode ready — Cash on Delivery works with zero config)
+- **Payments**: Cashfree (sandbox-ready — Cash on Delivery works with zero config)
 - **Tooling**: Husky + lint-staged (pre-commit lint/format), commitlint (conventional commits), Prettier
 - **Deployment**: Docker multi-stage build (`output: standalone`) + docker-compose (app + MongoDB)
 
@@ -49,11 +49,12 @@ App on [http://localhost:3000](http://localhost:3000), MongoDB persisted in the 
 
 ## Payments
 
-Cash on Delivery works out of the box. To enable online payments, add test-mode keys from the
-[Razorpay dashboard](https://dashboard.razorpay.com/app/keys) as `RAZORPAY_KEY_ID` /
-`RAZORPAY_KEY_SECRET`. Without them, the storefront simply hides nothing and returns a clear
-"temporarily unavailable, use COD" error if a customer picks online payment — no live keys are
-ever required to run the app.
+Cash on Delivery works out of the box. Online payments use [Cashfree](https://www.cashfree.com/):
+add sandbox (test-mode) credentials from the Cashfree dashboard (Developers → API Keys) as
+`CASHFREE_APP_ID` / `CASHFREE_SECRET_KEY`, with `CASHFREE_ENV=sandbox`. The same secret key verifies
+webhooks (point `/api/payments/cashfree/webhook` at it in the dashboard). Without the keys, picking
+online payment returns a clear "temporarily unavailable, use COD" error — no live keys are ever
+required to run the app.
 
 ## Project Layout
 

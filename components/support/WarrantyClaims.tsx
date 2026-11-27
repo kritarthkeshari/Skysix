@@ -13,6 +13,7 @@ import {
   getWarrantyExpiry,
   isClaimOpen,
   submitWarrantyClaim,
+  postClaimMessage,
 } from "@/lib/warranty";
 import { formatPrice } from "@/lib/format";
 import FallbackImage from "@/components/shared/FallbackImage";
@@ -223,7 +224,16 @@ function ClaimForm({
 }
 
 /** Full claim view: product, issue, photos, resolution and status timeline. Used in account + admin. */
-export function ClaimCard({ claim, children }: { claim: WarrantyClaim; children?: React.ReactNode }) {
+export function ClaimCard({
+  claim,
+  reply,
+  children,
+}: {
+  claim: WarrantyClaim;
+  /** When set, renders the two-way conversation thread + a reply box for the given side. */
+  reply?: { mode: "customer" | "admin"; onUpdated: (claim: WarrantyClaim) => void };
+  children?: React.ReactNode;
+}) {
   const variantText = Object.values(claim.selectedVariants ?? {}).join(" · ");
   return (
     <div className="rounded-2xl border-2 border-gray-100 p-5">
@@ -293,7 +303,96 @@ export function ClaimCard({ claim, children }: { claim: WarrantyClaim; children?
 
       <p className="text-xs text-gray-400 mt-3">Warranty valid until {formatDate(claim.warrantyExpiresAt)}</p>
 
+      {reply && <ClaimConversation claim={claim} mode={reply.mode} onUpdated={reply.onUpdated} />}
+
       {children}
+    </div>
+  );
+}
+
+/** Two-way message thread on a claim. `mode` is the current viewer's side; their own messages
+ * align right. Posting goes to the customer or admin endpoint depending on mode. */
+function ClaimConversation({
+  claim,
+  mode,
+  onUpdated,
+}: {
+  claim: WarrantyClaim;
+  mode: "customer" | "admin";
+  onUpdated: (claim: WarrantyClaim) => void;
+}) {
+  const [body, setBody] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const open = isClaimOpen(claim);
+
+  async function handleSend(e: React.FormEvent) {
+    e.preventDefault();
+    if (!body.trim()) return;
+    setSending(true);
+    setError(null);
+    try {
+      const updated = await postClaimMessage(claim.id, body.trim(), mode);
+      setBody("");
+      onUpdated(updated);
+    } catch (err) {
+      setError(err instanceof ApiRequestError ? err.message : "Couldn't send your message.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <div className="mt-4 pt-4 border-t border-gray-100">
+      <p className="text-xs font-medium text-gray-500 mb-2">Conversation</p>
+      {claim.messages.length === 0 ? (
+        <p className="text-xs text-gray-400">No messages yet.</p>
+      ) : (
+        <div className="flex flex-col gap-2">
+          {claim.messages.map((m, i) => {
+            const mine = m.sender === mode;
+            return (
+              <div
+                key={i}
+                className={`max-w-[85%] rounded-xl px-3 py-2 text-sm ${mine ? "self-end bg-[#1b5cb8] text-white" : "self-start bg-gray-100 text-gray-800"}`}
+              >
+                <p className="whitespace-pre-line">{m.body}</p>
+                <p className={`text-[10px] mt-1 ${mine ? "text-white/70" : "text-gray-400"}`}>
+                  {m.sender === "admin" ? "Support" : "Customer"} · {formatDate(m.at)}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {open ? (
+        <form onSubmit={handleSend} className="mt-3 flex items-end gap-2">
+          <textarea
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            rows={2}
+            maxLength={2000}
+            placeholder={mode === "admin" ? "Reply to the customer…" : "Write a message to support…"}
+            className="flex-1 bg-gray-50 border border-gray-100 rounded-xl px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30 resize-none"
+          />
+          <button
+            type="submit"
+            disabled={sending || !body.trim()}
+            className="bg-[#1b5cb8] hover:bg-[#3b82f6] disabled:opacity-60 text-white text-sm font-medium px-4 py-2 rounded-full transition-colors shrink-0"
+          >
+            {sending ? "Sending…" : "Send"}
+          </button>
+        </form>
+      ) : (
+        <p className="mt-3 text-xs text-gray-400">This claim is closed — start a new claim if you still need help.</p>
+      )}
+
+      {error && (
+        <p className="mt-2 text-xs text-red-500" role="alert">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

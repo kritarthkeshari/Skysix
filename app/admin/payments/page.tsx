@@ -12,6 +12,8 @@ interface Payment {
   method: string;
   amount: number;
   status: string;
+  refundStatus: string;
+  refundAmount?: number;
   transactionDate: string;
 }
 
@@ -21,6 +23,12 @@ const STATUS_COLORS: Record<string, string> = {
   failed: "text-red-500 bg-red-50",
   refunded: "text-gray-500 bg-gray-100",
   partially_refunded: "text-gray-500 bg-gray-100",
+};
+
+const REFUND_STATUS_COLORS: Record<string, string> = {
+  processed: "text-[#10b981] bg-green-50",
+  pending: "text-amber-500 bg-amber-50",
+  failed: "text-red-500 bg-red-50",
 };
 
 export default function AdminPaymentsPage() {
@@ -77,6 +85,7 @@ export default function AdminPaymentsPage() {
               <th className="px-6 py-3 font-medium">Method</th>
               <th className="px-6 py-3 font-medium">Date</th>
               <th className="px-6 py-3 font-medium">Status</th>
+              <th className="px-6 py-3 font-medium">Refund</th>
               <th className="px-6 py-3 font-medium text-right">Amount</th>
             </tr>
           </thead>
@@ -99,12 +108,23 @@ export default function AdminPaymentsPage() {
                     {p.status.replace("_", " ")}
                   </span>
                 </td>
+                <td className="px-6 py-3">
+                  {p.refundStatus && p.refundStatus !== "none" ? (
+                    <span
+                      className={`text-xs font-medium px-2.5 py-1 rounded-full capitalize ${REFUND_STATUS_COLORS[p.refundStatus] ?? "text-gray-500 bg-gray-100"}`}
+                    >
+                      {p.refundStatus}
+                    </span>
+                  ) : (
+                    <span className="text-gray-300 text-xs">—</span>
+                  )}
+                </td>
                 <td className="px-6 py-3 text-right font-medium text-gray-800">{formatPrice(p.amount)}</td>
               </tr>
             ))}
             {payments.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-6 py-8 text-center text-gray-400">
+                <td colSpan={8} className="px-6 py-8 text-center text-gray-400">
                   No payments found.
                 </td>
               </tr>

@@ -6,8 +6,10 @@ services:
     environment:
       MONGODB_URI: ${MONGODB_URI:-mongodb://root:hO5JrVpzukv1kZGXdoGodgx7l0rGMseWDs7jvQhGAvE8GhOX21OzDxOIiECK1ui4@72.62.192.34:3659/skyxis?directConnection=true&authSource=admin}
       JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
-      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
-      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      CASHFREE_APP_ID: ${CASHFREE_APP_ID:-}
+      CASHFREE_SECRET_KEY: ${CASHFREE_SECRET_KEY:-}
+      CASHFREE_ENV: ${CASHFREE_ENV:-sandbox}
+      CASHFREE_API_VERSION: ${CASHFREE_API_VERSION:-2023-08-01}
       SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@skyxis.com}
       SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-Admin@12345}
       SITE_URL: ${SITE_URL:-http://localhost:3000}
