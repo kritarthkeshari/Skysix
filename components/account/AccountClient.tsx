@@ -169,7 +169,7 @@ function OrdersTab({ orders }: { orders: Order[] }) {
       {orders.map((order) => (
         <Link
           key={order.id}
-          href={`/support?order=${encodeURIComponent(order.orderNumber)}`}
+          href={`/orders/${encodeURIComponent(order.orderNumber)}`}
           className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gray-50 hover:bg-gray-100 rounded-2xl px-5 py-4 transition-colors"
         >
           <div>
@@ -402,7 +402,15 @@ function WarrantyTab() {
   return (
     <div className="flex flex-col gap-4">
       {claims.map((c) => (
-        <ClaimCard key={c.id} claim={c} />
+        <ClaimCard
+          key={c.id}
+          claim={c}
+          reply={{
+            mode: "customer",
+            onUpdated: (updated) =>
+              setClaims((prev) => (prev ? prev.map((x) => (x.id === updated.id ? updated : x)) : prev)),
+          }}
+        />
       ))}
     </div>
   );

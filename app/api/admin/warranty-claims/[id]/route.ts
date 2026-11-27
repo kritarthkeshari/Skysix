@@ -13,6 +13,7 @@ import {
   WARRANTY_RESOLUTIONS,
   type WarrantyClaimStatus,
 } from "@/lib/warranty";
+import { notifyClaimStatus } from "@/lib/server/warranty-notify";
 
 type Params = Promise<{ id: string }>;
 
@@ -64,5 +65,7 @@ export const PATCH = withApiHandler(async (request: Request, { params }: { param
   await claim.save();
 
   const user = await User.findById(claim.user).select("name email");
+  // Email the customer about the status change (no-op/logged if SMTP isn't configured).
+  await notifyClaimStatus(claim, user?.email);
   return jsonOk({ claim: serializeWarrantyClaim(claim, user ? { name: user.name, email: user.email } : undefined) });
 });
