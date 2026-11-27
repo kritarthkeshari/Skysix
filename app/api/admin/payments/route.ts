@@ -5,7 +5,7 @@ import { jsonOk, paginationFromSearchParams, withApiHandler } from "@/lib/server
 
 /**
  * Payments are a projection of Orders — every order carries exactly one payment attempt
- * (razorpayOrderId/razorpayPaymentId + paymentStatus), so there's no separate Payment
+ * (cashfreeOrderId/cfPaymentId + paymentStatus), so there's no separate Payment
  * collection to keep in sync. This is the admin-facing "Payment ID / Order ID / Customer /
  * Method / Amount / Status / Date" ledger from the PRD.
  */
@@ -30,12 +30,16 @@ export const GET = withApiHandler(async (request: Request) => {
 
   return jsonOk({
     payments: docs.map((o) => ({
-      paymentId: o.razorpayPaymentId || `COD-${o.orderNumber}`,
+      paymentId: o.cfPaymentId || o.cashfreeOrderId || `COD-${o.orderNumber}`,
       orderNumber: o.orderNumber,
       customerEmail: o.email,
       method: o.paymentMethod,
       amount: o.total,
       status: o.paymentStatus,
+      // Surfaces a refund that was initiated but hasn't settled, or — critically — one the gateway
+      // rejected, so an admin can retry it instead of it being lost in a server log.
+      refundStatus: o.refundStatus ?? "none",
+      refundAmount: o.refundAmount ?? undefined,
       transactionDate: (o.createdAt as unknown as Date).toISOString(),
     })),
     total,

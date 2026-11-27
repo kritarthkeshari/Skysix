@@ -27,21 +27,25 @@ export interface CreateOrderInput {
 
 export interface CreateOrderResult {
   order: Order;
-  razorpayOrderId?: string;
-  keyId?: string;
+  /** Present for online (Cashfree) orders — hand to the SDK to open checkout. */
+  paymentSessionId?: string;
+  paymentMode?: "sandbox" | "production";
 }
 
 export async function createOrder(input: CreateOrderInput): Promise<CreateOrderResult> {
   return apiFetch<CreateOrderResult>("/api/orders", { method: "POST", body: JSON.stringify(input) });
 }
 
-export async function verifyRazorpayPayment(payload: {
-  orderNumber: string;
-  razorpay_order_id: string;
-  razorpay_payment_id: string;
-  razorpay_signature: string;
-}): Promise<{ order: Order }> {
-  return apiFetch("/api/payments/razorpay/verify", { method: "POST", body: JSON.stringify(payload) });
+/** Re-opens payment for an existing unpaid Cashfree order (dismissed checkout or failed attempt). */
+export async function retryOrderPayment(orderNumber: string): Promise<CreateOrderResult> {
+  return apiFetch<CreateOrderResult>(`/api/orders/${encodeURIComponent(orderNumber)}/retry-payment`, {
+    method: "POST",
+  });
+}
+
+/** Confirms a Cashfree payment server-side (fetches the real order status from Cashfree). */
+export async function verifyCashfreePayment(payload: { orderNumber: string }): Promise<{ order: Order }> {
+  return apiFetch("/api/payments/cashfree/verify", { method: "POST", body: JSON.stringify(payload) });
 }
 
 export async function applyCoupon(

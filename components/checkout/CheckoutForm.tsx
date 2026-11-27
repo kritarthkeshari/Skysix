@@ -8,7 +8,7 @@ import { ApiRequestError } from "@/lib/api/client";
 import AddressForm from "@/components/checkout/AddressForm";
 
 const PAYMENT_ICONS: Record<PaymentMethod, typeof CreditCard> = {
-  razorpay: CreditCard,
+  cashfree: CreditCard,
   cod: Truck,
 };
 
@@ -26,7 +26,7 @@ export default function CheckoutForm({ addresses, onSubmit, onAddressesChange, s
   const [addingNew, setAddingNew] = useState(addresses.length === 0);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [addressBusy, setAddressBusy] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("razorpay");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cashfree");
   const [error, setError] = useState<string | null>(null);
 
   const editingAddress = addresses.find((a) => a._id === editingId) ?? null;

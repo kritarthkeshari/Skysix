@@ -67,7 +67,11 @@ export default async function ProductDetailPage(props: PageProps<"/products/[slu
 
   return (
     <main className="relative w-full text-white pt-40 pb-16 min-h-screen">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+      <script
+        type="application/ld+json"
+        // Escape "<" so an admin-authored field containing "</script>" can't break out of this tag.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+      />
       <div className="w-full max-w-7xl mx-auto px-4 md:px-12 relative z-20">
         <Link
           href="/products"

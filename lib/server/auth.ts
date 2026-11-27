@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import type { HydratedDocument } from "mongoose";
@@ -31,9 +32,9 @@ export async function comparePassword(password: string, hash: string): Promise<b
   return bcrypt.compare(password, hash);
 }
 
-/** Random 6-digit code, used for both the dev-mode OTP (register) and reset-password flows. */
+/** Cryptographically-random 6-digit code, used for the register OTP and reset-password flows. */
 export function generateOtp(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  return crypto.randomInt(100000, 1000000).toString();
 }
 
 export function signSessionToken(payload: SessionPayload): string {

@@ -5,6 +5,10 @@ import { jsonOk, paginationFromSearchParams, parseBody, withApiHandler } from "@
 import { serializeAdminProduct, serializeProduct } from "@/lib/server/serialize";
 import { productSchema } from "@/lib/server/schemas";
 
+// Escape regex metacharacters so a search term is matched literally — prevents both regex injection
+// and ReDoS (catastrophic backtracking) from a crafted query.
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 export const GET = withApiHandler(async (request: Request) => {
   const { searchParams } = new URL(request.url);
   const admin = searchParams.get("admin") === "true";
@@ -14,8 +18,9 @@ export const GET = withApiHandler(async (request: Request) => {
     await requireAdmin();
     const { page, pageSize, skip } = paginationFromSearchParams(searchParams);
     const search = searchParams.get("search");
-    const filter: Record<string, unknown> = search
-      ? { $or: [{ name: new RegExp(search, "i") }, { sku: new RegExp(search, "i") }] }
+    const term = search ? escapeRegex(search) : "";
+    const filter: Record<string, unknown> = term
+      ? { $or: [{ name: new RegExp(term, "i") }, { sku: new RegExp(term, "i") }] }
       : {};
     const [docs, total] = await Promise.all([
       Product.find(filter).sort({ createdAt: -1 }).skip(skip).limit(pageSize),

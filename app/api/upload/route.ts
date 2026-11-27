@@ -4,15 +4,24 @@ import path from "path";
 import { v2 as cloudinary, UploadApiResponse } from "cloudinary";
 import { requireUser } from "@/lib/server/auth";
 import { ApiError, jsonOk, withApiHandler } from "@/lib/server/api-helpers";
+import { rateLimit } from "@/lib/server/rate-limit";
 
 const MAX_BYTES = 5 * 1024 * 1024;
-const ALLOWED_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml"]);
+// SVG is intentionally NOT allowed: it can embed <script>, and the local-disk fallback serves
+// uploads same-origin, which would make a malicious SVG a stored-XSS vector. Raster formats only.
+const ALLOWED_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
 const EXT_BY_TYPE: Record<string, string> = {
   "image/png": ".png",
   "image/jpeg": ".jpg",
   "image/webp": ".webp",
   "image/gif": ".gif",
-  "image/svg+xml": ".svg",
+};
+// Magic-byte signatures so we trust the real file contents, not the client-supplied MIME type.
+const MAGIC: Record<string, (b: Buffer) => boolean> = {
+  "image/png": (b) => b.length > 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47,
+  "image/jpeg": (b) => b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+  "image/webp": (b) => b.length > 12 && b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP",
+  "image/gif": (b) => b.length > 6 && b.toString("ascii", 0, 3) === "GIF",
 };
 
 const hasCloudinary = Boolean(
@@ -49,14 +58,19 @@ function uploadToCloudinary(buffer: Buffer, folder = "skyxis"): Promise<UploadAp
 
 export const POST = withApiHandler(async (request: Request) => {
   await requireUser();
+  // Cap how many uploads a single client can push through, so an authenticated account can't be
+  // used to flood storage/bandwidth.
+  rateLimit(request, "upload", 30, 60_000);
 
   const form = await request.formData();
   const file = form.get("file") as Blob | null;
   if (!file || typeof file === "string" || !("name" in file)) throw new ApiError(400, "No file provided.");
-  if (!ALLOWED_TYPES.has(file.type)) throw new ApiError(400, "Unsupported file type. Use PNG, JPG, WEBP, GIF, or SVG.");
+  if (!ALLOWED_TYPES.has(file.type)) throw new ApiError(400, "Unsupported file type. Use PNG, JPG, WEBP, or GIF.");
   if (file.size > MAX_BYTES) throw new ApiError(400, "File too large. Max 5MB.");
 
   const buffer = Buffer.from(await file.arrayBuffer());
+  // Trust the bytes, not the client-supplied MIME: the file must actually be the image it claims.
+  if (!MAGIC[file.type]?.(buffer)) throw new ApiError(400, "File contents don't match an allowed image format.");
 
   // Cloudinary storage when configured
   if (hasCloudinary) {

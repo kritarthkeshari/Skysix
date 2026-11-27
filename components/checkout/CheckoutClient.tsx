@@ -11,21 +11,20 @@ import CheckoutForm from "@/components/checkout/CheckoutForm";
 import { useCart } from "@/components/cart/CartProvider";
 import { Address, AddressInput } from "@/lib/api/addresses";
 import { PaymentMethod } from "@/lib/payment";
-import { createOrder, verifyRazorpayPayment } from "@/lib/api/checkout";
-import { openRazorpayCheckout } from "@/lib/payment";
+import { createOrder, verifyCashfreePayment } from "@/lib/api/checkout";
+import { openCashfreeCheckout } from "@/lib/payment";
 import { Order } from "@/lib/orders";
 import { ApiRequestError } from "@/lib/api/client";
 import { formatPrice } from "@/lib/format";
 
 export default function CheckoutClient({
   initialAddresses,
-  userEmail,
-  userName,
-  userPhone,
 }: {
   initialAddresses: Address[];
-  userEmail: string;
-  userName: string;
+  // Still provided by the page but no longer needed here: Cashfree checkout uses the server-created
+  // session, and the customer details come from the order's shipping address.
+  userEmail?: string;
+  userName?: string;
   userPhone?: string;
 }) {
   const { items, promoCode, clearCart } = useCart();
@@ -41,8 +40,8 @@ export default function CheckoutClient({
     try {
       const {
         order: createdOrder,
-        razorpayOrderId,
-        keyId,
+        paymentSessionId,
+        paymentMode,
       } = await createOrder({
         ...selection,
         items: items.map((i) => ({ slug: i.productId, quantity: i.quantity, selectedVariants: i.selectedVariants })),
@@ -61,26 +60,12 @@ export default function CheckoutClient({
         return;
       }
 
-      if (!razorpayOrderId || !keyId) throw new Error("Payment couldn't be started. Please try again.");
+      if (!paymentSessionId || !paymentMode) throw new Error("Payment couldn't be started. Please try again.");
 
-      const result = await openRazorpayCheckout({
-        keyId,
-        amount: createdOrder.total,
-        orderId: razorpayOrderId,
-        customerName: userName,
-        customerEmail: userEmail,
-        customerPhone: userPhone,
-      });
-
-      if (!result) {
-        setPaymentError("Payment was cancelled. Your order is saved — you can retry from Order History.");
-        return;
-      }
-
-      const { order: verifiedOrder } = await verifyRazorpayPayment({
-        orderNumber: createdOrder.orderNumber,
-        ...result,
-      });
+      // Open Cashfree checkout, then confirm the real outcome server-side (the modal result alone
+      // isn't authoritative). verify throws if the payment wasn't completed — the order stays saved.
+      await openCashfreeCheckout({ paymentSessionId, mode: paymentMode });
+      const { order: verifiedOrder } = await verifyCashfreePayment({ orderNumber: createdOrder.orderNumber });
       setOrder(verifiedOrder);
       clearCart();
     } catch (err) {
@@ -113,7 +98,7 @@ export default function CheckoutClient({
             </div>
             <div className="flex flex-col sm:flex-row gap-3">
               <Link
-                href={`/support?order=${encodeURIComponent(order.orderNumber)}`}
+                href={`/orders/${encodeURIComponent(order.orderNumber)}`}
                 className="bg-white border-2 border-[#1b5cb8] text-[#1b5cb8] hover:bg-blue-50 font-medium px-8 py-3 rounded-full transition-colors"
               >
                 Track This Order

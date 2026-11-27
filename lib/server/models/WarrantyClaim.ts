@@ -25,6 +25,14 @@ const WarrantyClaimSchema = new Schema(
       type: [{ status: String, note: String, at: { type: Date, default: Date.now } }],
       default: [{ status: "submitted" }],
     },
+    // Two-way conversation thread between the customer and support, separate from the status
+    // `history` audit trail. Either side can post while the claim is open.
+    messages: {
+      type: [
+        { sender: { type: String, enum: ["customer", "admin"] }, body: String, at: { type: Date, default: Date.now } },
+      ],
+      default: [],
+    },
   },
   { timestamps: true }
 );

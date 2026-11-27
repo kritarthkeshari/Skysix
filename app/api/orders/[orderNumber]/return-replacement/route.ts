@@ -4,7 +4,8 @@ import { Order } from "@/lib/server/models/Order";
 import { requireAdmin, requireUser } from "@/lib/server/auth";
 import { ApiError, jsonOk, parseBody, withApiHandler } from "@/lib/server/api-helpers";
 import { serializeOrder } from "@/lib/server/serialize";
-import { refundRazorpayPayment } from "@/lib/server/razorpay";
+import { applyOrderRefund } from "@/lib/server/order-refund";
+import { notifyPostDeliveryDecision } from "@/lib/server/order-notify";
 
 type Params = Promise<{ orderNumber: string }>;
 
@@ -55,18 +56,12 @@ export const PATCH = withApiHandler(async (request: Request, { params }: { param
   if (decision === "approved" && order.postDeliveryRequestType === "return") {
     order.status = "returned";
     order.statusHistory.push({ status: "returned", at: new Date() });
-    if (order.paymentStatus === "successful" && order.paymentMethod === "razorpay" && order.razorpayPaymentId) {
-      try {
-        await refundRazorpayPayment(order.razorpayPaymentId, order.total);
-        order.paymentStatus = "refunded";
-      } catch (err) {
-        console.error(`Razorpay refund failed for order ${order.orderNumber}:`, err);
-      }
-    } else if (order.paymentStatus === "successful") {
-      order.paymentStatus = "refunded";
-    }
+    await applyOrderRefund(order);
   }
   await order.save();
+
+  // Email the customer the approve/reject decision (an approved return includes the refund line).
+  await notifyPostDeliveryDecision(order);
 
   return jsonOk({ order: serializeOrder(order) });
 });

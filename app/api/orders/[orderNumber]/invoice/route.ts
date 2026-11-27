@@ -56,7 +56,7 @@ function buildInvoicePdf(order: ReturnType<typeof serializeOrder>): Promise<Buff
     doc
       .fontSize(10)
       .fillColor("#4b5563")
-      .text(`Method: ${order.paymentMethod === "cod" ? "Cash on Delivery" : "Online (Razorpay)"}`, colRight, doc.y + 2)
+      .text(`Method: ${order.paymentMethod === "cod" ? "Cash on Delivery" : "Online (Cashfree)"}`, colRight, doc.y + 2)
       .text(`Status: ${order.paymentStatus}`, colRight)
       .moveDown(0.5)
       .fontSize(9)

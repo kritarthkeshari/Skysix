@@ -33,6 +33,7 @@ export function withApiHandler<Args extends unknown[]>(handler: (...args: Args) 
       if (err && typeof err === "object" && "code" in err && (err as { code: unknown }).code === 11000) {
         return NextResponse.json({ error: "That value is already in use." }, { status: 409 });
       }
+      // Log the real error server-side, but never leak internal/driver details to the client.
       console.error(err);
       return NextResponse.json({ error: "Something went wrong. Please try again." }, { status: 500 });
     }

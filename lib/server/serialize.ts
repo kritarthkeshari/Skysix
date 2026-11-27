@@ -114,12 +114,44 @@ export function serializeOrder(doc: OrderDoc) {
     total: doc.total,
     paymentMethod: doc.paymentMethod,
     paymentStatus: doc.paymentStatus,
-    razorpayOrderId: doc.razorpayOrderId ?? undefined,
+    cashfreeOrderId: doc.cashfreeOrderId ?? undefined,
+    cfOrderId: doc.cfOrderId ?? undefined,
+    cfPaymentId: doc.cfPaymentId ?? undefined,
+    amountPaid: doc.amountPaid ?? undefined,
+    refundStatus: doc.refundStatus ?? "none",
+    refundId: doc.refundId ?? undefined,
+    refundAmount: doc.refundAmount ?? undefined,
+    refundedAt: doc.refundedAt ? (doc.refundedAt as unknown as Date).toISOString() : undefined,
+    refundError: doc.refundError ?? undefined,
+    shipment: doc.shipment
+      ? {
+          provider: doc.shipment.provider,
+          shipmentId: doc.shipment.shipmentId,
+          awb: doc.shipment.awb ?? undefined,
+          courierName: doc.shipment.courierName ?? undefined,
+          labelUrl: doc.shipment.labelUrl ?? undefined,
+          trackingUrl: doc.shipment.trackingUrl ?? undefined,
+          status: doc.shipment.status ?? "created",
+          trackingHistory: (doc.shipment.trackingHistory ?? []).map((h) => ({
+            status: (h.status ?? "created") as string,
+            rawStatus: h.rawStatus ?? undefined,
+            location: h.location ?? undefined,
+            at: (h.at as unknown as Date).toISOString(),
+          })),
+          lastSyncedAt: doc.shipment.lastSyncedAt
+            ? (doc.shipment.lastSyncedAt as unknown as Date).toISOString()
+            : undefined,
+          error: doc.shipment.error ?? undefined,
+        }
+      : undefined,
     status: doc.status,
     statusHistory: (doc.statusHistory ?? []).map((s) => ({
       status: s.status ?? doc.status,
       at: (s.at as unknown as Date).toISOString(),
     })),
+    estimatedDeliveryAt: doc.estimatedDeliveryAt
+      ? (doc.estimatedDeliveryAt as unknown as Date).toISOString()
+      : undefined,
     placedAt: (doc.createdAt as unknown as Date).toISOString(),
     postDeliveryRequestType: doc.postDeliveryRequestType ?? undefined,
     postDeliveryRequestStatus: doc.postDeliveryRequestStatus ?? "none",
@@ -200,6 +232,11 @@ export function serializeWarrantyClaim(
       status: (h.status ?? doc.status) as WarrantyClaimStatus,
       note: h.note ?? undefined,
       at: (h.at as unknown as Date).toISOString(),
+    })),
+    messages: (doc.messages ?? []).map((m) => ({
+      sender: (m.sender ?? "admin") as "customer" | "admin",
+      body: m.body ?? "",
+      at: (m.at as unknown as Date).toISOString(),
     })),
     createdAt: (doc.createdAt as unknown as Date).toISOString(),
     customerName: customer?.name,
